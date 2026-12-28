@@ -80,11 +80,11 @@ export default function HomePage() {
                 href="https://scholar-sparkle-web.lovable.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-300/50 text-white font-semibold text-sm shadow-sm transition-colors"
               >
-                <GraduationCap className="w-4 h-4 text-sky-300" />
+                <GraduationCap className="w-4 h-4 text-sky-200" />
                 Course Lead
-                <ExternalLink className="w-3.5 h-3.5 text-sky-200/80" />
+                <ExternalLink className="w-3.5 h-3.5 text-sky-200" />
               </a>
             </div>
           </div>
