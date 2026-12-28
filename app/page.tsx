@@ -17,8 +17,8 @@ export default function HomePage() {
   return (
     <div className="space-y-12 pb-12">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white academic-grid-bg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <section className="relative overflow-hidden bg-navy-950 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white academic-grid-bg">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="max-w-4xl space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-teal-500/25 border border-teal-300/50 text-teal-100 text-xs font-mono font-semibold">

@@ -47,6 +47,15 @@ body {
 }
 
 .academic-grid-bg {
+  position: relative;
+  background-color: #081529;
+}
+
+.academic-grid-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
