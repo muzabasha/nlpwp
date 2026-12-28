@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import { LearningProgressProvider } from "@/hooks/useLearningProgress";
 import { AppShell } from "@/components/layout/AppShell";

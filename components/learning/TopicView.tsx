@@ -17,6 +17,7 @@ import type { PracticalExperiment, TopicContent, UnitMeta } from "@/types/nlp";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { BloomBadge, COBadge, SectionHeading, TrackBadge } from "./Badges";
 import { DiagramRenderer } from "./DiagramRenderer";
+import { MathFormula } from "./MathFormula";
 import { ReflexiveZone } from "./ReflexiveZone";
 import { CodeCellViewer } from "./CodeCellViewer";
 import { ChallengeCard } from "./ChallengeCard";
@@ -335,23 +336,30 @@ export function TopicView({
             </div>
 
             {topic.methodology.mathRepresentation && (
-              <div className="rounded-xl border border-navy-200 bg-navy-950 text-white p-4 sm:p-5 space-y-2.5">
+              <div className="rounded-xl border border-navy-200 bg-navy-950 text-white p-4 sm:p-5 space-y-3">
                 <div className="text-[11px] font-mono uppercase tracking-wider text-teal-300">
                   Mathematical Representation
                 </div>
-                <div className="font-mono text-base sm:text-lg text-sky-100 overflow-x-auto py-1">
-                  {topic.methodology.mathRepresentation.formula}
+                <div className="text-base sm:text-lg text-sky-100 py-1">
+                  <MathFormula
+                    tex={topic.methodology.mathRepresentation.formula}
+                    displayMode
+                  />
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-200 leading-relaxed">
                   {topic.methodology.mathRepresentation.explanation}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {topic.methodology.mathRepresentation.variables.map((v, i) => (
                     <span
                       key={i}
-                      className="text-[11px] bg-white/10 border border-white/15 rounded px-2 py-1 text-slate-200"
+                      className="inline-flex items-baseline gap-1.5 text-xs bg-white/10 border border-white/15 rounded-md px-2.5 py-1 text-slate-100"
                     >
-                      <strong className="font-mono text-teal-300">{v.symbol}</strong> = {v.meaning}
+                      <span className="text-teal-300 font-semibold">
+                        <MathFormula tex={v.symbol} />
+                      </span>
+                      <span className="text-slate-400">=</span>
+                      <span>{v.meaning}</span>
                     </span>
                   ))}
                 </div>
