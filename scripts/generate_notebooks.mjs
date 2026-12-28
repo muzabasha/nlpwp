@@ -1,0 +1,203 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import ts from "typescript";
+
+const ROOT = process.cwd();
+const OUT_GITHUB_NOTEBOOKS = path.join(ROOT, "notebooks");
+const OUT_PUBLIC_NOTEBOOKS = path.join(ROOT, "public", "notebooks");
+
+fs.mkdirSync(OUT_GITHUB_NOTEBOOKS, { recursive: true });
+fs.mkdirSync(OUT_PUBLIC_NOTEBOOKS, { recursive: true });
+
+function loadTsExport(relPath, exportName) {
+  const fullPath = path.join(ROOT, relPath);
+  const src = fs.readFileSync(fullPath, "utf8");
+  const transpiled = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+  }).outputText;
+
+  const moduleObj = { exports: {} };
+  const fn = new vm.Script(
+    `(function(exports, module, require) { ${transpiled} })`,
+    { filename: relPath }
+  );
+  fn.runInThisContext()(moduleObj.exports, moduleObj, () => ({}));
+  return moduleObj.exports[exportName];
+}
+
+function toNotebookLines(text) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  return lines.map((line, i) => (i < lines.length - 1 ? `${line}\n` : line));
+}
+
+function formatCodeCellForColab(cell, primaryLanguage) {
+  if (cell.language === "java" && primaryLanguage === "java") {
+    const firstLineMatch = cell.code.match(/\/\/\s*File:\s*([A-Za-z0-9_]+\.java)/);
+    const classMatch = cell.code.match(/public\s+(?:class|interface|enum|record)\s+([A-Za-z0-9_]+)/);
+    const filename = firstLineMatch
+      ? firstLineMatch[1]
+      : classMatch
+      ? `${classMatch[1]}.java`
+      : `Main_${cell.cellNumber}.java`;
+    const mainClass = classMatch ? classMatch[1] : filename.replace(/\.java$/, "");
+    const hasMain = /public\s+static\s+void\s+main\s*\(/.test(cell.code);
+
+    const wrapped = [
+      `%%writefile ${filename}`,
+      cell.code,
+    ].join("\n");
+
+    const cells = [
+      {
+        cell_type: "code",
+        execution_count: null,
+        metadata: {},
+        outputs: [],
+        source: toNotebookLines(wrapped),
+      },
+    ];
+
+    if (hasMain) {
+      cells.push({
+        cell_type: "code",
+        execution_count: null,
+        metadata: {},
+        outputs: [],
+        source: toNotebookLines(`!javac ${filename} && java ${mainClass}`),
+      });
+    } else {
+      cells.push({
+        cell_type: "code",
+        execution_count: null,
+        metadata: {},
+        outputs: [],
+        source: toNotebookLines(`!javac ${filename}`),
+      });
+    }
+    return cells;
+  }
+
+  return [
+    {
+      cell_type: "code",
+      execution_count: null,
+      metadata: {},
+      outputs: [],
+      source: toNotebookLines(cell.code),
+    },
+  ];
+}
+
+function buildNotebook({ title, subtitle, metaLine, cells, primaryLanguage }) {
+  const nbCells = [
+    {
+      cell_type: "markdown",
+      metadata: {},
+      source: toNotebookLines(
+        `# ${title}\n\n${subtitle}\n\n**Course:** Natural Language Processing (B22EHS522) — B.Tech V Semester\n\n${metaLine}\n\n> **Static Platform Note:** Run these cells sequentially in Google Colab or local Jupyter. All datasets are offline-safe synthetic or built-in corpus samples.`
+      ),
+    },
+  ];
+
+  for (const c of cells) {
+    nbCells.push({
+      cell_type: "markdown",
+      metadata: {},
+      source: toNotebookLines(
+        `### Cell ${c.cellNumber}: ${c.title} (${c.language.toUpperCase()})\n\n${c.explanation}`
+      ),
+    });
+    const codeCells = formatCodeCellForColab(c, primaryLanguage);
+    nbCells.push(...codeCells);
+    if (c.expectedOutput) {
+      nbCells.push({
+        cell_type: "markdown",
+        metadata: {},
+        source: toNotebookLines(
+          `**Expected Sample Output:**\n\`\`\`text\n${c.expectedOutput}\n\`\`\``
+        ),
+      });
+    }
+  }
+
+  return {
+    nbformat: 4,
+    nbformat_minor: 5,
+    metadata: {
+      colab: {
+        name: title,
+        provenance: [],
+      },
+      kernelspec: {
+        display_name: "Python 3",
+        name: "python3",
+      },
+      language_info: {
+        name: "python",
+        version: "3.10.0",
+      },
+    },
+    cells: nbCells,
+  };
+}
+
+function writeNotebook(filename, nb) {
+  const json = JSON.stringify(nb, null, 2) + "\n";
+  fs.writeFileSync(path.join(OUT_GITHUB_NOTEBOOKS, filename), json, "utf8");
+  fs.writeFileSync(path.join(OUT_PUBLIC_NOTEBOOKS, filename), json, "utf8");
+}
+
+const topicSources = [
+  ["content/topics/unit1a.ts", "unit1ATopics"],
+  ["content/topics/unit1b.ts", "unit1BTopics"],
+  ["content/topics/unit2-text-a.ts", "unit2TextATopics"],
+  ["content/topics/unit2-text-b.ts", "unit2TextBTopics"],
+  ["content/topics/unit2-oop-a.ts", "unit2OopATopics"],
+  ["content/topics/unit2-oop-b.ts", "unit2OopBTopics"],
+  ["content/topics/unit3.ts", "unit3Topics"],
+  ["content/topics/unit4.ts", "unit4Topics"],
+];
+
+let topicCount = 0;
+for (const [rel, expName] of topicSources) {
+  const topics = loadTsExport(rel, expName);
+  for (const t of topics) {
+    const nb = buildNotebook({
+      title: `${t.unitId.toUpperCase()} — ${t.title}`,
+      subtitle: t.subtitle,
+      metaLine: `**CO Mapping:** ${t.coMapping.join(", ")} | **Bloom's Level:** ${t.bloomLevel}`,
+      cells: t.colabImplementation.cells,
+      primaryLanguage: t.colabImplementation.primaryLanguage,
+    });
+    writeNotebook(t.colabImplementation.notebookFilename, nb);
+    topicCount++;
+  }
+}
+
+const expSources = [
+  ["content/experiments/part1.ts", "experimentsPart1"],
+  ["content/experiments/part2.ts", "experimentsPart2"],
+];
+
+let expCount = 0;
+for (const [rel, expName] of expSources) {
+  const exps = loadTsExport(rel, expName);
+  for (const e of exps) {
+    const nb = buildNotebook({
+      title: `Experiment ${e.number}: ${e.title}`,
+      subtitle: e.aim,
+      metaLine: `**CO Mapping:** ${e.coMapping.join(", ")} | **Bloom's Level:** ${e.bloomLevel}\n\n**Offline Note:** ${e.offlineNote}`,
+      cells: e.cells,
+      primaryLanguage: "python",
+    });
+    writeNotebook(e.notebookFilename, nb);
+    expCount++;
+  }
+}
+
+console.log(`Generated ${topicCount} topic notebooks and ${expCount} experiment notebooks (${topicCount + expCount} total) in notebooks/ and public/notebooks/.`);

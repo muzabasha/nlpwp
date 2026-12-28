@@ -1,0 +1,218 @@
+import Link from "next/link";
+import {
+  BookOpen,
+  Code2,
+  Download,
+  ExternalLink,
+  FolderGit2,
+  Terminal,
+} from "lucide-react";
+import { allExperiments, allTopics, courseInfo } from "@/lib/content";
+import {
+  GITHUB_REPO_URL,
+  getColabUrl,
+  getGithubNotebookUrl,
+  getNotebookDownloadPath,
+} from "@/lib/constants";
+
+export default function ResourcesPage() {
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-8 space-y-2">
+        <div className="inline-flex items-center gap-2 text-xs font-mono text-teal-200">
+          <FolderGit2 className="w-4 h-4" />
+          Curated Open References • Downloadable Notebooks • Cheat Sheets
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          NLP Learning Resources & Notebook Vault
+        </h1>
+        <p className="text-sm sm:text-base text-sky-100/90 max-w-3xl">
+          Access textbooks, NLTK & Python documentation guides, downloadable <code className="font-mono">.ipynb</code> files for all 10 lab experiments and 47 topic modules, plus verified Google Colab launch links.
+        </p>
+      </header>
+
+      {/* Textbooks & References */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="subtle-card p-6 space-y-3">
+          <h2 className="text-lg font-bold text-navy-950 flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-teal-700" />
+            Course Textbooks & References
+          </h2>
+          {[...courseInfo.textbooks, ...courseInfo.references].map((b, i) => (
+            <div key={i} className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1">
+              <div className="font-bold text-navy-950 text-sm">{b.title}</div>
+              <div className="text-teal-800 font-medium">
+                {b.authors} • {b.publisher}
+              </div>
+              <p className="text-slate-600 leading-relaxed">{b.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-6">
+          <div className="subtle-card p-6 space-y-3">
+            <h2 className="text-lg font-bold text-navy-950 flex items-center gap-2">
+              <Terminal className="w-5 h-5 text-navy-800" />
+              Python & NLTK Quick Reference
+            </h2>
+            <ul className="space-y-2 text-xs text-slate-700">
+              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong className="font-mono text-navy-900">nltk.word_tokenize(s) / sent_tokenize(s)</strong> — Standard token and sentence splitters (download <code className="font-mono">punkt</code> / <code className="font-mono">punkt_tab</code>).
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong className="font-mono text-navy-900">nltk.FreqDist / ConditionalFreqDist</strong> — Fast frequency and conditional distribution counters for corpus profiling.
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong className="font-mono text-navy-900">nltk.corpus.wordnet.synsets(word)</strong> — Lexical semantic network for synonyms, hypernyms, hyponyms, and path similarity.
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong className="font-mono text-navy-900">UnigramTagger / BigramTagger / RegexpTagger</strong> — Composable backoff sequence taggers (Unit 3).
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong className="font-mono text-navy-900">NaiveBayesClassifier / MaxentClassifier</strong> — Feature-dictionary supervised classifiers (Unit 4).
+              </li>
+            </ul>
+          </div>
+
+          <div className="subtle-card p-6 space-y-2">
+            <h2 className="text-base font-bold text-navy-950 flex items-center gap-2">
+              <Code2 className="w-4 h-4 text-amber-600" />
+              Source Code & Colab Integration
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Every Google Colab button points directly to the corresponding verified notebook inside the GitHub repository:
+            </p>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-teal-700 hover:underline"
+            >
+              {GITHUB_REPO_URL} <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 10 Practical Experiment Notebooks */}
+      <section className="subtle-card p-6 space-y-4">
+        <h2 className="text-lg font-bold text-navy-950">
+          Practical Laboratory Notebooks (10 Experiments)
+        </h2>
+        <div className="overflow-x-auto clean-scroll rounded-xl border border-slate-200">
+          <table className="w-full text-xs text-left">
+            <thead className="bg-navy-900 text-white">
+              <tr>
+                <th className="px-3.5 py-2.5">#</th>
+                <th className="px-3.5 py-2.5">Experiment</th>
+                <th className="px-3.5 py-2.5">Notebook File</th>
+                <th className="px-3.5 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {allExperiments.map((exp) => (
+                <tr key={exp.id} className="hover:bg-soft-blue-50/40">
+                  <td className="px-3.5 py-2.5 font-mono font-bold text-navy-900">
+                    {String(exp.number).padStart(2, "0")}
+                  </td>
+                  <td className="px-3.5 py-2.5 font-medium text-navy-950">
+                    <Link href={`/laboratory/${exp.slug}/`} className="hover:text-teal-700">
+                      {exp.title}
+                    </Link>
+                  </td>
+                  <td className="px-3.5 py-2.5 font-mono text-slate-500">
+                    {exp.notebookFilename}
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right whitespace-nowrap space-x-2">
+                    <a
+                      href={getNotebookDownloadPath(exp.notebookFilename)}
+                      download={exp.notebookFilename}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-navy-900 text-white font-semibold hover:bg-navy-800"
+                    >
+                      <Download className="w-3 h-3" /> Download
+                    </a>
+                    <a
+                      href={getColabUrl(exp.notebookFilename)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-teal-700 text-white font-semibold hover:bg-teal-800"
+                    >
+                      <ExternalLink className="w-3 h-3" /> Colab
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* All 47 Topic Notebooks */}
+      <section className="subtle-card p-6 space-y-4">
+        <h2 className="text-lg font-bold text-navy-950">
+          Topic-Wise Colab Notebooks ({allTopics.length} Topics)
+        </h2>
+        <div className="overflow-x-auto clean-scroll rounded-xl border border-slate-200 max-h-[520px]">
+          <table className="w-full text-xs text-left">
+            <thead className="bg-slate-100 text-navy-950 sticky top-0">
+              <tr>
+                <th className="px-3.5 py-2.5">Unit</th>
+                <th className="px-3.5 py-2.5">Topic</th>
+                <th className="px-3.5 py-2.5">Language</th>
+                <th className="px-3.5 py-2.5 text-right">Notebook Links</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {allTopics.map((t) => {
+                const fn = t.colabImplementation.notebookFilename;
+                return (
+                  <tr key={t.id} className="hover:bg-slate-50">
+                    <td className="px-3.5 py-2 font-mono uppercase text-slate-500">
+                      {t.unitId}
+                    </td>
+                    <td className="px-3.5 py-2 font-medium text-navy-950">
+                      <Link
+                        href={`/course/${t.unitId}/${t.slug}/`}
+                        className="hover:text-teal-700"
+                      >
+                        {t.order}. {t.title}
+                      </Link>
+                    </td>
+                    <td className="px-3.5 py-2 font-mono uppercase text-teal-800">
+                      {t.colabImplementation.primaryLanguage}
+                    </td>
+                    <td className="px-3.5 py-2 text-right whitespace-nowrap space-x-2">
+                      <a
+                        href={getNotebookDownloadPath(fn)}
+                        download={fn}
+                        className="text-navy-900 font-semibold hover:underline"
+                      >
+                        Download
+                      </a>
+                      <a
+                        href={getGithubNotebookUrl(fn)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-600 hover:underline"
+                      >
+                        GitHub
+                      </a>
+                      <a
+                        href={getColabUrl(fn)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-teal-700 font-semibold hover:underline"
+                      >
+                        Colab
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

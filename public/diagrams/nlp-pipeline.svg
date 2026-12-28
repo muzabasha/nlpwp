@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="960" height="240" role="img" aria-label="NLP Experiential Pipeline Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#081529" />
+      <stop offset="100%" stop-color="#16355e" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf" />
+    </marker>
+  </defs>
+  <rect width="960" height="240" rx="16" fill="url(#bg)" />
+  <text x="36" y="42" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="16" font-weight="700">B22EHS522 Natural Language Processing — End-to-End Text Pipeline</text>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="36" y="76" width="145" height="106" rx="10" fill="#ffffff" />
+    <text x="108" y="108" fill="#0f2544" font-size="13" font-weight="700">1. Raw Text</text>
+    <text x="108" y="130" fill="#475569" font-size="11">Corpora, Web, Files</text>
+    <text x="108" y="150" fill="#0d9488" font-size="10" font-weight="600">Unit 1 &amp; 2</text>
+
+    <line x1="181" y1="129" x2="215" y2="129" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)" />
+
+    <rect x="220" y="76" width="145" height="106" rx="10" fill="#ffffff" />
+    <text x="292" y="108" fill="#0f2544" font-size="13" font-weight="700">2. Normalize</text>
+    <text x="292" y="130" fill="#475569" font-size="11">Unicode, Regex, Stem</text>
+    <text x="292" y="150" fill="#0d9488" font-size="10" font-weight="600">Unit 2</text>
+
+    <line x1="365" y1="129" x2="399" y2="129" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)" />
+
+    <rect x="404" y="76" width="145" height="106" rx="10" fill="#ffffff" />
+    <text x="476" y="108" fill="#0f2544" font-size="13" font-weight="700">3. Tagging</text>
+    <text x="476" y="130" fill="#475569" font-size="11">POS, N-gram, Brill</text>
+    <text x="476" y="150" fill="#0d9488" font-size="10" font-weight="600">Unit 3</text>
+
+    <line x1="549" y1="129" x2="583" y2="129" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)" />
+
+    <rect x="588" y="76" width="145" height="106" rx="10" fill="#ffffff" />
+    <text x="660" y="108" fill="#0f2544" font-size="13" font-weight="700">4. Classify</text>
+    <text x="660" y="130" fill="#475569" font-size="11">Trees, NB, MaxEnt</text>
+    <text x="660" y="150" fill="#0d9488" font-size="10" font-weight="600">Unit 4</text>
+
+    <line x1="733" y1="129" x2="767" y2="129" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)" />
+
+    <rect x="772" y="76" width="152" height="106" rx="10" fill="#0d9488" />
+    <text x="848" y="108" fill="#ffffff" font-size="13" font-weight="700">5. Applications</text>
+    <text x="848" y="130" fill="#ccfbf1" font-size="11">Sentiment, Spam, IVR</text>
+    <text x="848" y="150" fill="#ffffff" font-size="10" font-weight="600">10 Lab Experiments</text>
+  </g>
+</svg>

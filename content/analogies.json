@@ -1,0 +1,83 @@
+[
+  {
+    "id": "analogy-tokenization",
+    "concept": "Tokenization",
+    "unit": "Unit 1 & 2",
+    "metaphor": "LEGO Blocks",
+    "everyday": "Before building a castle from a photograph, you separate it into individual LEGO bricks — corners, arches, and flat plates — so each piece can be counted, sorted, and reused.",
+    "nlpMapping": "Tokenization splits a continuous sentence into discrete linguistic bricks (words, punctuation, numbers) so algorithms can inspect, count, and embed them.",
+    "takeaway": "Good boundaries determine everything downstream: breaking \"don't\" or \"B.Tech\" incorrectly distorts every later count."
+  },
+  {
+    "id": "analogy-corpus",
+    "concept": "Corpus",
+    "unit": "Unit 1",
+    "metaphor": "Digital Library",
+    "everyday": "A library is not just a pile of pages — it organizes books into labeled shelves (science, fiction, news, journals) with catalog cards and search indexes.",
+    "nlpMapping": "A corpus is a curated, structured collection of machine-readable texts grouped by genre, register, language, or time period for reproducible linguistic experiments.",
+    "takeaway": "Your model only learns the language represented on your library's shelves."
+  },
+  {
+    "id": "analogy-wordnet",
+    "concept": "WordNet",
+    "unit": "Unit 1",
+    "metaphor": "Word Relationship Network",
+    "everyday": "Think of a family tree combined with a subway map: stations link nearby synonyms, higher hubs represent broader categories (vehicle), and lower branches represent specific types (bicycle).",
+    "nlpMapping": "WordNet connects synsets via semantic edges — hypernyms (is-a up), hyponyms (is-a down), meronyms (part-of), and antonyms (opposite).",
+    "takeaway": "Meaning emerges from a word's relationships, not just its spelling."
+  },
+  {
+    "id": "analogy-pos",
+    "concept": "POS Tagging",
+    "unit": "Unit 3",
+    "metaphor": "Word Identity Cards",
+    "everyday": "At a tech conference, attendees wear badges showing their role — Speaker, Organizer, Student, Volunteer — even though the same person might be a Student today and a Speaker tomorrow.",
+    "nlpMapping": "Part-of-speech tags label each word's grammatical role in context (e.g., \"book\" as NN in \"read a book\" vs VB in \"book a flight\").",
+    "takeaway": "Context decides the badge — not the word string in isolation."
+  },
+  {
+    "id": "analogy-ngrams",
+    "concept": "N-grams",
+    "unit": "Unit 3",
+    "metaphor": "Neighbourhood Context",
+    "everyday": "To guess someone's profession at a gathering, glancing at the two people standing beside them (a surgeon and a nurse) gives far more clue than guessing blindly.",
+    "nlpMapping": "An N-gram model looks at the previous N−1 words or tags as the immediate neighbourhood to predict the next token or part-of-speech tag.",
+    "takeaway": "Wider windows capture richer context, but rare combinations cause data sparsity."
+  },
+  {
+    "id": "analogy-classification",
+    "concept": "Text Classification",
+    "unit": "Unit 4",
+    "metaphor": "Sorting Items into Bins",
+    "everyday": "A postal sorting office routes each incoming letter into labeled bins — Local, Express, International, or Return — by inspecting clues on the envelope.",
+    "nlpMapping": "A supervised classifier inspects extracted text features (words, bigrams, punctuation, length) and assigns a document to predefined classes like Spam vs Ham.",
+    "takeaway": "Features are the clues on the envelope; labels are the destination bins."
+  },
+  {
+    "id": "analogy-clustering",
+    "concept": "Document Clustering",
+    "unit": "Lab Exp. 4",
+    "metaphor": "Grouping Similar Objects",
+    "everyday": "Imagine dumping unlabeled photos onto a table and naturally making piles — beach trips, birthday parties, college fests — without anyone naming the piles beforehand.",
+    "nlpMapping": "Unsupervised clustering (such as K-Means over TF-IDF vectors) groups similar documents purely by shared term patterns with no training labels.",
+    "takeaway": "Classification uses known bins; clustering discovers the bins automatically."
+  },
+  {
+    "id": "analogy-naive-bayes",
+    "concept": "Naive Bayes",
+    "unit": "Unit 4",
+    "metaphor": "Evidence-Based Decision Making",
+    "everyday": "A detective estimates whether a message is suspicious by multiplying independent clues: \"urgent\" raises suspicion, \"free prize\" raises it more, while \"lab submission\" lowers it.",
+    "nlpMapping": "Naive Bayes combines prior class probabilities with feature likelihoods using Bayes' theorem, assuming features are conditionally independent given the class.",
+    "takeaway": "Even though words are not truly independent, Naive Bayes is fast, transparent, and surprisingly effective for text."
+  },
+  {
+    "id": "analogy-tfidf",
+    "concept": "TF-IDF",
+    "unit": "Lab Exp. 4 & 8",
+    "metaphor": "Identifying Important Words",
+    "everyday": "In a stack of 100 engineering lab reports, words like \"the\" and \"experiment\" appear everywhere and reveal little — whereas \"lemmatization\" or \"eigenvalue\" spotlights the exact topic.",
+    "nlpMapping": "TF-IDF boosts words frequent inside one document (TF) while down-weighting words scattered across almost every document in the corpus (IDF).",
+    "takeaway": "Distinctive words beat merely frequent words."
+  }
+]
