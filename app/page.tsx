@@ -21,22 +21,22 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="max-w-4xl space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-mono font-semibold">
+              <span className="px-3 py-1 rounded-full bg-teal-500/25 border border-teal-300/50 text-teal-100 text-xs font-mono font-semibold">
                 {courseInfo.courseCode} • {courseInfo.courseType} • {courseInfo.credits} Credits
               </span>
-              <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-sky-100 text-xs font-medium">
+              <span className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-medium">
                 {courseInfo.semester}
               </span>
-              <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-medium">
+              <span className="px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/45 text-emerald-100 text-xs font-medium">
                 Static Frontend • Open Access (No Login)
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-white">
               {courseInfo.title}: Experiential Learning Platform
             </h1>
 
-            <p className="text-base sm:text-lg text-sky-100/90 leading-relaxed max-w-3xl">
+            <p className="text-base sm:text-lg text-slate-100 leading-relaxed max-w-3xl">
               {courseInfo.overview}
             </p>
 
@@ -44,11 +44,11 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               {courseInfo.philosophy.map((step, i) => (
                 <span key={step} className="inline-flex items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 font-mono text-[11px] font-semibold text-teal-200">
+                  <span className="px-2.5 py-1 rounded-md bg-white/15 border border-white/25 font-mono text-[11px] font-semibold text-teal-100">
                     {step}
                   </span>
                   {i < courseInfo.philosophy.length - 1 && (
-                    <ArrowRight className="w-3 h-3 text-sky-300/60" />
+                    <ArrowRight className="w-3 h-3 text-sky-200/80" />
                   )}
                 </span>
               ))}
@@ -57,7 +57,7 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/course/unit-1/"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-lg shadow-teal-950/30 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-950 font-bold text-sm shadow-lg shadow-teal-950/30 transition-colors"
               >
                 <Play className="w-4 h-4" />
                 Start Learning (Unit 1)
@@ -71,20 +71,20 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/laboratory/"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition-colors"
               >
-                <FlaskConical className="w-4 h-4 text-teal-300" />
+                <FlaskConical className="w-4 h-4 text-teal-200" />
                 Virtual Lab (10 Experiments)
               </Link>
               <a
                 href="https://scholar-sparkle-web.lovable.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-300/50 text-white font-semibold text-sm shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-300/60 text-white font-semibold text-sm shadow-sm transition-colors"
               >
-                <GraduationCap className="w-4 h-4 text-sky-200" />
+                <GraduationCap className="w-4 h-4 text-sky-100" />
                 Course Lead
-                <ExternalLink className="w-3.5 h-3.5 text-sky-200" />
+                <ExternalLink className="w-3.5 h-3.5 text-sky-100" />
               </a>
             </div>
           </div>
@@ -130,14 +130,14 @@ export default function HomePage() {
                   <h3 className="text-lg font-bold text-navy-950 leading-snug">
                     {unit.title}
                   </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-slate-700 leading-relaxed">
                     {unit.description}
                   </p>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {unit.keyThemes.map((theme) => (
                       <span
                         key={theme}
-                        className="px-2 py-0.5 rounded bg-soft-blue-50 border border-soft-blue-200 text-[11px] font-medium text-navy-800"
+                        className="px-2 py-0.5 rounded bg-soft-blue-50 border border-soft-blue-200 text-[11px] font-medium text-navy-900"
                       >
                         {theme}
                       </span>
@@ -198,7 +198,7 @@ export default function HomePage() {
                 <h2 className="text-xl font-bold text-navy-950">
                   Analogy-Based Conceptual Intuition
                 </h2>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-700">
                   Anchor abstract NLP algorithms in unforgettable everyday mental models
                 </p>
               </div>
@@ -219,12 +219,12 @@ export default function HomePage() {
               >
                 <div className="flex items-center justify-between text-[11px] font-mono">
                   <span className="font-bold text-teal-700">{item.concept}</span>
-                  <span className="text-slate-400">{item.unit}</span>
+                  <span className="text-slate-600 font-medium">{item.unit}</span>
                 </div>
                 <div className="text-sm font-bold text-navy-950">
                   Like {item.metaphor}
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-700 leading-relaxed">
                   {item.nlpMapping}
                 </p>
               </div>
@@ -287,10 +287,10 @@ export default function HomePage() {
                       {stage.weeks}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-700 leading-relaxed">
                     {stage.description}
                   </p>
-                  <div className="text-[11px] font-mono text-slate-500">{stage.focus}</div>
+                  <div className="text-[11px] font-mono text-slate-600">{stage.focus}</div>
                 </li>
               ))}
             </ol>
@@ -324,7 +324,7 @@ function FeatureTile({
           {icon}
         </div>
         <h3 className="text-base font-bold text-navy-950">{title}</h3>
-        <p className="text-xs text-slate-600 leading-relaxed">{desc}</p>
+        <p className="text-xs text-slate-700 leading-relaxed">{desc}</p>
       </div>
       <span className="text-xs font-bold text-teal-700 inline-flex items-center gap-1">
         {cta} <ArrowRight className="w-3.5 h-3.5" />
