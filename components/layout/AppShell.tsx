@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Code2,
   Compass,
+  ExternalLink,
   FlaskConical,
   FolderGit2,
   GraduationCap,
@@ -114,6 +115,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <nav className="hidden xl:flex items-center gap-1 text-xs font-medium">
+            <a
+              href="https://scholar-sparkle-web.lovable.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 font-semibold transition-colors whitespace-nowrap"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-sky-300" />
+              Course Lead
+              <ExternalLink className="w-3 h-3 text-sky-200/80" />
+            </a>
             {[
               { label: "Dashboard", href: "/dashboard/" },
               { label: "Overview", href: "/course/overview/" },
