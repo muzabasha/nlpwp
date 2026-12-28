@@ -12,12 +12,14 @@ import {
   Circle,
   Clock,
   FlaskConical,
+  MonitorPlay,
 } from "lucide-react";
 import type { PracticalExperiment } from "@/types/nlp";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { BloomBadge, COBadge, SectionHeading } from "@/components/learning/Badges";
 import { CodeCellViewer } from "@/components/learning/CodeCellViewer";
 import { ChallengeCard } from "@/components/learning/ChallengeCard";
+import { ProjectorModal, type ProjectorSlide } from "@/components/learning/ProjectorModal";
 
 export function ExperimentView({
   experiment,
@@ -31,13 +33,152 @@ export function ExperimentView({
   const { progress, hydrated, markExperimentExplored, toggleExperimentCompleted } =
     useLearningProgress();
   const [openViva, setOpenViva] = useState<number | null>(0);
+  const [projectorOpen, setProjectorOpen] = useState(false);
+  const totalMarks = experiment.rubric.reduce((s, r) => s + r.marks, 0);
+
+  const projectorSlides: ProjectorSlide[] = [
+    {
+      id: "aim",
+      sectionLabel: `Experiment ${String(experiment.number).padStart(2, "0")} / 10`,
+      title: experiment.title,
+      content: (
+        <div className="space-y-6">
+          <div className="rounded-xl bg-soft-blue-50 border-l-4 border-navy-900 p-5 text-navy-950 font-medium">
+            <strong>Aim: </strong>
+            {experiment.aim}
+          </div>
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-[0.88em] text-amber-950">
+            <strong>Dataset & Engineering Note: </strong>
+            {experiment.offlineNote}
+          </div>
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-navy-900 mb-2">
+              Learning Outcomes
+            </div>
+            <ul className="list-disc pl-6 space-y-1.5 text-slate-800">
+              {experiment.learningOutcomes.map((lo, i) => (
+                <li key={i}>{lo}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "problem",
+      sectionLabel: "Background & Problem Framing",
+      title: "Problem Statement & Context",
+      content: (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Background
+              </div>
+              <p className="text-slate-800">{experiment.background}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Motivation
+              </div>
+              <p className="text-slate-800">{experiment.motivation}</p>
+            </div>
+          </div>
+          <div className="rounded-xl border border-navy-200 bg-soft-blue-50 p-5">
+            <div className="text-xs font-bold uppercase tracking-wider text-navy-900 mb-1">
+              Problem Statement
+            </div>
+            <p className="text-navy-950 font-medium">{experiment.problemStatement}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "algorithm",
+      sectionLabel: "Step-by-Step Procedure",
+      title: "Algorithm",
+      content: (
+        <ol className="space-y-3">
+          {experiment.algorithm.map((step, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="w-7 h-7 rounded-full bg-navy-900 text-white text-sm font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
+                {i + 1}
+              </span>
+              <span className="text-slate-800">{step}</span>
+            </li>
+          ))}
+        </ol>
+      ),
+    },
+    {
+      id: "code",
+      sectionLabel: "Google Colab / Python Lab",
+      title: "8-Cell Implementation",
+      content: (
+        <CodeCellViewer
+          cells={experiment.cells}
+          notebookFilename={experiment.notebookFilename}
+          primaryLanguage="python"
+        />
+      ),
+    },
+    {
+      id: "io",
+      sectionLabel: "Execution & Analysis",
+      title: "Sample Input, Expected Output & Interpretation",
+      content: (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                Sample Input
+              </div>
+              <pre className="text-[0.8em] font-mono text-slate-800 whitespace-pre-wrap">
+                {experiment.sampleInput}
+              </pre>
+            </div>
+            <div className="rounded-xl border border-navy-800 bg-navy-950 p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-teal-300 mb-2">
+                Expected Output
+              </div>
+              <pre className="text-[0.8em] font-mono text-emerald-200 whitespace-pre-wrap">
+                {experiment.expectedOutput}
+              </pre>
+            </div>
+          </div>
+          <div className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-slate-900">
+            <strong>Output Interpretation: </strong>
+            {experiment.outputInterpretation}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "viva-rubric",
+      sectionLabel: "Evaluation & Viva Voce",
+      title: `Viva Questions & Lab Rubric (${totalMarks} Marks)`,
+      content: (
+        <div className="space-y-5">
+          <div className="space-y-2.5">
+            {experiment.vivaQuestions.slice(0, 4).map((v, i) => (
+              <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="font-bold text-navy-950">
+                  Q{i + 1}. {v.question}
+                </div>
+                <div className="text-slate-700 text-[0.85em] mt-1">{v.answer}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+  ];
 
   useEffect(() => {
     markExperimentExplored(experiment.id);
   }, [experiment.id, markExperimentExplored]);
 
   const done = hydrated && progress.completedExperiments.includes(experiment.id);
-  const totalMarks = experiment.rubric.reduce((s, r) => s + r.marks, 0);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -51,17 +192,28 @@ export function ExperimentView({
 
       {/* Hero */}
       <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 text-white p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/30 text-teal-200 text-xs font-mono font-semibold">
-            <FlaskConical className="w-3.5 h-3.5" />
-            Experiment {String(experiment.number).padStart(2, "0")} / 10
-          </span>
-          <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs">
-            {experiment.difficulty}
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs text-sky-200">
-            <Clock className="w-3.5 h-3.5" />~{experiment.estimatedMinutes} min
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/30 text-teal-200 text-xs font-mono font-semibold">
+              <FlaskConical className="w-3.5 h-3.5" />
+              Experiment {String(experiment.number).padStart(2, "0")} / 10
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs">
+              {experiment.difficulty}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-sky-200">
+              <Clock className="w-3.5 h-3.5" />~{experiment.estimatedMinutes} min
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setProjectorOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-navy-950 font-bold text-xs shadow-sm transition-colors"
+            title="Present this experiment in full-screen projector mode for classroom teaching"
+          >
+            <MonitorPlay className="w-3.5 h-3.5" />
+            Present on Projector
+          </button>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
           {experiment.title}
@@ -327,6 +479,14 @@ export function ExperimentView({
           </Link>
         )}
       </div>
+
+      <ProjectorModal
+        open={projectorOpen}
+        onClose={() => setProjectorOpen(false)}
+        deckTitle={`Experiment ${experiment.number}: ${experiment.title}`}
+        deckSubtitle={`${experiment.coMapping.join(", ")} • ${experiment.bloomLevel} • ${experiment.difficulty}`}
+        slides={projectorSlides}
+      />
     </div>
   );
 }
