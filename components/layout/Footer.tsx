@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COURSE_CODE, COURSE_TITLE, GITHUB_REPO_URL } from "@/lib/constants";
+import { COURSE_CODE, COURSE_TITLE } from "@/lib/constants";
 
 export function Footer() {
   return (
@@ -31,21 +31,13 @@ export function Footer() {
           </div>
           <div>
             <div className="font-semibold text-navy-900 text-xs uppercase tracking-wider mb-2">
-              Repository & Privacy Notice
+              Privacy Notice
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
               Progress and quiz attempts live only in your current browser&apos;s{" "}
               <code className="font-mono bg-slate-100 px-1 rounded">localStorage</code>{" "}
               and are not official university CIE/SEE marks.
             </p>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-2 text-xs font-medium text-teal-700 hover:text-teal-800 underline underline-offset-2"
-            >
-              github.com/muzabasha/nlpwp
-            </a>
           </div>
         </div>
         <div className="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
