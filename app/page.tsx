@@ -14,6 +14,7 @@ import {
 import { analogiesData, courseInfo, unitsMeta } from "@/lib/content";
 import { SyllabusOverviewZoom } from "@/components/learning/SyllabusOverviewZoom";
 import { VideoOverviewPlayer } from "@/components/learning/VideoOverviewPlayer";
+import { PdfOverviewViewer } from "@/components/learning/PdfOverviewViewer";
 
 export default function HomePage() {
   return (
@@ -99,6 +100,9 @@ export default function HomePage() {
 
         {/* Course Video Overview Player */}
         <VideoOverviewPlayer />
+
+        {/* Embedded Course PDF Study Guide */}
+        <PdfOverviewViewer />
 
         {/* Four-Unit Overview */}
         <section className="space-y-5">
