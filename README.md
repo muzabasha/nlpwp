@@ -1,6 +1,6 @@
-# NLP Experiential Learning Platform (`B22EHS522`)
+# NLP Experiential Learning Platform (`B24EA0602` & `B24EA0604`)
 
-An interactive, static frontend-only educational web application built for **B.Tech V Semester Natural Language Processing (Course Code: B22EHS522, PE-SC, 3 Credits)**.
+An interactive, static frontend-only educational web application built for **B.Tech VI Semester Natural Language Processing Theory (`B24EA0602`, 3 Credits, LTP 1-1-0) and Natural Language Processing Lab (`B24EA0604`, 2 Credits, LTP 0-0-1)**.
 
 **Design Philosophy:**  
 `LEARN → THINK → EXPLORE → EXPERIMENT → IMPLEMENT → INTERPRET → DISCUSS → INNOVATE`
@@ -8,21 +8,22 @@ An interactive, static frontend-only educational web application built for **B.T
 ## Key Architectural Guarantees
 
 - **100% Static Frontend-Only:** Built with Next.js (`output: 'export'`), React, TypeScript, Tailwind CSS, and Lucide React. No backend servers, databases, API routes, login systems, or server-side Python execution.
-- **Immediate Open Access:** Every unit, topic, experiment, quiz, and playground tool is immediately accessible without authentication.
+- **Immediate Open Access:** Every unit, topic, experiment, self-learning exercise, quiz, and playground tool is immediately accessible without authentication.
 - **Browser-Local Progress Only:** Optional learning progress, reflexive notes, and local quiz practice history are persisted only in the user's current browser via `localStorage` and are never synchronized across devices or treated as official university CIE/SEE marks.
-- **Official Syllabus Coverage (47 Topics + 10 Practicals):**
-  - **Unit 1 (11 Topics):** Language Processing and Python, Accessing Text Corpora, CFDs, Lexical Resources, WordNet, Introduction to NLTK.
-  - **Unit 2 (22 Topics):** Processing Raw Text (Web/Disk I/O, Strings, Unicode, Regex, Word Patterns, Normalization, Regex Tokenization, Segmentation, Formatting) **+** Object-Oriented Programming in Java (Objects, Classes, Constructors, Static Members, Packages, Nested Classes, Javadoc, Interfaces, Static/Default/Private Interface Methods, Lambdas, Method & Constructor References, Local & Anonymous Classes — explained cleanly and separately from Python).
-  - **Unit 3 (7 Topics):** Categorizing & Tagging Words (Word Categorization, Using a Tagger, Python Dictionaries, Automatic Tagging, N-gram Tagging, Transformation-Based Tagging, Determining Word Categories).
-  - **Unit 4 (7 Topics):** Classifying Text (Supervised Classification, Examples, Evaluation, Decision Trees, Naive Bayes, Maximum Entropy, Modelling Linguistic Patterns).
+- **Official Revised Syllabus Coverage (52 Theory Topics + 12 Lab Experiments + 3 Self-Learning Exercises):**
+  - **Unit 1 (20 Topics):** Language Processing & Python, Accessing Text Corpora & Lexical Resources (WordNet, NLTK), and Processing Raw Text (Web/Disk, Strings, Unicode, Regex, Normalization, Tokenization, Segmentation, Formatting).
+  - **Unit 2 (13 Topics):** Categorizing & Tagging Words (Taggers, Python Dictionaries, Automatic, N-gram, Transformation-Based Tagging) and Classifying Text (Supervised Classification, Evaluation, Decision Trees, Naive Bayes, Maximum Entropy, Modelling Linguistic Patterns).
+  - **Unit 3 (13 Topics):** Text Summarization & Information Extraction (Feature Matrix, SVD/LSA, Keyphrase Extraction, LDA Topic Modelling, Automated Document Summarization) and Text Similarity & Clustering (Information Retrieval, Feature Engineering, Cosine/Jaccard/Euclidean Similarity, Term & Document Similarity, K-Means & Clustering Greatest Movies of All Time).
+  - **Unit 4 (6 Topics):** Semantic Analysis (WordNet, Lesk Word Sense Disambiguation, Named Entity Recognition, Semantic Representation) and Sentiment Analysis (VADER & Supervised ML).
 
 ## Interactive Features
 
 1. **9-Section Experiential Learning Template** on every topic (Background, Motivation, Problem Statement, Reflexive Questions, Methodology with Diagrams & Math, Real-World Applications, 8-Cell Colab Lab, Open-Ended Challenge, Think–Pair–Share Reflection).
-2. **Client-Side NLP Playground:** Live JavaScript demonstrations of 12 operations (word/sentence tokenization, normalization, lowercase, stopwords, stemming, lemmatization, frequency, N-grams, POS tagging, sentiment, and text classification) + **7 Fun with NLP** mini-games + **9 Analogy Cards**.
-3. **Virtual Laboratory (10 Experiments):** Offline-executable Python workflows covering NLTK tokens, synthetic LinkedIn-style social network extraction (no restricted scraping), movie review sentiment, TF-IDF document clustering, machine translation + BLEU concepts, synthetic Twitter/X sentiment (no restricted scraping), speech & speaker concepts (explicitly warning basic acoustic similarity is not secure biometric authentication), extractive summarization, REVA University IVR simulation, and email spam classification.
-4. **Downloadable `.ipynb` Notebooks & Colab Links:** All 57 notebooks (47 topics + 10 experiments) are pre-generated in [`notebooks/`](./notebooks/) and [`public/notebooks/`](./public/notebooks/) and linked to `https://colab.research.google.com/github/muzabasha/nlpwp/blob/main/notebooks/...`.
-5. **Assessment Centre:** 48 CO1–CO6 and Bloom's-mapped practice questions across all 7 required formats (MCQ, True/False, Fill-in-the-Blank, Match-the-Following, Predict-the-Output, Short Answer, Conceptual), alongside official 50% CIE / 50% SEE guidance.
+2. **Client-Side NLP Playground:** Live JavaScript demonstrations of 12 operations + **7 Fun with NLP** mini-games + **9 Analogy Cards**.
+3. **Practical Laboratory (`B24EA0604` — 12 Prescribed Experiments):** Offline-safe & Colab-ready Python workflows covering Tokenization/Segmentation, Word Frequency & WordCloud, POS Tagging, Porter Stemmer vs WordNet Lemmatizer, Unigram & Bigram Language Models, Lesk WSD, Hidden Markov Model (Viterbi), Rule-Based NER, SVO Identification, English-Hindi Word Alignment, VADER Sentiment Analysis, and Pattern-Based Question Answering.
+4. **Self-Learning & Enrichment Module:** Guided projects for Extracting Information from Text, Exploring 20 Newsgroups, and Stock Price Prediction with Regression, plus 3 ML best-practice stages.
+5. **Downloadable `.ipynb` Notebooks & Colab Links:** All 64 notebooks (52 theory + 12 lab) are pre-generated in [`notebooks/`](./notebooks/) and [`public/notebooks/`](./public/notebooks/) and linked to `https://colab.research.google.com/github/muzabasha/nlpwp/blob/main/notebooks/...`.
+6. **Assessment Centre:** 66 CO1–CO6 and Bloom's-mapped practice questions across all 7 required formats (MCQ, True/False, Fill-in-the-Blank, Match-the-Following, Predict-the-Output, Short Answer, Conceptual), alongside official 50% CIE / 50% SEE guidance.
 
 ## Local Development & Verification
 
@@ -34,7 +35,7 @@ npm run build        # Generates static export in ./out
 npm test             # Runs Node unit & content tests
 ```
 
-To regenerate all 57 `.ipynb` files after updating content:
+To regenerate all 64 `.ipynb` files after updating content:
 
 ```bash
 node scripts/generate_notebooks.mjs
