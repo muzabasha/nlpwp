@@ -22,7 +22,7 @@ export default function HomePage() {
           <div className="max-w-4xl space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-teal-500/25 border border-teal-300/50 text-teal-100 text-xs font-mono font-semibold">
-                {courseInfo.courseCode} • {courseInfo.courseType} • {courseInfo.credits} Credits
+                {courseInfo.courseCode} Theory (3 Cr) • {courseInfo.labCourseCode} Lab (2 Cr)
               </span>
               <span className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-medium">
                 {courseInfo.semester}
@@ -74,7 +74,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition-colors"
               >
                 <FlaskConical className="w-4 h-4 text-teal-200" />
-                Virtual Lab (10 Experiments)
+                Practical Lab (12 Experiments)
               </Link>
               <a
                 href="https://scholar-sparkle-web.lovable.app/"
@@ -100,7 +100,7 @@ export default function HomePage() {
                 Official Syllabus Modules
               </div>
               <h2 className="text-2xl font-extrabold text-navy-950 tracking-tight mt-0.5">
-                Four Units • 47 Nine-Section Topic Modules
+                Four Theory Units • 52 Nine-Section Topic Modules
               </h2>
             </div>
             <Link

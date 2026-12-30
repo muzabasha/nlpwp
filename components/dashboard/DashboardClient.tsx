@@ -140,7 +140,7 @@ export function DashboardClient({
           <div>
             <h2 className="text-lg font-bold text-navy-950">Course Learning Roadmap Progress</h2>
             <p className="text-xs text-slate-600">
-              Monitor your coverage across all four B22EHS522 curriculum units
+              Monitor your coverage across all four B24EA0602 theory units &amp; B24EA0604 lab experiments
             </p>
           </div>
           <Link

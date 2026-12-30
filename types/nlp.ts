@@ -85,6 +85,7 @@ export interface AnalogyCard {
 export interface TopicContent {
   id: string;
   unitId: UnitId;
+  moduleTitle?: string;
   order: number;
   slug: string;
   title: string;
@@ -174,8 +175,10 @@ export interface PracticalExperiment {
   coMapping: CourseOutcomeId[];
   bloomLevel: BloomLevel;
   unitRefs: UnitId[];
+  theoryRefs?: { unitId: UnitId; slug: string; title: string }[];
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   estimatedMinutes: number;
+  tools?: string[];
   offlineNote: string;
   notebookFilename: string;
   aim: string;
@@ -184,11 +187,13 @@ export interface PracticalExperiment {
   problemStatement: string;
   learningOutcomes: string[];
   algorithm: string[];
+  flowchart?: DiagramSpec;
   cells: CodeCell[];
   codeInterpretation: string[];
   sampleInput: string;
   expectedOutput: string;
   outputInterpretation: string;
+  realWorldApplication?: string;
   vivaQuestions: { question: string; answer: string }[];
   challenge: OpenEndedChallenge;
   result: string;
@@ -227,15 +232,41 @@ export interface QuizQuestion {
 export interface CourseOutcome {
   id: CourseOutcomeId;
   description: string;
+  pos?: string;
+  psos?: string;
   bloomLevel: BloomLevel;
+  bloomLevels?: BloomLevel[];
+}
+
+export interface ArticulationRow {
+  co: CourseOutcomeId;
+  PO1: number | null;
+  PO2: number | null;
+  PO3: number | null;
+  PO4: number | null;
+  PO5: number | null;
+  PO6: number | null;
+  PO7: number | null;
+  PO8: number | null;
+  PO9: number | null;
+  PO10: number | null;
+  PO11: number | null;
+  PO12: number | null;
+  PSO1: number | null;
+  PSO2: number | null;
+  PSO3: number | null;
 }
 
 export interface CourseInfo {
   title: string;
   platformName: string;
   courseCode: string;
+  labCourseCode?: string;
   courseType: string;
   credits: number;
+  ltp?: string;
+  contactHours?: number;
+  totalClasses?: number;
   semester: string;
   program: string;
   institutionNote: string;
@@ -245,6 +276,7 @@ export interface CourseInfo {
   overview: string;
   objectives: string[];
   outcomes: CourseOutcome[];
+  articulationMatrix?: ArticulationRow[];
   assessmentStructure: {
     component: string;
     weightage: number;
@@ -263,6 +295,8 @@ export interface CourseInfo {
     publisher: string;
     note: string;
   }[];
+  journals?: string[];
+  nptelLinks?: { title: string; url: string }[];
   roadmap: {
     phase: string;
     weeks: string;
@@ -270,6 +304,50 @@ export interface CourseInfo {
     description: string;
     unitId?: UnitId;
     focus: string;
+  }[];
+}
+
+export interface LabCourseInfo {
+  title: string;
+  courseCode: string;
+  courseType: string;
+  credits: number;
+  ltp: string;
+  contactHours: number;
+  totalClasses: number;
+  semester: string;
+  overview: string;
+  objectives: string[];
+  outcomes: CourseOutcome[];
+  articulationMatrix: ArticulationRow[];
+  assessmentStructure: {
+    component: string;
+    weightage: number;
+    description: string;
+  }[];
+}
+
+export interface SelfLearningExercise {
+  id: string;
+  number: number;
+  title: string;
+  summary: string;
+  keyAlgorithms: string[];
+  dataset: string;
+  learningGoals: string[];
+  colabSnippet: string;
+}
+
+export interface SelfLearningData {
+  title: string;
+  subtitle: string;
+  note: string;
+  exercises: SelfLearningExercise[];
+  bestPractices: {
+    stage: string;
+    title: string;
+    description: string;
+    checklist: string[];
   }[];
 }
 

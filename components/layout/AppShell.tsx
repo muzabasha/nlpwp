@@ -21,7 +21,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { COURSE_CODE, TOTAL_TOPICS } from "@/lib/constants";
+import { COURSE_CODE, LAB_COURSE_CODE, TOTAL_TOPICS } from "@/lib/constants";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { Footer } from "./Footer";
 
@@ -43,19 +43,20 @@ const MAIN_NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   {
-    group: "Curriculum Units",
+    group: "Theory (B24EA0602)",
     items: [
-      { label: "Unit 1: Corpora", href: "/course/unit-1/", icon: BookOpen, badge: "11" },
-      { label: "Unit 2: Raw Text", href: "/course/unit-2/", icon: Layers, badge: "22" },
-      { label: "Unit 3: Tagging", href: "/course/unit-3/", icon: Code2, badge: "7" },
-      { label: "Unit 4: Classifying", href: "/course/unit-4/", icon: Sparkles, badge: "7" },
+      { label: "Unit 1: Language & Raw Text", href: "/course/unit-1/", icon: BookOpen, badge: "20" },
+      { label: "Unit 2: Tagging & Classifying", href: "/course/unit-2/", icon: Layers, badge: "13" },
+      { label: "Unit 3: Summarization & Clustering", href: "/course/unit-3/", icon: Code2, badge: "13" },
+      { label: "Unit 4: Semantics & Sentiment", href: "/course/unit-4/", icon: Sparkles, badge: "6" },
     ],
   },
   {
-    group: "Practice & Mastery",
+    group: "Lab (B24EA0604) & Mastery",
     items: [
+      { label: "Practical Laboratory", href: "/laboratory/", icon: FlaskConical, badge: "12" },
+      { label: "Self-Learning Exercises", href: "/self-learning/", icon: GraduationCap, badge: "3" },
       { label: "NLP Playground", href: "/playground/", icon: Terminal },
-      { label: "Practical Laboratory", href: "/laboratory/", icon: FlaskConical, badge: "10" },
       { label: "Assessments", href: "/assessments/", icon: ClipboardCheck },
       { label: "Challenges", href: "/challenges/", icon: Trophy },
       { label: "Resources", href: "/resources/", icon: FolderGit2 },
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   NLP Experiential Lab
                 </div>
                 <div className="text-[11px] text-sky-200/80 font-mono truncate">
-                  {COURSE_CODE} • B.Tech V Sem
+                  {COURSE_CODE} • {LAB_COURSE_CODE} • VI Sem
                 </div>
               </div>
             </Link>
@@ -129,9 +130,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               { label: "Dashboard", href: "/dashboard/" },
               { label: "Overview", href: "/course/overview/" },
               { label: "Playground", href: "/playground/" },
-              { label: "Lab (10)", href: "/laboratory/" },
+              { label: "Lab (12)", href: "/laboratory/" },
+              { label: "Self-Learning", href: "/self-learning/" },
               { label: "Assessments", href: "/assessments/" },
-              { label: "Challenges", href: "/challenges/" },
             ].map((item) => (
               <Link
                 key={item.href}

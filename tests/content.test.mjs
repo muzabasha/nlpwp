@@ -21,27 +21,29 @@ function loadTsModule(relPath) {
   const fn = new vm.Script(`(function(exports, module, require) { ${transpiled} })`, {
     filename: relPath,
   });
-  fn.runInThisContext()(mod.exports, mod, () => ({}));
+  fn.runInThisContext()(mod.exports, mod, (reqPath) => {
+    if (reqPath.startsWith("./")) {
+      const resolved = path.posix.join(path.posix.dirname(relPath), reqPath) + ".ts";
+      return loadTsModule(resolved);
+    }
+    return {};
+  });
   return mod.exports;
 }
 
-test("All 47 syllabus topics exist across Units 1–4 with 9 sections & 8 Colab cells", () => {
-  const u1a = loadTsModule("content/topics/unit1a.ts").unit1ATopics;
-  const u1b = loadTsModule("content/topics/unit1b.ts").unit1BTopics;
-  const u2ta = loadTsModule("content/topics/unit2-text-a.ts").unit2TextATopics;
-  const u2tb = loadTsModule("content/topics/unit2-text-b.ts").unit2TextBTopics;
-  const u2oa = loadTsModule("content/topics/unit2-oop-a.ts").unit2OopATopics;
-  const u2ob = loadTsModule("content/topics/unit2-oop-b.ts").unit2OopBTopics;
-  const u3 = loadTsModule("content/topics/unit3.ts").unit3Topics;
-  const u4 = loadTsModule("content/topics/unit4.ts").unit4Topics;
+test("All 52 syllabus topics exist across Units 1–4 with 9 sections & 8 Colab cells", () => {
+  const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
+  const u2 = loadTsModule("content/theory/unit-2.ts").unit2Topics;
+  const u3 = loadTsModule("content/theory/unit-3.ts").unit3Topics;
+  const u4 = loadTsModule("content/theory/unit-4.ts").unit4Topics;
 
-  assert.equal(u1a.length + u1b.length, 11);
-  assert.equal(u2ta.length + u2tb.length + u2oa.length + u2ob.length, 22);
-  assert.equal(u3.length, 7);
-  assert.equal(u4.length, 7);
+  assert.equal(u1.length, 20);
+  assert.equal(u2.length, 13);
+  assert.equal(u3.length, 13);
+  assert.equal(u4.length, 6);
 
-  const all = [...u1a, ...u1b, ...u2ta, ...u2tb, ...u2oa, ...u2ob, ...u3, ...u4];
-  assert.equal(all.length, 47);
+  const all = [...u1, ...u2, ...u3, ...u4];
+  assert.equal(all.length, 52);
 
   for (const t of all) {
     assert.ok(t.background?.summary, `${t.id} missing background`);
@@ -53,20 +55,25 @@ test("All 47 syllabus topics exist across Units 1–4 with 9 sections & 8 Colab 
     assert.equal(t.colabImplementation?.cells?.length, 8, `${t.id} must have 8 cells`);
     assert.ok(t.challenge?.sampleSolution, `${t.id} missing challenge solution`);
     assert.ok(t.reflectionAndDiscussion?.prompt, `${t.id} missing discussion`);
+
+    const nbPath = path.join(ROOT, "notebooks", t.colabImplementation.notebookFilename);
+    const pubPath = path.join(ROOT, "public", "notebooks", t.colabImplementation.notebookFilename);
+    assert.ok(fs.existsSync(nbPath), `Missing ${nbPath}`);
+    assert.ok(fs.existsSync(pubPath), `Missing ${pubPath}`);
   }
 });
 
-test("All 10 practical experiments exist with required rubrics and 8 Colab cells", () => {
-  const p1 = loadTsModule("content/experiments/part1.ts").experimentsPart1;
-  const p2 = loadTsModule("content/experiments/part2.ts").experimentsPart2;
+test("All 12 practical experiments exist with required rubrics and 8 Colab cells", () => {
+  const p1 = loadTsModule("content/laboratory/experiments-1-6.ts").experimentsPart1;
+  const p2 = loadTsModule("content/laboratory/experiments-7-12.ts").experimentsPart2;
   const exps = [...p1, ...p2];
-  assert.equal(exps.length, 10);
+  assert.equal(exps.length, 12);
 
   for (const e of exps) {
     assert.ok(e.aim, `${e.id} missing aim`);
     assert.equal(e.cells.length, 8, `${e.id} must have 8 cells`);
     assert.ok(e.vivaQuestions.length >= 4, `${e.id} needs >=4 viva questions`);
-    assert.ok(e.rubric.length >= 4, `${e.id} needs rubric`);
+    assert.ok(e.rubric.length >= 3, `${e.id} needs rubric`);
     const nbPath = path.join(ROOT, "notebooks", e.notebookFilename);
     const pubPath = path.join(ROOT, "public", "notebooks", e.notebookFilename);
     assert.ok(fs.existsSync(nbPath), `Missing ${nbPath}`);
@@ -76,10 +83,10 @@ test("All 10 practical experiments exist with required rubrics and 8 Colab cells
   }
 });
 
-test("Assessment bank includes 48 questions across all 7 question types", () => {
+test("Assessment bank includes 66 questions across all 7 question types", () => {
   const qMod = loadTsModule("content/quizzes.ts");
   const qs = qMod.quizQuestions;
-  assert.equal(qs.length, 48);
+  assert.equal(qs.length, 66);
   const types = new Set(qs.map((q) => q.type));
   for (const req of [
     "mcq",

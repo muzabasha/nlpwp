@@ -110,12 +110,22 @@ export function UnitOverviewView({
           </section>
         </div>
       ) : (
-        <section className="space-y-4">
-          <h2 className="text-lg font-bold text-navy-950">
-            All {topics.length} Topic Learning Modules
-          </h2>
-          <TopicGrid unitId={unit.id} topics={topics} progress={progress} hydrated={hydrated} />
-        </section>
+        <div className="space-y-8">
+          {Array.from(new Set(topics.map((t) => t.moduleTitle || `All ${topics.length} Topic Learning Modules`))).map((modTitle) => {
+            const modTopics = topics.filter((t) => (t.moduleTitle || `All ${topics.length} Topic Learning Modules`) === modTitle);
+            return (
+              <section key={modTitle} className="space-y-4">
+                <h2 className="text-lg font-bold text-navy-950 flex items-center gap-2">
+                  <span>{modTitle}</span>
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-soft-blue-50 border border-soft-blue-200 text-navy-900">
+                    {modTopics.length} topics
+                  </span>
+                </h2>
+                <TopicGrid unitId={unit.id} topics={modTopics} progress={progress} hydrated={hydrated} />
+              </section>
+            );
+          })}
+        </div>
       )}
 
       {/* Related Practicals */}

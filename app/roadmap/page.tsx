@@ -8,7 +8,7 @@ export default function RoadmapPage() {
       <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 text-white p-6 sm:p-8 space-y-2">
         <div className="inline-flex items-center gap-2 text-xs font-mono text-teal-200">
           <Compass className="w-4 h-4" />
-          Experiential Learning Journey • B22EHS522
+          Experiential Learning Journey • B24EA0602 &amp; B24EA0604
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           Course Learning Roadmap & Mental Models

@@ -1,0 +1,199 @@
+{
+  "title": "Natural Language Processing",
+  "platformName": "NLP Experiential Learning Platform",
+  "courseCode": "B24EA0602",
+  "labCourseCode": "B24EA0604",
+  "courseType": "Theory",
+  "credits": 3,
+  "ltp": "1-1-0",
+  "contactHours": 3,
+  "totalClasses": 42,
+  "semester": "VI Semester",
+  "program": "Bachelor of Technology (Computer Science & Engineering / Allied)",
+  "institutionNote": "Aligned with the revised B.Tech Semester VI Natural Language Processing Theory (B24EA0602) & Laboratory (B24EA0604) curriculum.",
+  "githubRepoUrl": "https://github.com/muzabasha/nlpwp",
+  "githubBranch": "main",
+  "philosophy": [
+    "LEARN",
+    "THINK",
+    "EXPLORE",
+    "EXPERIMENT",
+    "IMPLEMENT",
+    "INTERPRET",
+    "DISCUSS",
+    "INNOVATE"
+  ],
+  "overview": "The intent of the course is to introduce Natural Language Processing (NLP, a.k.a. computational linguistics), the study of computing systems that can process, understand, or communicate in human language. The course focuses on understanding NLP tasks, algorithms for solving these problems, and methods for evaluating their performance, emphasizing statistical algorithms, mathematical foundations, probability theory, linguistic concepts, and modern deep learning approaches.",
+  "objectives": [
+    "Familiarize students with concepts and techniques of Natural Language Processing for analysing words based on morphology and corpus.",
+    "Relate mathematical foundations and probability theory with linguistic essentials such as syntactic and semantic analysis of text.",
+    "Apply statistical learning methods and cutting-edge research models from deep learning."
+  ],
+  "outcomes": [
+    {
+      "id": "CO1",
+      "description": "Apply Python concepts to implement NLTK tools for solving real-world problems.",
+      "pos": "1 to 5",
+      "psos": "1, 3",
+      "bloomLevel": "Apply",
+      "bloomLevels": ["Remember", "Understand", "Apply"]
+    },
+    {
+      "id": "CO2",
+      "description": "Develop algorithms to access text corpora and lexical resources for raw text processing.",
+      "pos": "1 to 5",
+      "psos": "2",
+      "bloomLevel": "Analyze",
+      "bloomLevels": ["Remember", "Understand", "Apply", "Analyze"]
+    },
+    {
+      "id": "CO3",
+      "description": "Utilize categorization and tagging concepts to address real-world challenges.",
+      "pos": "1 to 5",
+      "psos": "2, 3",
+      "bloomLevel": "Create",
+      "bloomLevels": ["Understand", "Apply", "Analyze", "Evaluate", "Create"]
+    },
+    {
+      "id": "CO4",
+      "description": "Analyse the performance of different classifiers in text processing and linguistic modelling.",
+      "pos": "1 to 5",
+      "psos": "1",
+      "bloomLevel": "Evaluate",
+      "bloomLevels": ["Remember", "Understand", "Apply", "Analyze", "Evaluate"]
+    },
+    {
+      "id": "CO5",
+      "description": "Explore and apply new NLP tools and technologies for application development.",
+      "pos": "1 to 5, 12",
+      "psos": "1, 2",
+      "bloomLevel": "Create",
+      "bloomLevels": ["Understand", "Apply", "Analyze", "Evaluate", "Create"]
+    },
+    {
+      "id": "CO6",
+      "description": "Develop language processing solutions for complex problems individually or in a team, and report results with analysis and interpretation.",
+      "pos": "1 to 5, 9, 10",
+      "psos": "2, 3",
+      "bloomLevel": "Evaluate",
+      "bloomLevels": ["Remember", "Understand", "Apply", "Analyze", "Evaluate"]
+    }
+  ],
+  "articulationMatrix": [
+    { "co": "CO1", "PO1": 3, "PO2": 3, "PO3": 2, "PO4": 2, "PO5": 3, "PO6": 1, "PO7": null, "PO8": null, "PO9": 1, "PO10": 2, "PO11": 1, "PO12": 2, "PSO1": 3, "PSO2": 2, "PSO3": 2 },
+    { "co": "CO2", "PO1": 3, "PO2": 3, "PO3": 2, "PO4": 2, "PO5": 3, "PO6": 1, "PO7": null, "PO8": null, "PO9": 1, "PO10": 2, "PO11": 1, "PO12": 2, "PSO1": 3, "PSO2": 2, "PSO3": 2 },
+    { "co": "CO3", "PO1": 3, "PO2": 3, "PO3": 3, "PO4": 3, "PO5": 3, "PO6": 1, "PO7": null, "PO8": 1, "PO9": 2, "PO10": 2, "PO11": 2, "PO12": 2, "PSO1": 3, "PSO2": 3, "PSO3": 2 },
+    { "co": "CO4", "PO1": 3, "PO2": 3, "PO3": 3, "PO4": 3, "PO5": 3, "PO6": 1, "PO7": null, "PO8": 1, "PO9": 2, "PO10": 2, "PO11": 2, "PO12": 2, "PSO1": 3, "PSO2": 3, "PSO3": 3 },
+    { "co": "CO5", "PO1": 3, "PO2": 3, "PO3": 3, "PO4": 3, "PO5": 3, "PO6": 1, "PO7": null, "PO8": 1, "PO9": 2, "PO10": 2, "PO11": 2, "PO12": 2, "PSO1": 3, "PSO2": 3, "PSO3": 3 },
+    { "co": "CO6", "PO1": 3, "PO2": 3, "PO3": 3, "PO4": 3, "PO5": 3, "PO6": 1, "PO7": null, "PO8": 1, "PO9": 2, "PO10": 2, "PO11": 2, "PO12": 2, "PSO1": 3, "PSO2": 3, "PSO3": 3 }
+  ],
+  "assessmentStructure": [
+    {
+      "component": "CIE (Continuous Internal Evaluation)",
+      "weightage": 50,
+      "description": "Official continuous assessment conducted through internal tests, assignments, seminars, and active learning evaluations.",
+      "disclaimer": "Quizzes inside this static web app are purely for local self-assessment and do NOT count as official CIE marks."
+    },
+    {
+      "component": "SEE (Semester End Examination)",
+      "weightage": 50,
+      "description": "Official semester-end examination assessing conceptual understanding, mathematical foundations, algorithm design, and NLP problem solving.",
+      "disclaimer": "Practice scores stored in browser localStorage are never submitted to or monitored by the university."
+    }
+  ],
+  "textbooks": [
+    {
+      "title": "Natural Language Processing with Python",
+      "authors": "Steven Bird, Ewan Klein and Edward Loper",
+      "publisher": "First Edition, O'Reilly Media, 2009",
+      "note": "Prescribed textbook for Unit 1 (Language Processing, Corpora & Raw Text) and Unit 2 (Tagging & Text Classification)."
+    },
+    {
+      "title": "Python Machine Learning by Example",
+      "authors": "Yuxi (Hayden) Liu",
+      "publisher": "First Edition, Packt Publishing, 2017",
+      "note": "Prescribed textbook covering feature engineering, Naive Bayes, clustering, topic modelling, and self-learning exercises (20 Newsgroups & regression)."
+    },
+    {
+      "title": "Text Analytics with Python: A Practical Real-World Approach to Gaining Actionable Insights from Your Data",
+      "authors": "Dipanjan Sarkar",
+      "publisher": "APress, 2016",
+      "note": "Prescribed textbook for Unit 3 (Text Summarization, SVD, Keyphrase Extraction, Similarity & Movie Clustering) and Unit 4 (Semantic & Sentiment Analysis)."
+    }
+  ],
+  "references": [
+    {
+      "title": "Natural Language Processing with Python",
+      "authors": "Steven Bird, Ewan Klein and Edward Loper",
+      "publisher": "First Edition, O'Reilly Media, 2009",
+      "note": "Official syllabus reference book & free online edition at nltk.org/book."
+    },
+    {
+      "title": "Python Machine Learning by Example",
+      "authors": "Yuxi (Hayden) Liu",
+      "publisher": "First Edition, Packt Publishing, 2017",
+      "note": "Official syllabus reference for applied machine learning pipelines in Python."
+    },
+    {
+      "title": "Text Analytics with Python: A Practical Real-World Approach to Gaining Actionable Insights from Your Data",
+      "authors": "Dipanjan Sarkar",
+      "publisher": "APress, 2016",
+      "note": "Official syllabus reference for end-to-end text analytics, clustering, and sentiment workflows."
+    }
+  ],
+  "journals": [
+    "ACM Transactions on Language Processing",
+    "Elsevier Journal of Cognitive Systems Research"
+  ],
+  "nptelLinks": [
+    {
+      "title": "NPTEL: Natural Language Processing (IIT Kharagpur)",
+      "url": "https://nptel.ac.in/courses/106/105/106105158/"
+    },
+    {
+      "title": "NPTEL: Applied Natural Language Processing (IIT Madras)",
+      "url": "https://nptel.ac.in/courses/106/106/106106211/"
+    }
+  ],
+  "roadmap": [
+    {
+      "phase": "Stage 1",
+      "weeks": "Weeks 1–4",
+      "title": "Language Processing, Corpora & Raw Text Engineering",
+      "description": "Compute with language in Python, explore NLTK corpora and WordNet, and clean raw text from web/disk using Unicode, regex, normalization, and tokenization.",
+      "unitId": "unit-1",
+      "focus": "20 topics • Lab Experiments 1, 2 & 4"
+    },
+    {
+      "phase": "Stage 2",
+      "weeks": "Weeks 5–7",
+      "title": "Categorizing, Tagging & Supervised Classification",
+      "description": "Build POS taggers with dictionaries, N-grams, and Brill rules. Train and evaluate Decision Trees, Naive Bayes, and Maximum Entropy text classifiers.",
+      "unitId": "unit-2",
+      "focus": "13 topics • Lab Experiments 3, 5, 7 & 9"
+    },
+    {
+      "phase": "Stage 3",
+      "weeks": "Weeks 8–10",
+      "title": "Summarization, Information Extraction, Similarity & Clustering",
+      "description": "Construct document-term matrices, apply SVD/LSA, extract keyphrases, model topics with LDA, compute text similarity, and cluster Greatest Movies of All Time.",
+      "unitId": "unit-3",
+      "focus": "13 topics • Lab Experiments 2, 10 & 12"
+    },
+    {
+      "phase": "Stage 4",
+      "weeks": "Weeks 11–13",
+      "title": "Semantic Analysis & Sentiment Mining",
+      "description": "Explore WordNet synsets, disambiguate word senses with Lesk, extract Named Entities, represent semantics, and build VADER/ML sentiment analyzers.",
+      "unitId": "unit-4",
+      "focus": "6 topics • Lab Experiments 6, 8 & 11"
+    },
+    {
+      "phase": "Stage 5",
+      "weeks": "Weeks 14–15",
+      "title": "Laboratory Mastery, Self-Learning & Assessments",
+      "description": "Complete all 12 Google Colab experiments, tackle the 3 self-learning enrichment projects, and verify CO/Bloom readiness.",
+      "focus": "12 Lab Experiments • 3 Enrichment Exercises"
+    }
+  ]
+}

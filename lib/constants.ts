@@ -18,21 +18,23 @@ export function getGithubNotebookUrl(notebookFilename: string): string {
   return `${GITHUB_REPO_URL}/blob/${GITHUB_BRANCH}/notebooks/${clean}`;
 }
 
-export const COURSE_CODE = "B22EHS522";
+export const COURSE_CODE = "B24EA0602";
+export const LAB_COURSE_CODE = "B24EA0604";
 export const COURSE_TITLE = "Natural Language Processing";
+export const LAB_COURSE_TITLE = "Natural Language Processing Lab";
 export const PLATFORM_NAME = "NLP Experiential Learning Platform";
 
-export const STORAGE_KEY = "nlp_b22ehs522_learning_progress_v1";
+export const STORAGE_KEY = "nlp_b24ea0602_learning_progress_v1";
 
 export const TOTAL_TOPICS_BY_UNIT = {
-  "unit-1": 11,
-  "unit-2": 22,
-  "unit-3": 7,
-  "unit-4": 7,
+  "unit-1": 20,
+  "unit-2": 13,
+  "unit-3": 13,
+  "unit-4": 6,
 } as const;
 
-export const TOTAL_TOPICS = 47;
-export const TOTAL_EXPERIMENTS = 10;
+export const TOTAL_TOPICS = 52;
+export const TOTAL_EXPERIMENTS = 12;
 
 export const BLOOM_BADGE_STYLES: Record<string, string> = {
   Remember: "bg-slate-100 text-slate-700 border-slate-200",

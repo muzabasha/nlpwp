@@ -10,21 +10,24 @@ export default function LaboratoryIndexPage() {
       <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 text-white p-6 sm:p-8 space-y-2">
         <div className="inline-flex items-center gap-2 text-xs font-mono text-teal-200">
           <FlaskConical className="w-4 h-4" />
-          B22EHS522 Virtual Laboratory • All 10 Prescribed Experiments
+          B24EA0604 Practical Laboratory • All 12 Prescribed Experiments
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          NLP Practical Laboratory
+          Natural Language Processing Lab (B24EA0604)
         </h1>
         <p className="text-sm sm:text-base text-sky-100/90 max-w-3xl">
-          Every experiment features an aim, algorithm, 8-cell offline-safe Python implementation, sample I/O, viva questions, an open-ended challenge, assessment rubric, downloadable <code className="font-mono">.ipynb</code> notebook, and verified Google Colab link.
+          2 Credits • LTP 0-0-1 • 28 Contact Hours. Every experiment features an aim, algorithm, flowchart, 8-cell Google Colab Python implementation, sample I/O, viva questions, an open-ended challenge, assessment rubric, downloadable <code className="font-mono">.ipynb</code> notebook, and direct theory links.
         </p>
       </header>
 
       <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 flex items-start gap-3 text-xs sm:text-sm text-teal-950">
         <ShieldCheck className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
         <div>
-          <strong>Offline & Ethical Guarantee: </strong>
-          All ten notebooks run with self-contained synthetic datasets and offline samples — no API keys, no paid cloud services, and no scraping of restricted platforms (LinkedIn or Twitter/X). Experiment 7 explains clearly why basic acoustic similarity is only an educational signal-processing demo and not secure biometric authentication.
+          <strong>Colab-Ready & Offline-Safe Guarantee: </strong>
+          All twelve prescribed experiments run in a fresh Google Colab environment with automatic NLTK resource downloads and self-contained offline datasets — no API keys, no paid cloud services, and no scraping of restricted platforms. For enrichment beyond the 12 labs, visit{" "}
+          <Link href="/self-learning/" className="underline font-semibold text-teal-900">
+            Self-Learning Exercises
+          </Link>.
         </div>
       </div>
 

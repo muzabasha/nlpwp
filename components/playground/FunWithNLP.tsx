@@ -78,9 +78,9 @@ const SPAM_ITEMS = [
     why: "All-caps urgency ('CONGRATS', 'FREE', 'NOW') and credential phishing ('verify-bank-pin') are strong spam indicators.",
   },
   {
-    email: "Reminder: B22EHS522 NLP Unit 3 quiz practice link is available for B.Tech V Semester students.",
+    email: "Reminder: B24EA0602 NLP Unit 3 quiz practice link is available for B.Tech VI Semester students.",
     isSpam: false,
-    why: "Specific course code (B22EHS522), neutral academic tone, and no suspicious financial urgency.",
+    why: "Specific course code (B24EA0602), neutral academic tone, and no suspicious financial urgency.",
   },
 ];
 

@@ -1,0 +1,81 @@
+{
+  "title": "Self-Learning & Enrichment Module",
+  "subtitle": "Beyond the 12 Prescribed Lab Experiments — Guided Independent Projects & ML Best Practices",
+  "note": "These enrichment exercises are specified in the B24EA0602 syllabus for independent exploration and are intentionally separate from the official 12 numbered laboratory experiments (B24EA0604).",
+  "exercises": [
+    {
+      "id": "sl-01",
+      "number": 1,
+      "title": "Extracting Information from Text",
+      "summary": "Build an end-to-end Information Extraction pipeline combining sentence segmentation, POS tagging, noun-phrase chunking, and regex/entity extraction to convert unstructured articles into structured JSON records.",
+      "keyAlgorithms": ["Sentence Segmentation", "POS Tagging", "NP Chunking", "Relation Pattern Matching"],
+      "dataset": "Curated multi-paragraph news & academic abstracts (offline-safe).",
+      "learningGoals": [
+        "Design a multi-stage IE pipeline from raw prose to structured triples.",
+        "Evaluate extraction precision and recall on unseen paragraphs.",
+        "Handle punctuation, abbreviations, and coreference cues cleanly."
+      ],
+      "colabSnippet": "import re, nltk\ntext = 'Dr. A. P. J. Abdul Kalam served as President of India from 2002 to 2007.'\nperson = re.findall(r'Dr\\.\\s+(?:[A-Z]\\.\\s*)+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*', text)\nyears = re.findall(r'\\b\\d{4}\\b', text)\nprint({'person': person, 'years': years})"
+    },
+    {
+      "id": "sl-02",
+      "number": 2,
+      "title": "Exploring the 20 Newsgroups with Text Analysis Algorithms",
+      "summary": "Apply TF-IDF vectorization, TruncatedSVD/PCA visualization, K-Means clustering, and Multinomial Naive Bayes classification on scikit-learn's classic 20 Newsgroups benchmark.",
+      "keyAlgorithms": ["TF-IDF Vectorization", "TruncatedSVD (LSA)", "K-Means Clustering", "Multinomial Naive Bayes"],
+      "dataset": "sklearn.datasets.fetch_20newsgroups (subset of 4 categories: sci.space, rec.autos, comp.graphics, talk.politics.misc).",
+      "learningGoals": [
+        "Inspect noisy email headers, footers, and quotes during data preparation.",
+        "Compare unsupervised K-Means topic discovery against supervised Naive Bayes accuracy.",
+        "Visualize high-dimensional newsgroup posts in 2D."
+      ],
+      "colabSnippet": "from sklearn.datasets import fetch_20newsgroups\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n# In Colab: cats = ['sci.space', 'rec.autos', 'comp.graphics']\n# data = fetch_20newsgroups(subset='train', categories=cats, remove=('headers','footers','quotes'))\nprint('20 Newsgroups pipeline template ready!')"
+    },
+    {
+      "id": "sl-03",
+      "number": 3,
+      "title": "Stock Price Prediction with Regression Algorithms",
+      "summary": "Follow a disciplined machine-learning workflow (lagged features, train/test chronological split, Ridge/RandomForest regression, RMSE/R² evaluation) to model time-series stock trends without look-ahead leakage.",
+      "keyAlgorithms": ["Feature Scaling", "Linear & Ridge Regression", "Random Forest Regressor", "RMSE & MAE Evaluation"],
+      "dataset": "Synthetic OHLCV stock time-series (or Yahoo Finance CSV in Colab).",
+      "learningGoals": [
+        "Prevent future-data leakage by splitting chronologically rather than randomly.",
+        "Engineer rolling mean, volatility, and return features.",
+        "Compare baseline persistence models against regularized regression."
+      ],
+      "colabSnippet": "import numpy as np\nfrom sklearn.linear_model import Ridge\nprices = np.array([100, 102, 101, 105, 107, 106, 110, 112], float)\nX = np.column_stack([prices[:-2], prices[1:-1]])\ny = prices[2:]\nmodel = Ridge(alpha=1.0).fit(X[:4], y[:4])\nprint('Predicted next prices:', np.round(model.predict(X[4:]), 2))"
+    }
+  ],
+  "bestPractices": [
+    {
+      "stage": "Stage 1",
+      "title": "Data Preparation Stage",
+      "description": "Clean raw text or tabular inputs, handle missing values, strip boilerplate (headers/HTML), normalize Unicode/case, and inspect class balance before modelling.",
+      "checklist": [
+        "Inspect raw samples manually before writing regex rules.",
+        "Remove duplicates, HTML tags, and corrupted encodings.",
+        "Document every preprocessing assumption (e.g., keeping negation words in sentiment)."
+      ]
+    },
+    {
+      "stage": "Stage 2",
+      "title": "Training Sets Generation Stage",
+      "description": "Split data into train, validation, and test partitions cleanly—using stratified splits for classification and chronological splits for time series—to eliminate data leakage.",
+      "checklist": [
+        "Fit vectorizers (TF-IDF, CountVectorizer) and scalers ONLY on the training split.",
+        "Use stratified sampling for imbalanced text classes.",
+        "Keep a held-out test set untouched until final evaluation."
+      ]
+    },
+    {
+      "stage": "Stage 3",
+      "title": "Model Training, Evaluation and Selection Stage",
+      "description": "Start with a fast baseline (Naive Bayes / Ridge), tune hyperparameters via cross-validation, evaluate with Precision/Recall/F1 or RMSE, and perform error analysis.",
+      "checklist": [
+        "Always benchmark against a simple baseline first.",
+        "Use F1 / confusion matrix rather than accuracy alone on skewed data.",
+        "Inspect misclassified examples to guide iterative feature engineering."
+      ]
+    }
+  ]
+}

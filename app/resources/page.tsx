@@ -27,7 +27,7 @@ export default function ResourcesPage() {
           NLP Learning Resources & Notebook Vault
         </h1>
         <p className="text-sm sm:text-base text-sky-100/90 max-w-3xl">
-          Access textbooks, NLTK & Python documentation guides, downloadable <code className="font-mono">.ipynb</code> files for all 10 lab experiments and 47 topic modules, plus verified Google Colab launch links.
+          Access prescribed textbooks, academic journals, NPTEL MOOCs, downloadable <code className="font-mono">.ipynb</code> files for all 12 lab experiments and 52 theory topic modules, plus verified Google Colab launch links.
         </p>
       </header>
 
@@ -36,9 +36,9 @@ export default function ResourcesPage() {
         <div className="subtle-card p-6 space-y-3">
           <h2 className="text-lg font-bold text-navy-950 flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-teal-700" />
-            Course Textbooks & References
+            Prescribed Textbooks &amp; Official References
           </h2>
-          {[...courseInfo.textbooks, ...courseInfo.references].map((b, i) => (
+          {courseInfo.textbooks.map((b, i) => (
             <div key={i} className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1">
               <div className="font-bold text-navy-950 text-sm">{b.title}</div>
               <div className="text-teal-800 font-medium">
@@ -47,6 +47,32 @@ export default function ResourcesPage() {
               <p className="text-slate-600 leading-relaxed">{b.note}</p>
             </div>
           ))}
+          {courseInfo.journals && (
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-xs space-y-1">
+              <div className="font-bold text-navy-950">Prescribed Journals / Magazines</div>
+              <ul className="list-disc pl-4 text-slate-700">
+                {courseInfo.journals.map((j) => (
+                  <li key={j}>{j}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {courseInfo.nptelLinks && (
+            <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3.5 text-xs space-y-1.5">
+              <div className="font-bold text-navy-950">SWAYAM / NPTEL / MOOCs</div>
+              {courseInfo.nptelLinks.map((n) => (
+                <a
+                  key={n.url}
+                  href={n.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 text-teal-800 font-semibold hover:underline"
+                >
+                  {n.title} <ExternalLink className="w-3 h-3" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">
@@ -97,7 +123,7 @@ export default function ResourcesPage() {
       {/* 10 Practical Experiment Notebooks */}
       <section className="subtle-card p-6 space-y-4">
         <h2 className="text-lg font-bold text-navy-950">
-          Practical Laboratory Notebooks (10 Experiments)
+          Practical Laboratory Notebooks (12 Prescribed Experiments)
         </h2>
         <div className="overflow-x-auto clean-scroll rounded-xl border border-slate-200">
           <table className="w-full text-xs text-left">

@@ -19,6 +19,7 @@ import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { BloomBadge, COBadge, SectionHeading } from "@/components/learning/Badges";
 import { CodeCellViewer } from "@/components/learning/CodeCellViewer";
 import { ChallengeCard } from "@/components/learning/ChallengeCard";
+import { DiagramRenderer } from "@/components/learning/DiagramRenderer";
 import { ProjectorModal, type ProjectorSlide } from "@/components/learning/ProjectorModal";
 
 export function ExperimentView({
@@ -39,7 +40,7 @@ export function ExperimentView({
   const projectorSlides: ProjectorSlide[] = [
     {
       id: "aim",
-      sectionLabel: `Experiment ${String(experiment.number).padStart(2, "0")} / 10`,
+      sectionLabel: `Experiment ${String(experiment.number).padStart(2, "0")} / 12`,
       title: experiment.title,
       content: (
         <div className="space-y-6">
@@ -196,7 +197,7 @@ export function ExperimentView({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/30 text-teal-200 text-xs font-mono font-semibold">
               <FlaskConical className="w-3.5 h-3.5" />
-              Experiment {String(experiment.number).padStart(2, "0")} / 10
+              Experiment {String(experiment.number).padStart(2, "0")} / 12
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-xs">
               {experiment.difficulty}
@@ -223,8 +224,31 @@ export function ExperimentView({
             <COBadge key={co} co={co} />
           ))}
           <BloomBadge level={experiment.bloomLevel} />
+          {experiment.tools?.map((tool) => (
+            <span
+              key={tool}
+              className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-mono text-sky-100"
+            >
+              {tool}
+            </span>
+          ))}
         </div>
       </header>
+
+      {experiment.theoryRefs && experiment.theoryRefs.length > 0 && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-bold text-navy-950">Related Theory Topics:</span>
+          {experiment.theoryRefs.map((tr) => (
+            <Link
+              key={`${tr.unitId}-${tr.slug}`}
+              href={`/course/${tr.unitId}/${tr.slug}/`}
+              className="px-2.5 py-1 rounded-md bg-white border border-indigo-200 hover:border-teal-500 text-navy-900 font-medium transition-colors"
+            >
+              {tr.title} →
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* Offline / Ethical / Safety Notice */}
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-950 leading-relaxed">
@@ -290,6 +314,11 @@ export function ExperimentView({
             </li>
           ))}
         </ol>
+        {experiment.flowchart && (
+          <div className="mt-5">
+            <DiagramRenderer diagram={experiment.flowchart} />
+          </div>
+        )}
       </section>
 
       {/* Python Implementation */}
@@ -385,6 +414,12 @@ export function ExperimentView({
           <strong className="font-bold">Result: </strong>
           {experiment.result}
         </div>
+        {experiment.realWorldApplication && (
+          <div className="rounded-lg bg-soft-blue-50 border border-soft-blue-200 p-4 text-sm text-navy-950 leading-relaxed">
+            <strong className="font-bold">Real-World Application: </strong>
+            {experiment.realWorldApplication}
+          </div>
+        )}
 
         <div className="overflow-x-auto clean-scroll rounded-xl border border-slate-200">
           <table className="w-full text-xs text-left">

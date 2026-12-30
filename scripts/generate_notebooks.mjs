@@ -99,7 +99,7 @@ function buildNotebook({ title, subtitle, metaLine, cells, primaryLanguage }) {
       cell_type: "markdown",
       metadata: {},
       source: toNotebookLines(
-        `# ${title}\n\n${subtitle}\n\n**Course:** Natural Language Processing (B22EHS522) — B.Tech V Semester\n\n${metaLine}\n\n> **Static Platform Note:** Run these cells sequentially in Google Colab or local Jupyter. All datasets are offline-safe synthetic or built-in corpus samples.`
+        `# ${title}\n\n${subtitle}\n\n**Course:** Natural Language Processing (B24EA0602 / B24EA0604) — B.Tech VI Semester\n\n${metaLine}\n\n> **Static Platform Note:** Run these cells sequentially in Google Colab or local Jupyter. All datasets are offline-safe synthetic or built-in corpus samples.`
       ),
     },
   ];
@@ -152,15 +152,20 @@ function writeNotebook(filename, nb) {
   fs.writeFileSync(path.join(OUT_PUBLIC_NOTEBOOKS, filename), json, "utf8");
 }
 
+for (const dir of [OUT_GITHUB_NOTEBOOKS, OUT_PUBLIC_NOTEBOOKS]) {
+  for (const file of fs.readdirSync(dir)) {
+    if (file.endsWith(".ipynb")) {
+      fs.unlinkSync(path.join(dir, file));
+    }
+  }
+}
+
 const topicSources = [
-  ["content/topics/unit1a.ts", "unit1ATopics"],
-  ["content/topics/unit1b.ts", "unit1BTopics"],
-  ["content/topics/unit2-text-a.ts", "unit2TextATopics"],
-  ["content/topics/unit2-text-b.ts", "unit2TextBTopics"],
-  ["content/topics/unit2-oop-a.ts", "unit2OopATopics"],
-  ["content/topics/unit2-oop-b.ts", "unit2OopBTopics"],
-  ["content/topics/unit3.ts", "unit3Topics"],
-  ["content/topics/unit4.ts", "unit4Topics"],
+  ["content/theory/unit-1.ts", "unit1Topics"],
+  ["content/theory/unit-2.ts", "unit2Topics"],
+  ["content/theory/unit-3-m1.ts", "unit3Module1Topics"],
+  ["content/theory/unit-3-m2.ts", "unit3Module2Topics"],
+  ["content/theory/unit-4.ts", "unit4Topics"],
 ];
 
 let topicCount = 0;
@@ -180,8 +185,8 @@ for (const [rel, expName] of topicSources) {
 }
 
 const expSources = [
-  ["content/experiments/part1.ts", "experimentsPart1"],
-  ["content/experiments/part2.ts", "experimentsPart2"],
+  ["content/laboratory/experiments-1-6.ts", "experimentsPart1"],
+  ["content/laboratory/experiments-7-12.ts", "experimentsPart2"],
 ];
 
 let expCount = 0;

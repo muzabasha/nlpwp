@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COURSE_CODE, COURSE_TITLE } from "@/lib/constants";
+import { COURSE_CODE, COURSE_TITLE, LAB_COURSE_CODE } from "@/lib/constants";
 
 export function Footer() {
   return (
@@ -8,10 +8,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
           <div>
             <div className="font-semibold text-navy-900">
-              {COURSE_TITLE} ({COURSE_CODE})
+              {COURSE_TITLE} ({COURSE_CODE} / {LAB_COURSE_CODE})
             </div>
             <p className="mt-1.5 text-slate-600 text-xs leading-relaxed">
-              Static experiential learning platform for B.Tech V Semester students.
+              Static experiential learning platform for B.Tech VI Semester students.
               100% frontend-only with local browser storage — no backend, accounts,
               or external databases required.
             </p>
@@ -24,7 +24,8 @@ export function Footer() {
               <Link href="/course/overview/" className="hover:text-teal-700">Course Overview</Link>
               <Link href="/roadmap/" className="hover:text-teal-700">Learning Roadmap</Link>
               <Link href="/playground/" className="hover:text-teal-700">NLP Playground</Link>
-              <Link href="/laboratory/" className="hover:text-teal-700">Virtual Laboratory</Link>
+              <Link href="/laboratory/" className="hover:text-teal-700">Practical Lab (12)</Link>
+              <Link href="/self-learning/" className="hover:text-teal-700">Self-Learning</Link>
               <Link href="/assessments/" className="hover:text-teal-700">Assessments</Link>
               <Link href="/resources/" className="hover:text-teal-700">Resources</Link>
             </div>

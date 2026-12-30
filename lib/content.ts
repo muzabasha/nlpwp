@@ -1,21 +1,21 @@
-import courseJson from "@/content/course.json";
+import courseJson from "@/content/theory/course-info.json";
+import labCourseJson from "@/content/laboratory/course-info.json";
 import unitsJson from "@/content/units.json";
 import analogiesJson from "@/content/analogies.json";
-import { unit1ATopics } from "@/content/topics/unit1a";
-import { unit1BTopics } from "@/content/topics/unit1b";
-import { unit2TextATopics } from "@/content/topics/unit2-text-a";
-import { unit2TextBTopics } from "@/content/topics/unit2-text-b";
-import { unit2OopATopics } from "@/content/topics/unit2-oop-a";
-import { unit2OopBTopics } from "@/content/topics/unit2-oop-b";
-import { unit3Topics } from "@/content/topics/unit3";
-import { unit4Topics } from "@/content/topics/unit4";
-import { experimentsPart1 } from "@/content/experiments/part1";
-import { experimentsPart2 } from "@/content/experiments/part2";
+import selfLearningJson from "@/content/enrichment/self-learning.json";
+import { unit1Topics } from "@/content/theory/unit-1";
+import { unit2Topics } from "@/content/theory/unit-2";
+import { unit3Topics } from "@/content/theory/unit-3";
+import { unit4Topics } from "@/content/theory/unit-4";
+import { experimentsPart1 } from "@/content/laboratory/experiments-1-6";
+import { experimentsPart2 } from "@/content/laboratory/experiments-7-12";
 import { quizQuestions } from "@/content/quizzes";
 import type {
   CourseInfo,
+  LabCourseInfo,
   PracticalExperiment,
   QuizQuestion,
+  SelfLearningData,
   TopicContent,
   UnitId,
   UnitMeta,
@@ -32,16 +32,14 @@ export interface AnalogyItem {
 }
 
 export const courseInfo: CourseInfo = courseJson as CourseInfo;
+export const labCourseInfo: LabCourseInfo = labCourseJson as LabCourseInfo;
 export const unitsMeta: UnitMeta[] = unitsJson as UnitMeta[];
 export const analogiesData: AnalogyItem[] = analogiesJson as AnalogyItem[];
+export const selfLearningData: SelfLearningData = selfLearningJson as SelfLearningData;
 
 export const allTopics: TopicContent[] = [
-  ...unit1ATopics,
-  ...unit1BTopics,
-  ...unit2TextATopics,
-  ...unit2TextBTopics,
-  ...unit2OopATopics,
-  ...unit2OopBTopics,
+  ...unit1Topics,
+  ...unit2Topics,
   ...unit3Topics,
   ...unit4Topics,
 ].sort((a, b) => {
