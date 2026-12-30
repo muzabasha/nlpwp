@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { CodeCell } from "@/types/nlp";
 import { getColabUrl, getNotebookDownloadPath } from "@/lib/constants";
+import { detectApisInCode } from "@/lib/pythonApiIllustrations";
+import { ApiIllustrationPanel } from "./ApiIllustrationPanel";
 
 export function CodeCellViewer({
   cells,
@@ -66,25 +68,27 @@ export function CodeCellViewer({
   const downloadPath = getNotebookDownloadPath(notebookFilename);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 w-full">
       {/* Toolbar */}
-      <div className="rounded-xl border border-slate-200 bg-soft-blue-50/70 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
+      <div className="rounded-xl border border-slate-200 bg-soft-blue-50/70 p-4 flex flex-col gap-3">
+        <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-900">
-              <Terminal className="w-4 h-4 text-teal-700" />
+              <Terminal className="w-4 h-4 text-teal-700 shrink-0" />
               {primaryLanguage === "java"
                 ? "Google Colab (OpenJDK) Java Lab"
                 : "Google Colab-Compatible Python Notebook"}
             </span>
-            <code className="text-[11px] font-mono bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-600">
+            <code className="text-[11px] font-mono bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-600 break-all">
               {notebookFilename}
             </code>
           </div>
-          {overview && <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">{overview}</p>}
+          {overview && (
+            <p className="text-xs text-slate-600 leading-relaxed">{overview}</p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
           <button
             type="button"
             onClick={toggleAll}
@@ -148,7 +152,7 @@ export function CodeCellViewer({
           return (
             <div
               key={cell.cellNumber}
-              className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+              className="rounded-xl border border-slate-200 bg-white overflow-hidden min-w-0"
             >
               <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-50 border-b border-slate-200">
                 <button
@@ -217,8 +221,8 @@ export function CodeCellViewer({
               </div>
 
               {isOpen && (
-                <div>
-                  <pre className="p-4 bg-slate-950 text-slate-100 text-xs sm:text-[13px] leading-relaxed font-mono overflow-x-auto clean-scroll">
+                <div className="min-w-0">
+                  <pre className="p-4 bg-slate-950 text-slate-100 text-xs sm:text-[13px] leading-relaxed font-mono overflow-x-auto max-w-full clean-scroll">
                     <code>{cell.code}</code>
                   </pre>
 
@@ -226,6 +230,10 @@ export function CodeCellViewer({
                     <span className="font-semibold text-navy-900">Explanation: </span>
                     {cell.explanation}
                   </div>
+
+                  {cell.language === "python" && (
+                    <ApiIllustrationPanel apis={detectApisInCode(cell.code)} />
+                  )}
 
                   {cell.expectedOutput && (
                     <div className="px-4 py-3 bg-slate-50 border-t border-slate-200">

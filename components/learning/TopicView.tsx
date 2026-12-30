@@ -673,7 +673,7 @@ export function TopicView({
           </section>
 
           {/* Section 7: Google Colab Implementation */}
-          <section id="sec-7" className="subtle-card p-5 sm:p-6 scroll-mt-24">
+          <section id="sec-7" className="subtle-card p-5 sm:p-6 scroll-mt-24 overflow-hidden">
             <SectionHeading
               number="7"
               title={
