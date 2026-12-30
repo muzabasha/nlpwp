@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { analogiesData, courseInfo, unitsMeta } from "@/lib/content";
 import { SyllabusOverviewZoom } from "@/components/learning/SyllabusOverviewZoom";
+import { VideoOverviewPlayer } from "@/components/learning/VideoOverviewPlayer";
 
 export default function HomePage() {
   return (
@@ -95,6 +96,9 @@ export default function HomePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Interactive Syllabus Overview Infographic */}
         <SyllabusOverviewZoom />
+
+        {/* Course Video Overview Player */}
+        <VideoOverviewPlayer />
 
         {/* Four-Unit Overview */}
         <section className="space-y-5">
