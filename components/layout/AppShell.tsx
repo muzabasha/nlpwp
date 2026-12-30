@@ -16,6 +16,8 @@ import {
   LayoutDashboard,
   Layers,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sparkles,
   Terminal,
   Trophy,
@@ -74,6 +76,7 @@ function isActivePath(pathname: string, href: string): boolean {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const { progress, hydrated, setLastVisitedRoute } = useLearningProgress();
 
   useEffect(() => {
@@ -99,6 +102,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDesktopSidebarOpen((v) => !v)}
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-navy-800 border border-navy-800 hover:border-navy-700 transition-colors text-xs font-medium"
+              aria-label={desktopSidebarOpen ? "Hide course sidebar" : "Show course sidebar"}
+              title={desktopSidebarOpen ? "Hide course sidebar for wider reading" : "Show course sidebar"}
+            >
+              {desktopSidebarOpen ? (
+                <PanelLeftClose className="w-4 h-4 text-teal-300" />
+              ) : (
+                <PanelLeftOpen className="w-4 h-4 text-teal-300" />
+              )}
+              <span className="hidden xl:inline">
+                {desktopSidebarOpen ? "Hide Menu" : "Show Menu"}
+              </span>
             </button>
             <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
               <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 flex items-center justify-center shrink-0 shadow-sm">
@@ -196,28 +215,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Body Layout with Persistent Left Rail on Desktop */}
+      {/* Body Layout with Toggleable Left Rail on Desktop */}
       <div className="flex-1 flex min-w-0">
-        <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white border-r border-slate-200 sticky top-16 h-[calc(100vh-4rem)] no-print">
-          <div className="flex-1 overflow-y-auto p-3 clean-scroll">
-            <SidebarNavContent pathname={pathname} />
-          </div>
-          <div className="p-3.5 border-t border-slate-200 bg-soft-blue-50/70">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-navy-900">Local Progress</span>
-              <span className="font-mono text-teal-700 font-semibold">{pct}%</span>
+        {desktopSidebarOpen && (
+          <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white border-r border-slate-200 sticky top-16 h-[calc(100vh-4rem)] no-print">
+            <div className="flex-1 overflow-y-auto p-3 clean-scroll">
+              <SidebarNavContent pathname={pathname} />
             </div>
-            <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-navy-800 to-teal-500 transition-all duration-300"
-                style={{ width: `${pct}%` }}
-              />
+            <div className="p-3.5 border-t border-slate-200 bg-soft-blue-50/70">
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="font-semibold text-navy-900">Local Progress</span>
+                <span className="font-mono text-teal-700 font-semibold">{pct}%</span>
+              </div>
+              <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-navy-800 to-teal-500 transition-all duration-300"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-[11px] text-slate-500 leading-snug">
+                Stored in this browser only. No login or server sync.
+              </p>
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500 leading-snug">
-              Stored in this browser only. No login or server sync.
-            </p>
-          </div>
-        </aside>
+          </aside>
+        )}
 
         <div className="flex-1 min-w-0 flex flex-col">
           <main className="flex-1 min-w-0">{children}</main>

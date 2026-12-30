@@ -10,7 +10,13 @@ import {
   Clock,
   FlaskConical,
   Lightbulb,
+  Maximize2,
+  Minimize2,
   MonitorPlay,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Sparkles,
   Target,
 } from "lucide-react";
@@ -55,6 +61,28 @@ export function TopicView({
   const { progress, hydrated, markTopicViewed, toggleTopicCompleted } =
     useLearningProgress();
   const [projectorOpen, setProjectorOpen] = useState(false);
+  const [showLeftRail, setShowLeftRail] = useState(true);
+  const [showRightRail, setShowRightRail] = useState(true);
+
+  const gridColsClass =
+    showLeftRail && showRightRail
+      ? "xl:grid-cols-[240px_minmax(0,1fr)_240px]"
+      : showLeftRail
+        ? "xl:grid-cols-[240px_minmax(0,1fr)]"
+        : showRightRail
+          ? "xl:grid-cols-[minmax(0,1fr)_240px]"
+          : "xl:grid-cols-1";
+
+  const focusMode = !showLeftRail && !showRightRail;
+  const toggleFocusMode = () => {
+    if (focusMode) {
+      setShowLeftRail(true);
+      setShowRightRail(true);
+    } else {
+      setShowLeftRail(false);
+      setShowRightRail(false);
+    }
+  };
 
   const projectorSlides: ProjectorSlide[] = [
     {
@@ -305,22 +333,71 @@ export function TopicView({
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
-      {/* Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-5">
-        <Link href="/course/overview/" className="hover:text-teal-700">
-          Course
-        </Link>
-        <span>/</span>
-        <Link href={`/course/${unit.id}/`} className="hover:text-teal-700">
-          Unit {unit.number}
-        </Link>
-        <span>/</span>
-        <span className="text-navy-900 font-medium truncate">{topic.title}</span>
-      </nav>
+      {/* Breadcrumb & Sidebar Toggles */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <nav className="flex flex-wrap items-center gap-2 text-xs text-slate-500 min-w-0">
+          <Link href="/course/overview/" className="hover:text-teal-700">
+            Course
+          </Link>
+          <span>/</span>
+          <Link href={`/course/${unit.id}/`} className="hover:text-teal-700">
+            Unit {unit.number}
+          </Link>
+          <span>/</span>
+          <span className="text-navy-900 font-medium truncate">{topic.title}</span>
+        </nav>
+
+        <div className="hidden xl:flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowLeftRail((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-navy-900 transition-colors"
+            title={showLeftRail ? "Hide unit topics sidebar" : "Show unit topics sidebar"}
+          >
+            {showLeftRail ? (
+              <PanelLeftClose className="w-3.5 h-3.5 text-teal-700" />
+            ) : (
+              <PanelLeftOpen className="w-3.5 h-3.5 text-teal-700" />
+            )}
+            {showLeftRail ? "Hide Topics" : "Show Topics"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRightRail((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-navy-900 transition-colors"
+            title={showRightRail ? "Hide topic outline sidebar" : "Show topic outline sidebar"}
+          >
+            {showRightRail ? (
+              <PanelRightClose className="w-3.5 h-3.5 text-teal-700" />
+            ) : (
+              <PanelRightOpen className="w-3.5 h-3.5 text-teal-700" />
+            )}
+            {showRightRail ? "Hide Outline" : "Show Outline"}
+          </button>
+          <button
+            type="button"
+            onClick={toggleFocusMode}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors ${
+              focusMode
+                ? "bg-navy-900 text-white border-navy-900"
+                : "bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100"
+            }`}
+            title={focusMode ? "Restore sidebars" : "Hide both sidebars for full-width reading"}
+          >
+            {focusMode ? (
+              <Minimize2 className="w-3.5 h-3.5" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5" />
+            )}
+            {focusMode ? "Exit Focus" : "Reader Focus"}
+          </button>
+        </div>
+      </div>
 
       {/* 3-Column Layout: Left unit topics | Main 9-section content | Right metadata */}
-      <div className="grid grid-cols-1 xl:grid-cols-[240px_minmax(0,1fr)_240px] gap-6 items-start">
+      <div className={`grid grid-cols-1 ${gridColsClass} gap-6 items-start`}>
         {/* Left Sidebar: Unit topic list */}
+        {showLeftRail && (
         <aside className="hidden xl:block sticky top-20 subtle-card p-3 max-h-[calc(100vh-6rem)] overflow-y-auto clean-scroll">
           <div className="px-2 pb-2 mb-2 border-b border-slate-100">
             <Link
@@ -361,6 +438,7 @@ export function TopicView({
             })}
           </ul>
         </aside>
+        )}
 
         {/* Main Content */}
         <article className="min-w-0 space-y-8">
@@ -774,6 +852,7 @@ export function TopicView({
         </article>
 
         {/* Right Sidebar: Progress, CO mapping, Bloom's, Section TOC, Related Practicals */}
+        {showRightRail && (
         <aside className="hidden xl:flex flex-col gap-4 sticky top-20">
           <div className="subtle-card p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -866,6 +945,7 @@ export function TopicView({
             </div>
           )}
         </aside>
+        )}
       </div>
 
       <ProjectorModal
