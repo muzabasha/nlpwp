@@ -12,6 +12,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { analogiesData, courseInfo, unitsMeta } from "@/lib/content";
+import { SyllabusOverviewZoom } from "@/components/learning/SyllabusOverviewZoom";
 
 export default function HomePage() {
   return (
@@ -92,6 +93,9 @@ export default function HomePage() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Interactive Syllabus Overview Infographic */}
+        <SyllabusOverviewZoom />
+
         {/* Four-Unit Overview */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
