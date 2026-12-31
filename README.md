@@ -22,7 +22,7 @@ An interactive, static frontend-only educational web application built for **B.T
 2. **Client-Side NLP Playground:** Live JavaScript demonstrations of 12 operations + **7 Fun with NLP** mini-games + **9 Analogy Cards**.
 3. **Practical Laboratory (`B24EA0604` — 12 Prescribed Experiments):** Offline-safe & Colab-ready Python workflows covering Tokenization/Segmentation, Word Frequency & WordCloud, POS Tagging, Porter Stemmer vs WordNet Lemmatizer, Unigram & Bigram Language Models, Lesk WSD, Hidden Markov Model (Viterbi), Rule-Based NER, SVO Identification, English-Hindi Word Alignment, VADER Sentiment Analysis, and Pattern-Based Question Answering.
 4. **Self-Learning & Enrichment Module:** Guided projects for Extracting Information from Text, Exploring 20 Newsgroups, and Stock Price Prediction with Regression, plus 3 ML best-practice stages.
-5. **Downloadable `.ipynb` Notebooks:** All 64 notebooks (52 theory + 12 lab) are pre-generated in [`notebooks/`](./notebooks/) and [`public/notebooks/`](./public/notebooks/) for offline JupyterLab or Google Colab upload.
+5. **Downloadable `.ipynb` Notebooks & Colab Links:** All 64 notebooks (52 theory + 12 lab) are pre-generated in [`notebooks/`](./notebooks/) and [`public/notebooks/`](./public/notebooks/) and linked to `https://colab.research.google.com/github/muzabasha/nlpwp/blob/main/notebooks/...`.
 6. **Assessment Centre:** 66 CO1–CO6 and Bloom's-mapped practice questions across all 7 required formats (MCQ, True/False, Fill-in-the-Blank, Match-the-Following, Predict-the-Output, Short Answer, Conceptual), alongside official 50% CIE / 50% SEE guidance.
 
 ## Local Development & Verification
@@ -41,8 +41,9 @@ To regenerate all 64 `.ipynb` files after updating content:
 node scripts/generate_notebooks.mjs
 ```
 
-## Static Deployment (Vercel)
+## Static Deployment (GitHub + Vercel)
 
+- **Repository:** `https://github.com/muzabasha/nlpwp`
 - **Next.js Config (`next.config.ts`):** `output: 'export'`, `images: { unoptimized: true }`, `trailingSlash: true`
 - **Vercel Build Command:** `npm run build`
 - **Vercel Output Directory:** `out`

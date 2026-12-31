@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Download, FlaskConical, ShieldCheck } from "lucide-react";
+import { ArrowRight, Download, ExternalLink, FlaskConical, ShieldCheck } from "lucide-react";
 import { allExperiments } from "@/lib/content";
-import { getNotebookDownloadPath } from "@/lib/constants";
+import { getColabUrl, getNotebookDownloadPath } from "@/lib/constants";
 import { BloomBadge, COBadge } from "@/components/learning/Badges";
 
 export default function LaboratoryIndexPage() {
@@ -73,6 +73,14 @@ export default function LaboratoryIndexPage() {
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-navy-900"
                 >
                   <Download className="w-3 h-3" /> .ipynb
+                </a>
+                <a
+                  href={getColabUrl(exp.notebookFilename)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-200 bg-teal-50 hover:bg-teal-100 text-[11px] font-semibold text-teal-800"
+                >
+                  <ExternalLink className="w-3 h-3" /> Colab
                 </a>
               </div>
               <Link

@@ -7,11 +7,12 @@ import {
   ChevronUp,
   Copy,
   Download,
+  ExternalLink,
   Eye,
   Terminal,
 } from "lucide-react";
 import type { CodeCell } from "@/types/nlp";
-import { getNotebookDownloadPath } from "@/lib/constants";
+import { getColabUrl, getNotebookDownloadPath } from "@/lib/constants";
 import { detectApisInCode } from "@/lib/pythonApiIllustrations";
 import { ApiIllustrationPanel } from "./ApiIllustrationPanel";
 
@@ -63,6 +64,7 @@ export function CodeCellViewer({
     setOpenCells(Object.fromEntries(cells.map((c) => [c.cellNumber, next])));
   };
 
+  const colabUrl = getColabUrl(notebookFilename);
   const downloadPath = getNotebookDownloadPath(notebookFilename);
 
   return (
@@ -120,13 +122,23 @@ export function CodeCellViewer({
             <Download className="w-3.5 h-3.5" />
             Download .ipynb
           </a>
+          <a
+            href={colabUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium transition-colors"
+            title="Opens the notebook stored in github.com/muzabasha/nlpwp/blob/main/notebooks/"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            Open in Colab
+          </a>
         </div>
       </div>
 
       {/* Notice for static execution */}
       <p className="text-[11px] text-slate-500">
         Note: Code does not execute inside this static browser site. Download the{" "}
-        <code className="font-mono">.ipynb</code> file and open it in JupyterLab or Google Colab to execute interactively.
+        <code className="font-mono">.ipynb</code> file or open it in Google Colab to execute interactively.
         {primaryLanguage === "java"
           ? " Java cells are packaged with Colab OpenJDK setup and %%writefile commands in the downloadable notebook."
           : ""}
