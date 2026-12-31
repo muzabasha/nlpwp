@@ -3,15 +3,22 @@
 import React, { useMemo, useState } from "react";
 import {
   AlertCircle,
+  Award,
   CheckCircle2,
   ClipboardCheck,
   Lightbulb,
   RotateCcw,
   XCircle,
 } from "lucide-react";
-import type { QuizQuestion, QuizQuestionType, UnitId } from "@/types/nlp";
+import type {
+  HotsScenarioQuestion,
+  QuizQuestion,
+  QuizQuestionType,
+  UnitId,
+} from "@/types/nlp";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { BloomBadge, COBadge } from "@/components/learning/Badges";
+import { HotsQuestionsView } from "./HotsQuestionsView";
 
 type UnitFilter = "all" | UnitId;
 type TypeFilter = "all" | QuizQuestionType;
@@ -26,8 +33,15 @@ const TYPE_LABELS: Record<QuizQuestionType, string> = {
   conceptual: "Conceptual",
 };
 
-export function AssessmentCentreClient({ questions }: { questions: QuizQuestion[] }) {
+export function AssessmentCentreClient({
+  questions,
+  hotsQuestions = [],
+}: {
+  questions: QuizQuestion[];
+  hotsQuestions?: HotsScenarioQuestion[];
+}) {
   const { progress, hydrated, recordQuizAttempt } = useLearningProgress();
+  const [mode, setMode] = useState<"quizzes" | "hots">("quizzes");
   const [unitFilter, setUnitFilter] = useState<UnitFilter>("all");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 
@@ -123,6 +137,55 @@ export function AssessmentCentreClient({ questions }: { questions: QuizQuestion[
         </div>
       </div>
 
+      {/* Mode Switcher: Interactive Quizzes vs Unit-Wise HOTS Scenarios */}
+      <div
+        role="tablist"
+        aria-label="Assessment Modes"
+        className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "quizzes"}
+          onClick={() => setMode("quizzes")}
+          className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+            mode === "quizzes"
+              ? "bg-navy-900 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-50 hover:text-navy-900"
+          }`}
+        >
+          <ClipboardCheck className="w-4 h-4" />
+          Interactive Quizzes ({questions.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "hots"}
+          onClick={() => setMode("hots")}
+          className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+            mode === "hots"
+              ? "bg-teal-600 text-white shadow-sm"
+              : "text-slate-600 hover:bg-teal-50 hover:text-teal-900"
+          }`}
+        >
+          <Award className="w-4 h-4" />
+          HOTS Scenarios &amp; Evaluation Scheme
+          <span
+            className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+              mode === "hots"
+                ? "bg-white/20 text-white"
+                : "bg-teal-100 text-teal-800"
+            }`}
+          >
+            {hotsQuestions.length} • Unit-Wise
+          </span>
+        </button>
+      </div>
+
+      {mode === "hots" ? (
+        <HotsQuestionsView questions={hotsQuestions} />
+      ) : (
+        <>
       {/* Filters & Score Summary */}
       <div className="subtle-card p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -542,6 +605,8 @@ export function AssessmentCentreClient({ questions }: { questions: QuizQuestion[
             </table>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

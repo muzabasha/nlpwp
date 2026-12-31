@@ -1,5 +1,5 @@
 import { ClipboardCheck } from "lucide-react";
-import { allQuizQuestions } from "@/lib/content";
+import { allHotsQuestions, allQuizQuestions } from "@/lib/content";
 import { AssessmentCentreClient } from "@/components/assessments/AssessmentCentreClient";
 
 export default function AssessmentsPage() {
@@ -8,7 +8,7 @@ export default function AssessmentsPage() {
       <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-8 space-y-2">
         <div className="inline-flex items-center gap-2 text-xs font-mono text-teal-200">
           <ClipboardCheck className="w-4 h-4" />
-          Self-Assessment Centre • 48 Questions • 7 Formats
+          Self-Assessment Centre • {allQuizQuestions.length} Quiz Questions • {allHotsQuestions.length} HOTS Scenarios
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           NLP Assessments & Interactive Quizzes
@@ -18,7 +18,10 @@ export default function AssessmentsPage() {
         </p>
       </header>
 
-      <AssessmentCentreClient questions={allQuizQuestions} />
+      <AssessmentCentreClient
+        questions={allQuizQuestions}
+        hotsQuestions={allHotsQuestions}
+      />
     </div>
   );
 }

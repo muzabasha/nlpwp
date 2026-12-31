@@ -10,8 +10,10 @@ import { unit4Topics } from "@/content/theory/unit-4";
 import { experimentsPart1 } from "@/content/laboratory/experiments-1-6";
 import { experimentsPart2 } from "@/content/laboratory/experiments-7-12";
 import { quizQuestions } from "@/content/quizzes";
+import { hotsScenarioQuestions } from "@/content/assessments/hots-questions";
 import type {
   CourseInfo,
+  HotsScenarioQuestion,
   LabCourseInfo,
   PracticalExperiment,
   QuizQuestion,
@@ -53,6 +55,8 @@ export const allExperiments: PracticalExperiment[] = [
 ].sort((a, b) => a.number - b.number);
 
 export const allQuizQuestions: QuizQuestion[] = quizQuestions;
+
+export const allHotsQuestions: HotsScenarioQuestion[] = hotsScenarioQuestions;
 
 export function getUnitMeta(unitId: UnitId): UnitMeta | undefined {
   return unitsMeta.find((u) => u.id === unitId);

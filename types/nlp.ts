@@ -384,6 +384,30 @@ export interface QuizAttemptRecord {
   attemptedAt: string;
 }
 
+export interface EvaluationSchemeItem {
+  component: string;
+  marks: number;
+  recommendedMinutes: number;
+  examinerExpectation: string;
+  highScoreTip: string;
+}
+
+export interface HotsScenarioQuestion {
+  id: string;
+  unitId: UnitId;
+  co: CourseOutcomeId;
+  bloomLevel: 'Analyze' | 'Evaluate' | 'Create';
+  totalMarks: number;
+  recommendedMinutes: number;
+  title: string;
+  scenario: string;
+  question: string;
+  evaluationScheme: EvaluationSchemeItem[];
+  timeManagementPlan: string;
+  examinerPitfalls: string[];
+  modelAnswerOutline: string[];
+}
+
 export interface LearningProgressState {
   viewedTopics: string[];
   completedTopics: string[];

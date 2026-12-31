@@ -121,3 +121,26 @@ test("All 20 Unit 1 topics include 4-level Activity Tab with solutions", () => {
     }
   }
 });
+
+test("All 4 units have 10 HOTS scenario questions each with valid evaluation scheme & time plan", () => {
+  const hots = loadTsModule("content/assessments/hots-questions.ts").hotsScenarioQuestions;
+  assert.equal(hots.length, 40);
+
+  for (const unitId of ["unit-1", "unit-2", "unit-3", "unit-4"]) {
+    const unitHots = hots.filter((q) => q.unitId === unitId);
+    assert.equal(unitHots.length, 10, `${unitId} must have 10 HOTS questions`);
+
+    for (const q of unitHots) {
+      assert.ok(["Analyze", "Evaluate", "Create"].includes(q.bloomLevel), `${q.id} must be HOTS Bloom level`);
+      assert.ok(q.scenario && q.question, `${q.id} missing scenario/question`);
+      assert.ok(q.timeManagementPlan, `${q.id} missing timeManagementPlan`);
+      assert.ok(q.examinerPitfalls?.length >= 2, `${q.id} needs >=2 examinerPitfalls`);
+      assert.ok(q.modelAnswerOutline?.length >= 2, `${q.id} needs >=2 modelAnswerOutline`);
+
+      const marksSum = q.evaluationScheme.reduce((s, x) => s + x.marks, 0);
+      const minsSum = q.evaluationScheme.reduce((s, x) => s + x.recommendedMinutes, 0);
+      assert.equal(marksSum, q.totalMarks, `${q.id} scheme marks (${marksSum}) != totalMarks (${q.totalMarks})`);
+      assert.equal(minsSum, q.recommendedMinutes, `${q.id} scheme mins (${minsSum}) != recommendedMinutes (${q.recommendedMinutes})`);
+    }
+  }
+});
