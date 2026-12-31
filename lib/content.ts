@@ -11,10 +11,12 @@ import { experimentsPart1 } from "@/content/laboratory/experiments-1-6";
 import { experimentsPart2 } from "@/content/laboratory/experiments-7-12";
 import { quizQuestions } from "@/content/quizzes";
 import { hotsScenarioQuestions } from "@/content/assessments/hots-questions";
+import { openEndedProjects } from "@/content/projects/all-projects";
 import type {
   CourseInfo,
   HotsScenarioQuestion,
   LabCourseInfo,
+  OpenEndedProject,
   PracticalExperiment,
   QuizQuestion,
   SelfLearningData,
@@ -57,6 +59,8 @@ export const allExperiments: PracticalExperiment[] = [
 export const allQuizQuestions: QuizQuestion[] = quizQuestions;
 
 export const allHotsQuestions: HotsScenarioQuestion[] = hotsScenarioQuestions;
+
+export const allProjects: OpenEndedProject[] = openEndedProjects;
 
 export function getUnitMeta(unitId: UnitId): UnitMeta | undefined {
   return unitsMeta.find((u) => u.id === unitId);

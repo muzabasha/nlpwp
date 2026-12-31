@@ -144,3 +144,20 @@ test("All 4 units have 10 HOTS scenario questions each with valid evaluation sch
     }
   }
 });
+
+test("60 unique open-ended projects exist with objective, outcomes, guidelines, and deliverables", () => {
+  const projs = loadTsModule("content/projects/all-projects.ts").openEndedProjects;
+  assert.equal(projs.length, 60);
+
+  const ids = new Set(projs.map((p) => p.id));
+  const titles = new Set(projs.map((p) => p.title));
+  assert.equal(ids.size, 60, "Project IDs must be unique");
+  assert.equal(titles.size, 60, "Project titles must be unique");
+
+  for (const p of projs) {
+    assert.ok(p.objective, `${p.id} missing objective`);
+    assert.ok(p.outcomes?.length >= 2, `${p.id} needs >=2 outcomes`);
+    assert.ok(p.guidelines?.length >= 3, `${p.id} needs >=3 guidelines`);
+    assert.ok(p.deliverables?.length >= 2, `${p.id} needs >=2 deliverables`);
+  }
+});

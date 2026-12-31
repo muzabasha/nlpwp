@@ -408,6 +408,20 @@ export interface HotsScenarioQuestion {
   modelAnswerOutline: string[];
 }
 
+export interface OpenEndedProject {
+  id: string;
+  number: number;
+  title: string;
+  unitId: UnitId;
+  co: CourseOutcomeId;
+  bloomLevel: 'Analyze' | 'Evaluate' | 'Create';
+  domain: string;
+  objective: string;
+  outcomes: string[];
+  guidelines: string[];
+  deliverables: string[];
+}
+
 export interface LearningProgressState {
   viewedTopics: string[];
   completedTopics: string[];
