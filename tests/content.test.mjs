@@ -100,3 +100,24 @@ test("Assessment bank includes 66 questions across all 7 question types", () => 
     assert.ok(types.has(req), `Missing quiz type: ${req}`);
   }
 });
+
+test("All 20 Unit 1 topics include 4-level Activity Tab with solutions", () => {
+  const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
+  assert.equal(u1.length, 20);
+
+  for (const t of u1) {
+    assert.ok(Array.isArray(t.activities), `${t.id} missing activities`);
+    assert.equal(t.activities.length, 4, `${t.id} must have 4 activity levels`);
+    const levels = t.activities.map((a) => a.level).sort((a, b) => a - b);
+    assert.deepEqual(levels, [1, 2, 3, 4], `${t.id} must have levels 1..4`);
+
+    for (const act of t.activities) {
+      assert.ok(act.title, `${t.id} L${act.level} missing title`);
+      assert.ok(act.points?.length >= 3, `${t.id} L${act.level} needs >=3 points`);
+      assert.ok(act.communicationPrompt, `${t.id} L${act.level} missing communicationPrompt`);
+      assert.ok(act.solution?.summary, `${t.id} L${act.level} missing solution summary`);
+      assert.ok(act.solution?.technicalSteps?.length >= 1, `${t.id} L${act.level} missing technicalSteps`);
+      assert.ok(act.solution?.keyTakeaway, `${t.id} L${act.level} missing keyTakeaway`);
+    }
+  }
+});

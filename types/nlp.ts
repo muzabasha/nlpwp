@@ -82,6 +82,28 @@ export interface AnalogyCard {
   keyTakeaway: string;
 }
 
+export type ActivityLevel = 1 | 2 | 3 | 4;
+
+export interface ActivitySolution {
+  summary: string;
+  technicalSteps: string[];
+  codeOrWorkedExample?: string;
+  language?: CodeLanguage;
+  expectedOutput?: string;
+  keyTakeaway: string;
+}
+
+export interface TopicActivity {
+  level: ActivityLevel;
+  title: string;
+  modeLabel: string;
+  durationMinutes: number;
+  pedagogyFocus: string;
+  points: string[];
+  communicationPrompt: string;
+  solution: ActivitySolution;
+}
+
 export interface TopicContent {
   id: string;
   unitId: UnitId;
@@ -139,6 +161,7 @@ export interface TopicContent {
   };
   challenge: OpenEndedChallenge;
   reflectionAndDiscussion: DiscussionPrompt;
+  activities?: TopicActivity[];
 }
 
 export interface UnitMeta {

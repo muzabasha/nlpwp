@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -23,6 +24,17 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-navy-950 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white academic-grid-bg">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="max-w-4xl space-y-5">
+            <div className="inline-flex items-center rounded-xl bg-white/95 px-4 py-2.5 shadow-md border border-white/30">
+              <Image
+                src="/images/reva-logo.png"
+                alt="REVA University, Bengaluru, India"
+                width={260}
+                height={64}
+                priority
+                className="h-10 sm:h-12 w-auto object-contain"
+              />
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-teal-500/25 border border-teal-300/50 text-teal-100 text-xs font-mono font-semibold">
                 {courseInfo.courseCode} Theory (3 Cr) • {courseInfo.labCourseCode} Lab (2 Cr)

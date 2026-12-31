@@ -5,10 +5,12 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Circle,
   Clock,
   FlaskConical,
+  Layers,
   Lightbulb,
   Maximize2,
   Minimize2,
@@ -30,6 +32,7 @@ import { ReflexiveZone } from "./ReflexiveZone";
 import { CodeCellViewer } from "./CodeCellViewer";
 import { ChallengeCard } from "./ChallengeCard";
 import { ThinkPairShare } from "./ThinkPairShare";
+import { ActivityTabView } from "./ActivityTabView";
 
 const SECTION_LINKS = [
   { id: "sec-1", label: "1. Background" },
@@ -63,6 +66,8 @@ export function TopicView({
   const [projectorOpen, setProjectorOpen] = useState(false);
   const [showLeftRail, setShowLeftRail] = useState(true);
   const [showRightRail, setShowRightRail] = useState(true);
+  const [activeTab, setActiveTab] = useState<"lesson" | "activity">("lesson");
+  const hasActivities = Boolean(topic.activities && topic.activities.length > 0);
 
   const gridColsClass =
     showLeftRail && showRightRail
@@ -497,6 +502,59 @@ export function TopicView({
             </div>
           </header>
 
+          {hasActivities && (
+            <div
+              role="tablist"
+              aria-label="Topic View Tabs"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "lesson"}
+                onClick={() => setActiveTab("lesson")}
+                className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+                  activeTab === "lesson"
+                    ? "bg-navy-900 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-navy-900"
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                Lesson &amp; Lab (9 Sections)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "activity"}
+                onClick={() => setActiveTab("activity")}
+                className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+                  activeTab === "activity"
+                    ? "bg-teal-600 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-teal-50 hover:text-teal-900"
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                Activity Tab
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                    activeTab === "activity"
+                      ? "bg-white/20 text-white"
+                      : "bg-teal-100 text-teal-800"
+                  }`}
+                >
+                  4 Levels
+                </span>
+              </button>
+            </div>
+          )}
+
+          {hasActivities && activeTab === "activity" ? (
+            <ActivityTabView
+              topicTitle={topic.title}
+              activities={topic.activities!}
+            />
+          ) : (
+            <>
           {/* Analogy Spotlight */}
           <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 sm:p-5 flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
@@ -788,6 +846,8 @@ export function TopicView({
             />
             <ThinkPairShare topicId={topic.id} discussion={topic.reflectionAndDiscussion} />
           </section>
+            </>
+          )}
 
           {/* Bottom Complete & Next/Prev Navigation */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
