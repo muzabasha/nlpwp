@@ -10,8 +10,17 @@ import {
   VolumeX,
 } from "lucide-react";
 
-const VIDEO_SRC = "/videos/NLP__Your_Course_Roadmap.mp4";
-const VIDEO_FILENAME = "NLP__Your_Course_Roadmap.mp4";
+const DEFAULT_VIDEO_SRC = "/videos/NLP__Your_Course_Roadmap.mp4";
+const DEFAULT_VIDEO_FILENAME = "NLP__Your_Course_Roadmap.mp4";
+
+export interface VideoOverviewPlayerProps {
+  src?: string;
+  filename?: string;
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  poster?: string;
+}
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -20,7 +29,14 @@ function formatTime(seconds: number): string {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
-export function VideoOverviewPlayer() {
+export function VideoOverviewPlayer({
+  src = DEFAULT_VIDEO_SRC,
+  filename = DEFAULT_VIDEO_FILENAME,
+  eyebrow = "Course Video Walkthrough",
+  title = "NLP Course & Syllabus Video Overview",
+  subtitle,
+  poster = "/images/nlp-syllabus-overview.png",
+}: VideoOverviewPlayerProps = {}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -90,15 +106,18 @@ export function VideoOverviewPlayer() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-teal-700">
-            Course Video Walkthrough
+            {eyebrow}
           </div>
           <h2 className="text-base sm:text-lg font-extrabold text-navy-950">
-            NLP Course &amp; Syllabus Video Overview
+            {title}
           </h2>
+          {subtitle && (
+            <p className="text-xs text-slate-600 mt-0.5">{subtitle}</p>
+          )}
         </div>
         <a
-          href={VIDEO_SRC}
-          download={VIDEO_FILENAME}
+          href={src}
+          download={filename}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-navy-900 transition-colors"
         >
           <Download className="w-3.5 h-3.5 text-teal-700" />
@@ -109,23 +128,23 @@ export function VideoOverviewPlayer() {
       {videoError ? (
         <div className="p-6 sm:p-8 bg-slate-50 text-center space-y-3">
           <p className="text-sm font-semibold text-navy-950">
-            Unable to play <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">{VIDEO_FILENAME}</code> inline in this browser.
+            Unable to play <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">{filename}</code> inline in this browser.
           </p>
           <a
-            href={VIDEO_SRC}
-            download={VIDEO_FILENAME}
+            href={src}
+            download={filename}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold"
           >
             <Download className="w-3.5 h-3.5 text-teal-300" />
-            Download Video ({VIDEO_FILENAME})
+            Download Video ({filename})
           </a>
         </div>
       ) : (
         <div className="bg-navy-950">
           <video
             ref={videoRef}
-            src={VIDEO_SRC}
-            poster="/images/nlp-syllabus-overview.png"
+            src={src}
+            poster={poster}
             controls
             preload="metadata"
             onPlay={() => setPlaying(true)}

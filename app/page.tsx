@@ -107,6 +107,16 @@ export default function HomePage() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* First-Time Student Onboarding Video */}
+        <VideoOverviewPlayer
+          src="/videos/Student_Onboarding_Plan.mp4"
+          filename="Student_Onboarding_Plan.mp4"
+          eyebrow="Start Here • First-Time User Guide"
+          title="Student Onboarding Plan: How to Use This Platform Effectively"
+          subtitle="Watch this walkthrough first to understand the 9-section lessons, 4-level Activity Tabs, Practical Lab, HOTS Assessments, and 60 Individual Projects."
+          poster={undefined}
+        />
+
         {/* Interactive Syllabus Overview Infographic */}
         <SyllabusOverviewZoom />
 
