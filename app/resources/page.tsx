@@ -8,12 +8,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { allExperiments, allTopics, courseInfo } from "@/lib/content";
-import {
-  GITHUB_REPO_URL,
-  getColabUrl,
-  getGithubNotebookUrl,
-  getNotebookDownloadPath,
-} from "@/lib/constants";
+import { getNotebookDownloadPath } from "@/lib/constants";
 
 export default function ResourcesPage() {
   return (
@@ -103,19 +98,11 @@ export default function ResourcesPage() {
           <div className="subtle-card p-6 space-y-2">
             <h2 className="text-base font-bold text-navy-950 flex items-center gap-2">
               <Code2 className="w-4 h-4 text-amber-600" />
-              Source Code & Colab Integration
+              Offline &amp; Colab-Ready Notebooks
             </h2>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Every Google Colab button points directly to the corresponding verified notebook inside the GitHub repository:
+              All 64 verified <code className="font-mono">.ipynb</code> notebooks (52 theory + 12 lab) are bundled directly inside this platform for instant download and execution in JupyterLab or Google Colab.
             </p>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-teal-700 hover:underline"
-            >
-              {GITHUB_REPO_URL} <ExternalLink className="w-3.5 h-3.5" />
-            </a>
           </div>
         </div>
       </section>
@@ -156,14 +143,6 @@ export default function ResourcesPage() {
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-navy-900 text-white font-semibold hover:bg-navy-800"
                     >
                       <Download className="w-3 h-3" /> Download
-                    </a>
-                    <a
-                      href={getColabUrl(exp.notebookFilename)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-teal-700 text-white font-semibold hover:bg-teal-800"
-                    >
-                      <ExternalLink className="w-3 h-3" /> Colab
                     </a>
                   </td>
                 </tr>
@@ -214,22 +193,6 @@ export default function ResourcesPage() {
                         className="text-navy-900 font-semibold hover:underline"
                       >
                         Download
-                      </a>
-                      <a
-                        href={getGithubNotebookUrl(fn)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-slate-600 hover:underline"
-                      >
-                        GitHub
-                      </a>
-                      <a
-                        href={getColabUrl(fn)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-teal-700 font-semibold hover:underline"
-                      >
-                        Colab
                       </a>
                     </td>
                   </tr>

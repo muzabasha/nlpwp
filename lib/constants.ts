@@ -1,21 +1,6 @@
-export const GITHUB_REPO_OWNER = "muzabasha";
-export const GITHUB_REPO_NAME = "nlpwp";
-export const GITHUB_BRANCH = "main";
-export const GITHUB_REPO_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}`;
-
-export function getColabUrl(notebookFilename: string): string {
-  const clean = notebookFilename.replace(/^\/+/, "");
-  return `https://colab.research.google.com/github/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/blob/${GITHUB_BRANCH}/notebooks/${clean}`;
-}
-
 export function getNotebookDownloadPath(notebookFilename: string): string {
   const clean = notebookFilename.replace(/^\/+/, "");
   return `/notebooks/${clean}`;
-}
-
-export function getGithubNotebookUrl(notebookFilename: string): string {
-  const clean = notebookFilename.replace(/^\/+/, "");
-  return `${GITHUB_REPO_URL}/blob/${GITHUB_BRANCH}/notebooks/${clean}`;
 }
 
 export const COURSE_CODE = "B24EA0602";
