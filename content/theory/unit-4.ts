@@ -1,6 +1,7 @@
 import type { TopicContent } from "@/types/nlp";
+import { unit4ActivitiesByTopicId } from "./unit-4-activities";
 
-export const unit4Topics: TopicContent[] = [
+const unit4TopicsBase: TopicContent[] = [
   {
     id: "u4-01",
     unitId: "unit-4",
@@ -862,3 +863,8 @@ export const unit4Topics: TopicContent[] = [
     },
   },
 ];
+
+export const unit4Topics: TopicContent[] = unit4TopicsBase.map((topic) => ({
+  ...topic,
+  activities: unit4ActivitiesByTopicId[topic.id] ?? topic.activities,
+}));

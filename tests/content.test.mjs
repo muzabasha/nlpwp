@@ -101,11 +101,15 @@ test("Assessment bank includes 66 questions across all 7 question types", () => 
   }
 });
 
-test("All 20 Unit 1 topics include 4-level Activity Tab with solutions", () => {
+test("All 52 topics across Units 1–4 include 4-level Activity Tab with solutions", () => {
   const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
-  assert.equal(u1.length, 20);
+  const u2 = loadTsModule("content/theory/unit-2.ts").unit2Topics;
+  const u3 = loadTsModule("content/theory/unit-3.ts").unit3Topics;
+  const u4 = loadTsModule("content/theory/unit-4.ts").unit4Topics;
+  const all = [...u1, ...u2, ...u3, ...u4];
+  assert.equal(all.length, 52);
 
-  for (const t of u1) {
+  for (const t of all) {
     assert.ok(Array.isArray(t.activities), `${t.id} missing activities`);
     assert.equal(t.activities.length, 4, `${t.id} must have 4 activity levels`);
     const levels = t.activities.map((a) => a.level).sort((a, b) => a - b);
