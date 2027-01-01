@@ -209,7 +209,7 @@ export default function ResourcesPage() {
       {/* 10 Practical Experiment Notebooks */}
       <section className="subtle-card p-6 space-y-4">
         <h2 className="text-lg font-bold text-navy-950">
-          Practical Laboratory Notebooks (12 Prescribed Experiments)
+          Practical Laboratory Notebooks ({allExperiments.length} Prescribed Experiments)
         </h2>
         <div className="overflow-x-auto clean-scroll rounded-xl border border-slate-200">
           <table className="w-full text-xs text-left">

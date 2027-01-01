@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COURSE_CODE, COURSE_TITLE, LAB_COURSE_CODE } from "@/lib/constants";
+import { COURSE_CODE, COURSE_TITLE, LAB_COURSE_CODE, TOTAL_EXPERIMENTS } from "@/lib/constants";
 
 export function Footer() {
   return (
@@ -24,7 +24,7 @@ export function Footer() {
               <Link href="/course/overview/" className="hover:text-teal-700">Course Overview</Link>
               <Link href="/roadmap/" className="hover:text-teal-700">Learning Roadmap</Link>
               <Link href="/playground/" className="hover:text-teal-700">NLP Playground</Link>
-              <Link href="/laboratory/" className="hover:text-teal-700">Practical Lab (12)</Link>
+              <Link href="/laboratory/" className="hover:text-teal-700">Practical Lab ({TOTAL_EXPERIMENTS})</Link>
               <Link href="/self-learning/" className="hover:text-teal-700">Self-Learning</Link>
               <Link href="/assessments/" className="hover:text-teal-700">Assessments</Link>
               <Link href="/resources/" className="hover:text-teal-700">Resources</Link>

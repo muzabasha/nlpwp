@@ -24,7 +24,13 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { COURSE_CODE, LAB_COURSE_CODE, TOTAL_TOPICS } from "@/lib/constants";
+import {
+  COURSE_CODE,
+  LAB_COURSE_CODE,
+  TOTAL_EXPERIMENTS,
+  TOTAL_TOPICS,
+  TOTAL_TOPICS_BY_UNIT,
+} from "@/lib/constants";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { Footer } from "./Footer";
 
@@ -48,16 +54,16 @@ const MAIN_NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Theory (B24EA0602)",
     items: [
-      { label: "Unit 1: Language & Raw Text", href: "/course/unit-1/", icon: BookOpen, badge: "20" },
-      { label: "Unit 2: Tagging & Classifying", href: "/course/unit-2/", icon: Layers, badge: "13" },
-      { label: "Unit 3: Summarization & Clustering", href: "/course/unit-3/", icon: Code2, badge: "13" },
-      { label: "Unit 4: Semantics & Sentiment", href: "/course/unit-4/", icon: Sparkles, badge: "6" },
+      { label: "Unit 1: Language & Raw Text", href: "/course/unit-1/", icon: BookOpen, badge: String(TOTAL_TOPICS_BY_UNIT["unit-1"]) },
+      { label: "Unit 2: Tagging & Classifying", href: "/course/unit-2/", icon: Layers, badge: String(TOTAL_TOPICS_BY_UNIT["unit-2"]) },
+      { label: "Unit 3: Summarization & Clustering", href: "/course/unit-3/", icon: Code2, badge: String(TOTAL_TOPICS_BY_UNIT["unit-3"]) },
+      { label: "Unit 4: Semantics & Sentiment", href: "/course/unit-4/", icon: Sparkles, badge: String(TOTAL_TOPICS_BY_UNIT["unit-4"]) },
     ],
   },
   {
     group: "Lab (B24EA0604) & Mastery",
     items: [
-      { label: "Practical Laboratory", href: "/laboratory/", icon: FlaskConical, badge: "12" },
+      { label: "Practical Laboratory", href: "/laboratory/", icon: FlaskConical, badge: String(TOTAL_EXPERIMENTS) },
       { label: "Self-Learning Exercises", href: "/self-learning/", icon: GraduationCap, badge: "3" },
       { label: "NLP Playground", href: "/playground/", icon: Terminal },
       { label: "Assessments", href: "/assessments/", icon: ClipboardCheck },

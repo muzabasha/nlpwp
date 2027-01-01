@@ -952,7 +952,7 @@ export const experimentsPart2: PracticalExperiment[] = [
       }
     ],
     "challenge": {
-      "id": "exp-11-ch",
+      "id": "exp-10-ch",
       "title": "Confusion Matrix & Per-Class F1",
       "problem": "Using sklearn.metrics.classification_report, print precision, recall, and F1 for Positive, Negative, and Neutral on the 10-review dataset.",
       "input": "True and predicted label lists.",

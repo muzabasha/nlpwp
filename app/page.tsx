@@ -13,6 +13,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { analogiesData, courseInfo, unitsMeta } from "@/lib/content";
+import { TOTAL_EXPERIMENTS, TOTAL_TOPICS } from "@/lib/constants";
 import { SyllabusOverviewZoom } from "@/components/learning/SyllabusOverviewZoom";
 import { VideoOverviewPlayer } from "@/components/learning/VideoOverviewPlayer";
 import { PdfOverviewViewer } from "@/components/learning/PdfOverviewViewer";
@@ -89,7 +90,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition-colors"
               >
                 <FlaskConical className="w-4 h-4 text-teal-200" />
-                Practical Lab (12 Experiments)
+                Practical Lab ({TOTAL_EXPERIMENTS} Experiments)
               </Link>
               <a
                 href="https://scholar-sparkle-web.lovable.app/"
@@ -154,7 +155,7 @@ export default function HomePage() {
                 Official Syllabus Modules
               </div>
               <h2 className="text-2xl font-extrabold text-navy-950 tracking-tight mt-0.5">
-                Four Theory Units • 52 Nine-Section Topic Modules
+                Four Theory Units • {TOTAL_TOPICS} Nine-Section Topic Modules
               </h2>
             </div>
             <Link

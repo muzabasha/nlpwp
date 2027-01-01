@@ -8,6 +8,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { selfLearningData } from "@/lib/content";
+import { TOTAL_EXPERIMENTS } from "@/lib/constants";
 
 export default function SelfLearningPage() {
   return (
@@ -31,7 +32,7 @@ export default function SelfLearningPage() {
           <strong>Curriculum Note: </strong>
           {selfLearningData.note}{" "}
           <Link href="/laboratory/" className="underline font-semibold text-navy-900">
-            View the 12 Prescribed Lab Experiments →
+            View the {TOTAL_EXPERIMENTS} Prescribed Lab Experiments →
           </Link>
         </div>
       </div>
@@ -129,7 +130,7 @@ export default function SelfLearningPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-navy-900"
         >
           <FlaskConical className="w-4 h-4 text-teal-700" />
-          Back to 12 Prescribed Lab Experiments
+          Back to {TOTAL_EXPERIMENTS} Prescribed Lab Experiments
         </Link>
         <Link
           href="/assessments/"
