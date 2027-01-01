@@ -5,6 +5,24 @@ import { ArrowRight, CheckCircle2, Clock, FlaskConical } from "lucide-react";
 import type { PracticalExperiment, TopicContent, UnitMeta } from "@/types/nlp";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { BloomBadge, COBadge, TrackBadge } from "./Badges";
+import { PdfOverviewViewer } from "./PdfOverviewViewer";
+
+const CONNECTED_STORY_JUMPS = [
+  { label: "Intro (p.1)", page: 1 },
+  { label: "Story Map (p.4)", page: 4 },
+  { label: "Unit 1 (p.5)", page: 5 },
+  { label: "Unit 2 (p.25)", page: 25 },
+  { label: "Unit 3 (p.39)", page: 39 },
+  { label: "Unit 4 (p.53)", page: 53 },
+  { label: "Summary (p.60)", page: 60 },
+];
+
+const UNIT_START_PAGE: Record<string, number> = {
+  "unit-1": 5,
+  "unit-2": 25,
+  "unit-3": 39,
+  "unit-4": 53,
+};
 
 export function UnitOverviewView({
   unit,
@@ -81,6 +99,18 @@ export function UnitOverviewView({
           </div>
         </div>
       </header>
+
+      {/* Connected Story PDF Deck for this Unit */}
+      <PdfOverviewViewer
+        src="/docs/NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+        filename="NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+        eyebrow={`Unit ${unit.number} Connected Story Slides (62-Page PDF • 1.0 MB)`}
+        title="One Connected Story: The Intelligent Campus Library"
+        description={`Follow every Unit ${unit.number} topic through one continuous narrative — from raw student requests to intelligent library understanding — with Input → Illustration → Output traces and mathematical models.`}
+        totalPages={62}
+        initialPage={UNIT_START_PAGE[unit.id] ?? 1}
+        quickJumps={CONNECTED_STORY_JUMPS}
+      />
 
       {/* Topic Grid */}
       {javaTopics.length > 0 ? (

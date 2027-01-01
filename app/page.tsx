@@ -126,6 +126,26 @@ export default function HomePage() {
         {/* Embedded Course PDF Study Guide */}
         <PdfOverviewViewer />
 
+        {/* Embedded One Connected Story PDF Deck */}
+        <PdfOverviewViewer
+          src="/docs/NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+          filename="NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+          eyebrow="Connected Story Slide Deck (62-Page PDF • 1.0 MB)"
+          title="One Connected Story: The Intelligent Campus Library (Units 1–4)"
+          description="All topics across Units 1–4 unified into one continuous story — every topic includes Input → Illustration → Output traces, Story Relay hand-offs, and mathematical models."
+          totalPages={62}
+          initialPage={1}
+          quickJumps={[
+            { label: "Intro (p.1)", page: 1 },
+            { label: "Story Map (p.4)", page: 4 },
+            { label: "Unit 1 (p.5)", page: 5 },
+            { label: "Unit 2 (p.25)", page: 25 },
+            { label: "Unit 3 (p.39)", page: 39 },
+            { label: "Unit 4 (p.53)", page: 53 },
+            { label: "Summary (p.60)", page: 60 },
+          ]}
+        />
+
         {/* Four-Unit Overview */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
