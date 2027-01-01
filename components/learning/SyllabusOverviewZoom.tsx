@@ -96,7 +96,7 @@ export function SyllabusOverviewZoom() {
         style={{ width: `${zoom * 100}%`, minWidth: zoom < 1 ? `${zoom * 100}%` : undefined }}
       >
         <img
-          src="/images/nlp-syllabus-overview.png"
+          src="/images/nlp-syllabus-overview.jpg"
           alt="Natural Language Processing Syllabus Overview — B24EA0602 Theory and B24EA0604 Practical Lab"
           className="w-full h-auto rounded-lg shadow-sm border border-slate-200 select-none"
           draggable={false}

@@ -35,7 +35,7 @@ export function VideoOverviewPlayer({
   eyebrow = "Course Video Walkthrough",
   title = "NLP Course & Syllabus Video Overview",
   subtitle,
-  poster = "/images/nlp-syllabus-overview.png",
+  poster = "/images/nlp-syllabus-overview.jpg",
 }: VideoOverviewPlayerProps = {}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
