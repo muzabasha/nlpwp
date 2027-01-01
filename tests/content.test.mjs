@@ -51,6 +51,11 @@ test("All 53 updated syllabus topics exist across Units 1–4 with 8 Colab cells
     assert.ok(t.problemStatement?.statement, `${t.id} missing problemStatement`);
     assert.ok(t.reflexiveQuestions?.length >= 2, `${t.id} needs >=2 reflexiveQuestions`);
     assert.ok(t.methodology?.algorithmSteps?.length >= 3, `${t.id} missing algorithmSteps`);
+    assert.ok(t.methodology?.mathRepresentation?.formula, `${t.id} missing mathRepresentation.formula`);
+    assert.ok(t.methodology?.mathRepresentation?.explanation, `${t.id} missing mathRepresentation.explanation`);
+    assert.ok(t.methodology?.mathRepresentation?.variables?.length >= 2, `${t.id} missing mathRepresentation.variables`);
+    assert.ok(t.methodology?.mathRepresentation?.illustration, `${t.id} missing mathRepresentation.illustration`);
+    assert.ok(t.methodology?.mathRepresentation?.example, `${t.id} missing mathRepresentation.example`);
     assert.ok(t.realWorldApplications?.length >= 2, `${t.id} missing applications`);
     assert.equal(t.colabImplementation?.cells?.length, 8, `${t.id} must have 8 cells`);
     assert.ok(t.challenge?.sampleSolution, `${t.id} missing challenge solution`);

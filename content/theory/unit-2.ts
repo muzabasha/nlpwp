@@ -123,7 +123,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "\\mathbb{I}(\\cdot)",
             "meaning": "Indicator function: 1 if condition is true, else 0"
           }
-        ]
+        ],
+        "illustration": "A POS tagger assigns each word w_i its most likely grammatical tag t_i from tagset T (such as NN, VB, JJ) so syntactic roles are explicit.",
+        "example": "Given ['The', 'book', 'is', 'good'], a tagger outputs [('The','DT'), ('book','NN'), ('is','VBZ'), ('good','JJ')], resolving 'book' as a noun rather than a verb."
       },
       "ipoDemo": [
         {
@@ -553,7 +555,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "h(key)",
             "meaning": "Hash function converting a string or tuple key into an integer"
           }
-        ]
+        ],
+        "illustration": "A Python dictionary implements an O(1) hash-table lookup mapping each word key w to its properties (frequency count, POS tag, or sentiment score).",
+        "example": "With dict D = {'book': ('NN', 12), 'read': ('VB', 8)}: querying D.get('book', ('UNK', 0)) returns ('NN', 12) in constant O(1) time."
       },
       "ipoDemo": [
         {
@@ -1005,7 +1009,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "\\text{Acc}_{\\text{backoff}}",
             "meaning": "Accuracy of the fallback tagger (Default or Regexp) on those OOV tokens"
           }
-        ]
+        ],
+        "illustration": "Automatic tagging chains a fallback cascade: if a specialized tagger (e.g., UnigramTagger) returns None for an unseen word, it delegates to a simpler backoff tagger (e.g., DefaultTagger('NN')).",
+        "example": "For unseen word 'quantum': UnigramTagger returns None -> RegexpTagger checks suffixes (no match -> None) -> DefaultTagger assigns 'NN'."
       },
       "ipoDemo": [
         {
@@ -1430,7 +1436,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "P(t_i \\mid t_{i-1})",
             "meaning": "Transition probability: how often tag t_i immediately follows tag t_{i-1}"
           }
-        ]
+        ],
+        "illustration": "An N-gram tagger uses the previous N-1 tags (t_{i-1} for bigram, t_{i-2}, t_{i-1} for trigram) together with word w_i to disambiguate words that have multiple possible POS tags.",
+        "example": "For 'to book': bigram context prev_tag = 'TO' makes P('VB' | 'TO', 'book') = 0.88 > P('NN' | 'TO', 'book') = 0.12, so 'book' is tagged 'VB' instead of 'NN'."
       },
       "ipoDemo": [
         {
@@ -1845,7 +1853,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "w_m, w_d, w_s",
             "meaning": "Weights balancing morphological, distributional, and syntactic scores"
           }
-        ]
+        ],
+        "illustration": "To determine a word's category, combine morphological clues (prefixes/suffixes like '-ing', '-ly') with syntactic slot context (what precedes and follows it).",
+        "example": "For unknown word 'blorping' after 'is': suffix '-ing' + preceding auxiliary 'VBZ' strongly predicts VBG (present participle verb)."
       },
       "ipoDemo": [
         {
@@ -2283,7 +2293,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "N",
             "meaning": "Total number of examples in the evaluation split"
           }
-        ]
+        ],
+        "illustration": "Text classification converts a document x into a feature vector phi(x) and selects the class c in C that maximizes the classifier's scoring function.",
+        "example": "For email x = 'Win free prize now' with classes C = {Spam, Ham}: if Score(Spam|x) = 0.94 and Score(Ham|x) = 0.06, argmax predicts Spam."
       },
       "ipoDemo": [
         {
@@ -2706,7 +2718,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "LR(f=v)",
             "meaning": "Informativeness ratio comparing the strongest class against a competing class"
           }
-        ]
+        ],
+        "illustration": "Supervised classification learns parameters from labeled pairs (x_i, y_i) during training, then applies extracted features (last letter, word presence, length) to label unseen inputs.",
+        "example": "In gender name classification: feature last_letter('Alice') = 'e' has P(female | 'e') = 0.81 vs P(male | 'e') = 0.19, predicting 'female'."
       },
       "ipoDemo": [
         {
@@ -3139,7 +3153,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "P, R, F_1",
             "meaning": "Precision, Recall, and their harmonic mean F1-score"
           }
-        ]
+        ],
+        "illustration": "A confusion matrix records TP, FP, FN, TN; Precision measures how clean positive predictions are, Recall measures how many true positives were caught, and F1 balances both via their harmonic mean.",
+        "example": "If TP = 40, FP = 10, FN = 10: Precision = 40/(40+10) = 0.80, Recall = 40/(40+10) = 0.80, and F1 = 2*(0.80*0.80)/(0.80+0.80) = 0.80."
       },
       "ipoDemo": [
         {
@@ -3547,7 +3563,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "S_v",
             "meaning": "Subset of S where feature F takes value v"
           }
-        ]
+        ],
+        "illustration": "A Decision Tree splits data at each node using the feature that yields the highest Information Gain (largest drop in Shannon entropy H(S)), creating pure leaf nodes.",
+        "example": "If parent node has 5 Spam, 5 Ham (H = 1.00 bit), and splitting on has('free') gives Left=[4 Spam, 0 Ham] (H=0) and Right=[1 Spam, 5 Ham] (H=0.65), IG = 1.00 - (0.4*0 + 0.6*0.65) = 0.61 bits."
       },
       "ipoDemo": [
         {
@@ -3967,7 +3985,9 @@ export const unit2Topics: TopicContent[] = [
             "symbol": "\\alpha",
             "meaning": "Smoothing parameter (alpha = 1 for Laplace add-one smoothing)"
           }
-        ]
+        ],
+        "illustration": "Naive Bayes multiplies the class prior P(c) by the conditional likelihood of each word P(w_i | c) (using Laplace +1 smoothing and log-sums to prevent zero/underflow).",
+        "example": "For 2 classes (Spam/Ham), vocab V = 100, and query 'free prize': log P(Spam) + log((c('free',Spam)+1)/(N_Spam+V)) + log((c('prize',Spam)+1)/(N_Spam+V)) is compared against Ham's log-score."
       },
       "ipoDemo": [
         {

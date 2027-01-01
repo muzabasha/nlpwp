@@ -140,6 +140,34 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\mathcal{M}(S) = \\big\\langle \\{s_i^*\\}_{i=1}^{n},\\; \\{(e_k, \\tau_k)\\},\\; \\mathcal{R}_{\\text{sem}} \\big\\rangle",
+        "explanation": "Semantic analysis maps a sentence S to a structured meaning representation comprising disambiguated word senses s_i*, typed named entities (e_k, tau_k), and semantic relations R_sem.",
+        "variables": [
+          {
+            "symbol": "S",
+            "meaning": "Input sentence or text span."
+          },
+          {
+            "symbol": "s_i^*",
+            "meaning": "Resolved WordNet/lexical sense for token i."
+          },
+          {
+            "symbol": "(e_k, \\tau_k)",
+            "meaning": "k-th named entity span e_k with semantic type tau_k (PER, ORG, LOC)."
+          },
+          {
+            "symbol": "\\mathcal{R}_{\\text{sem}}",
+            "meaning": "Set of semantic relations (e.g., hypernymy, predicate-argument)."
+          },
+          {
+            "symbol": "\\mathcal{M}(S)",
+            "meaning": "Structured meaning representation of S."
+          }
+        ],
+        "illustration": "Semantic analysis upgrades flat words into a knowledge-ready record: ambiguous words get exact sense IDs, proper nouns get entity types, and relationships are linked.",
+        "example": "For S = 'Apple hired Alice in Paris': s* resolves 'Apple' -> company_sense, entities = [('Apple','ORG'), ('Alice','PER'), ('Paris','GPE')], and R_sem = {hire(Apple, Alice)}."
       }
     },
     "realWorldApplications": [
@@ -489,6 +517,34 @@ export const unit4Topics: TopicContent[] = [
             "sublabel": "Hyponym"
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\text{Synsets}(w, p) = \\{ s \\in \\mathcal{W} \\mid w \\in \\text{lemmas}(s) \\land \\text{pos}(s) = p \\}",
+        "explanation": "Exploring WordNet queries the lexical database W for all synonym sets (synsets) s whose lemma list contains word w with part-of-speech tag p.",
+        "variables": [
+          {
+            "symbol": "w",
+            "meaning": "Target lemma (e.g., 'bank')."
+          },
+          {
+            "symbol": "p",
+            "meaning": "Part-of-speech filter (n, v, a, r)."
+          },
+          {
+            "symbol": "\\mathcal{W}",
+            "meaning": "WordNet lexical database."
+          },
+          {
+            "symbol": "\\text{lemmas}(s)",
+            "meaning": "Set of synonymous words belonging to synset s."
+          },
+          {
+            "symbol": "\\text{Synsets}(w, p)",
+            "meaning": "List of matching synsets for (w, p)."
+          }
+        ],
+        "illustration": "Think of WordNet as a multi-drawer dictionary: filtering by both word w and POS tag p opens only the drawers matching that grammatical category.",
+        "example": "Querying Synsets('bank', 'n') returns 10 noun synsets (e.g., bank.n.01 'sloping land', bank.n.02 'financial institution'), while Synsets('bank', 'v') returns verb senses."
       }
     },
     "realWorldApplications": [
@@ -840,6 +896,30 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "s = \\big\\langle \\text{id}(s),\\; L(s),\\; \\text{gloss}(s),\\; E(s) \\big\\rangle",
+        "explanation": "A WordNet synset s is a 4-tuple pairing a unique sense identifier with its synonym lemma set L(s), dictionary definition gloss(s), and usage examples E(s).",
+        "variables": [
+          {
+            "symbol": "\\text{id}(s)",
+            "meaning": "Canonical identifier (e.g., 'car.n.01')."
+          },
+          {
+            "symbol": "L(s)",
+            "meaning": "Set of synonymous lemmas sharing this concept."
+          },
+          {
+            "symbol": "\\text{gloss}(s)",
+            "meaning": "Natural-language definition of the concept."
+          },
+          {
+            "symbol": "E(s)",
+            "meaning": "Example sentences illustrating usage."
+          }
+        ],
+        "illustration": "A synset groups interchangeable words ('car', 'auto', 'automobile') under one shared concept card with its definition and example sentences.",
+        "example": "For id = 'car.n.01': L(s) = {'car', 'auto', 'automobile', 'machine', 'motorcar'}, gloss = 'a motor vehicle with four wheels', and E(s) = ['he needs a car to get to work']."
       }
     },
     "realWorldApplications": [
@@ -1183,6 +1263,26 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\text{ALSR}(w_1, w_2) \\equiv \\{ r \\in \\mathcal{R}_{\\text{lex}} \\mid (w_1, w_2) \\in r \\}",
+        "explanation": "Following the official syllabus label ALSR (flagged for academic clarification), lexical-semantic analysis checks which formal relations r in R_lex hold between terms w_1 and w_2.",
+        "variables": [
+          {
+            "symbol": "w_1, w_2",
+            "meaning": "Pair of lexical items or synsets."
+          },
+          {
+            "symbol": "\\mathcal{R}_{\\text{lex}}",
+            "meaning": "Set of lexical-semantic relations (synonymy, antonymy, hyponymy, meronymy)."
+          },
+          {
+            "symbol": "\\text{ALSR}(w_1, w_2)",
+            "meaning": "Set of applicable lexical-semantic relations linking w_1 and w_2."
+          }
+        ],
+        "illustration": "Given any pair of words, we test which edges in the lexical-semantic graph connect them—same-level (synonym/antonym), vertical (is-a), or part-whole (has-a).",
+        "example": "For (w_1='dog', w_2='animal'): hypernymy holds ('dog' is-a 'animal'); for ('hot', 'cold'): antonymy holds."
       }
     },
     "realWorldApplications": [
@@ -1529,6 +1629,26 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\text{Homonym}(w_1, w_2) \\iff \\text{form}(w_1) = \\text{form}(w_2) \\land \\text{sense}(w_1) \\neq \\text{sense}(w_2)",
+        "explanation": "Homonyms share the exact same written/spoken surface form while carrying unrelated dictionary senses; homographs share spelling even if pronunciation differs.",
+        "variables": [
+          {
+            "symbol": "w_1, w_2",
+            "meaning": "Two distinct lexical entries."
+          },
+          {
+            "symbol": "\\text{form}(w)",
+            "meaning": "Written orthographic string (and optionally pronunciation)."
+          },
+          {
+            "symbol": "\\text{sense}(w)",
+            "meaning": "Underlying semantic concept / synset."
+          }
+        ],
+        "illustration": "One spelling acts as a disguise for two completely separate concepts—only surrounding sentence context reveals which concept is active.",
+        "example": "form('bat') = 'bat' for both bat.n.01 (nocturnal flying mammal) and bat.n.02 (wooden club in cricket/baseball), with disjoint senses."
       }
     },
     "realWorldApplications": [
@@ -1872,6 +1992,34 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "w_1 \\sim_{\\text{syn}} w_2 \\iff \\exists s:\\, \\{w_1, w_2\\} \\subseteq L(s), \\qquad w_1 \\perp_{\\text{ant}} w_2 \\iff (w_1, w_2) \\in \\mathcal{A}",
+        "explanation": "Synonyms belong to the same synset lemma set L(s) (interchangeable in context), whereas antonyms are linked by a symmetric opposition relation A at the lemma level.",
+        "variables": [
+          {
+            "symbol": "w_1, w_2",
+            "meaning": "Word lemmas being compared."
+          },
+          {
+            "symbol": "L(s)",
+            "meaning": "Lemma set of synset s."
+          },
+          {
+            "symbol": "\\sim_{\\text{syn}}",
+            "meaning": "Synonymy relation (shared synset)."
+          },
+          {
+            "symbol": "\\perp_{\\text{ant}}",
+            "meaning": "Antonymy relation (semantic opposition)."
+          },
+          {
+            "symbol": "\\mathcal{A}",
+            "meaning": "WordNet lemma-level antonym relation set."
+          }
+        ],
+        "illustration": "Synonymy lives at the synset level (same concept box), while antonymy connects opposite lemmas across two contrasting concept boxes.",
+        "example": "'good' and 'beneficial' share synsets (synonymy), whereas lemma 'good.a.01.good' links to 'bad.a.01.bad' in A (antonymy)."
       }
     },
     "realWorldApplications": [
@@ -2214,6 +2362,26 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "s_1 \\prec_{\\text{hyp}} s_2 \\iff s_2 \\in \\text{hypernyms}(s_1) \\iff s_1 \\in \\text{hyponyms}(s_2)",
+        "explanation": "Hyponymy (more specific) and hypernymy (more general) form inverse 'is-a' edges in WordNet's taxonomic hierarchy.",
+        "variables": [
+          {
+            "symbol": "s_1",
+            "meaning": "Specific subordinate synset (hyponym)."
+          },
+          {
+            "symbol": "s_2",
+            "meaning": "General superordinate synset (hypernym)."
+          },
+          {
+            "symbol": "\\prec_{\\text{hyp}}",
+            "meaning": "Strict 'is-a-kind-of' taxonomic relation."
+          }
+        ],
+        "illustration": "Moving up a hypernym arrow zooms out to a broader category; moving down a hyponym arrow zooms in to a narrower subtype.",
+        "example": "Since 'poodle.n.01' is a kind of 'dog.n.01', 'dog.n.01' is a hypernym of 'poodle.n.01' and 'poodle.n.01' is a hyponym of 'dog.n.01'."
       }
     },
     "realWorldApplications": [
@@ -2556,6 +2724,26 @@ export const unit4Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "s_{\\text{part}} \\sqsubseteq_{\\text{mer}} s_{\\text{whole}} \\iff s_{\\text{part}} \\in \\text{meronyms}(s_{\\text{whole}}) \\iff s_{\\text{whole}} \\in \\text{holonyms}(s_{\\text{part}})",
+        "explanation": "Meronymy ('is-part-of') and holonymy ('has-part' / 'is-whole-of') capture structural part–whole relationships rather than 'is-a' inheritance.",
+        "variables": [
+          {
+            "symbol": "s_{\\text{part}}",
+            "meaning": "Component synset (meronym)."
+          },
+          {
+            "symbol": "s_{\\text{whole}}",
+            "meaning": "Composite whole synset (holonym)."
+          },
+          {
+            "symbol": "\\sqsubseteq_{\\text{mer}}",
+            "meaning": "Part-to-whole structural relation."
+          }
+        ],
+        "illustration": "Unlike hypernyms (a wheel is NOT a kind of car), meronyms express physical or member composition (a wheel IS a part of a car).",
+        "example": "For s_whole = 'tree.n.01': part_meronyms include 'trunk.n.01', 'branch.n.02', and 'leaf.n.01'; conversely, 'tree.n.01' is a part_holonym of 'leaf.n.01'."
       }
     },
     "realWorldApplications": [
@@ -2866,7 +3054,9 @@ export const unit4Topics: TopicContent[] = [
             "symbol": "\\text{LCS}(c_1, c_2)",
             "meaning": "Lowest Common Subsumer (deepest shared hypernym)"
           }
-        ]
+        ],
+        "illustration": "Wu-Palmer (wup) similarity compares how deep two synsets sit below the root relative to the depth of their Lowest Common Subsumer (LCS)—deeper shared ancestors yield scores closer to 1.",
+        "example": "If LCS('dog','cat') = 'carnivore' has depth 8, depth('dog') = 10, depth('cat') = 10: wup_sim = (2 * 8) / (10 + 10) = 16 / 20 = 0.80."
       },
       "ipoDemo": [
         {
@@ -3226,7 +3416,9 @@ export const unit4Topics: TopicContent[] = [
             "symbol": "\\text{Gloss}(s)",
             "meaning": "Set of content words in synset s's definition and examples"
           }
-        ]
+        ],
+        "illustration": "Simplified Lesk disambiguates a target word by counting how many content words overlap between each candidate synset's gloss/examples and the surrounding sentence context.",
+        "example": "For 'I deposited cash at the bank': Context = {'deposited','cash'}; Gloss('bank.n.02') = 'financial institution accepting deposits' shares 'deposit', beating 'bank.n.01' ('sloping land', 0 overlap)."
       },
       "ipoDemo": [
         {
@@ -3628,6 +3820,26 @@ export const unit4Topics: TopicContent[] = [
             "sublabel": "Structured output"
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\hat{y}_{1:n} = \\arg\\max_{y_{1:n} \\in \\mathcal{T}_{\\text{BIO}}^n} P(y_{1:n} \\mid w_{1:n})",
+        "explanation": "Named Entity Recognition assigns each token w_i a BIO boundary-and-type tag (e.g., B-PER, I-PER, B-ORG, O) to extract multi-word entity spans.",
+        "variables": [
+          {
+            "symbol": "w_{1:n}",
+            "meaning": "Input token sequence of length n."
+          },
+          {
+            "symbol": "y_{1:n}",
+            "meaning": "Predicted BIO tag sequence."
+          },
+          {
+            "symbol": "\\mathcal{T}_{\\text{BIO}}",
+            "meaning": "BIO entity tagset (B-PER, I-PER, B-ORG, B-LOC, O)."
+          }
+        ],
+        "illustration": "BIO tagging marks the Beginning of an entity with B-TYPE, Inside continuation tokens with I-TYPE, and Outside non-entities with O.",
+        "example": "For ['Dr.', 'Abdul', 'Kalam', 'visited', 'Delhi']: BIO tags ['O', 'B-PER', 'I-PER', 'O', 'B-LOC'] group ('Abdul Kalam', PER) and ('Delhi', LOC)."
       }
     },
     "realWorldApplications": [
@@ -3945,7 +4157,9 @@ export const unit4Topics: TopicContent[] = [
             "symbol": "\\alpha",
             "meaning": "Normalization constant (default 15)"
           }
-        ]
+        ],
+        "illustration": "VADER sums valence scores of sentiment-bearing words (adjusted for negation, intensifiers, and punctuation) and squashes the total with a normalization constant alpha = 15 into [-1, +1].",
+        "example": "If raw summed valence x = 3.2 (e.g., 'great'=+3.1, '!'=+0.1): compound = 3.2 / sqrt(3.2^2 + 15) = 3.2 / 5.02 = +0.637 (>= 0.05 -> Positive)."
       },
       "ipoDemo": [
         {
@@ -4317,7 +4531,9 @@ export const unit4Topics: TopicContent[] = [
             "symbol": "\\alpha",
             "meaning": "Normalization constant (default 15 in VADER)"
           }
-        ]
+        ],
+        "illustration": "IMDb review classification computes VADER compound polarity (or a supervised TF-IDF + Logistic Regression score) and thresholds at +/-0.05 to predict Positive, Negative, or Neutral.",
+        "example": "For review 'Brilliant acting and gripping plot!': VADER compound = +0.790 >= 0.05 -> Positive; for 'Boring, predictable, waste of time': compound = -0.680 <= -0.05 -> Negative."
       },
       "ipoDemo": [
         {

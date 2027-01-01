@@ -122,7 +122,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "\\text{weight}(w)",
             "meaning": "Normalized frequency or TF-IDF weight of word w"
           }
-        ]
+        ],
+        "illustration": "Extractive summarization scores each sentence s_i in a document by combining its key-term weights, and selects the top-k sentences that maximize relevance within a length budget.",
+        "example": "If a 5-sentence article has sentence scores [0.42, 0.88, 0.31, 0.79, 0.25] and budget k = 2, the summary keeps sentences s_2 (0.88) and s_4 (0.79)."
       },
       "ipoDemo": [
         {
@@ -541,6 +543,38 @@ export const unit3Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "d_{\\text{norm}} = \\big[\\text{lemmatize}(\\text{lower}(w)) \\;\\big|\\; w \\in f_{\\text{tok}}(d) \\setminus (S_{\\text{stop}} \\cup P_{\\text{punct}})\\big]",
+        "explanation": "Text normalization maps a raw document d into a canonical token sequence by lowercasing, removing stopwords and punctuation, and reducing inflected words to their dictionary lemmas.",
+        "variables": [
+          {
+            "symbol": "d",
+            "meaning": "Raw input document string."
+          },
+          {
+            "symbol": "f_{\\text{tok}}(d)",
+            "meaning": "Tokenized word list extracted from document d."
+          },
+          {
+            "symbol": "S_{\\text{stop}}",
+            "meaning": "Stopword set (e.g., 'the', 'is', 'and')."
+          },
+          {
+            "symbol": "P_{\\text{punct}}",
+            "meaning": "Punctuation symbol set."
+          },
+          {
+            "symbol": "\\text{lemmatize}(\\cdot)",
+            "meaning": "Morphological reduction to canonical base form."
+          },
+          {
+            "symbol": "d_{\\text{norm}}",
+            "meaning": "Normalized token sequence ready for indexing or modeling."
+          }
+        ],
+        "illustration": "Normalization acts like a 3-stage laundry filter: strip punctuation and stopwords, fold uppercase to lowercase, and collapse inflections ('studies', 'studying' -> 'study').",
+        "example": "For d = 'The students were studying NLP!', removing 'The' and 'were' (stopwords) and '!' (punct), lowercasing, and lemmatizing yields d_norm = ['student', 'study', 'nlp']."
       }
     },
     "realWorldApplications": [
@@ -887,6 +921,38 @@ export const unit3Topics: TopicContent[] = [
             "sublabel": "Clean index tags"
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\text{Score}(p) = \\text{TF\\text{-}IDF}(p, d) \\times \\big(1 + \\alpha \\cdot \\text{pos}(p, d)\\big), \\quad \\text{TF\\text{-}IDF}(p,d) = \\text{tf}(p,d) \\cdot \\log\\frac{N}{1 + \\text{df}(p)}",
+        "explanation": "Keyphrase extraction ranks candidate n-gram phrases p in document d by combining corpus-level specificity (TF-IDF) with a positional boost for early occurrences.",
+        "variables": [
+          {
+            "symbol": "p",
+            "meaning": "Candidate n-gram phrase (e.g., noun phrase)."
+          },
+          {
+            "symbol": "\\text{tf}(p,d)",
+            "meaning": "Frequency of phrase p in document d."
+          },
+          {
+            "symbol": "N",
+            "meaning": "Total number of documents in the corpus."
+          },
+          {
+            "symbol": "\\text{df}(p)",
+            "meaning": "Number of documents containing phrase p."
+          },
+          {
+            "symbol": "\\text{pos}(p,d)",
+            "meaning": "Positional weight in [0, 1] (higher near title/abstract)."
+          },
+          {
+            "symbol": "\\alpha",
+            "meaning": "Hyperparameter controlling positional boost."
+          }
+        ],
+        "illustration": "Phrases that appear repeatedly in one document, rarely across other documents, and near the introduction float to the top of the ranked keyphrase list.",
+        "example": "If 'neural network' has tf = 4 in a 100-doc corpus with df = 4, pos = 1.0, alpha = 0.5: TF-IDF = 4 * log(100/5) = 4 * 2.996 = 11.98, and Score = 11.98 * 1.5 = 17.97."
       }
     },
     "realWorldApplications": [
@@ -1205,7 +1271,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "P(z_i=k \\mid d)",
             "meaning": "Document-topic mixture weight"
           }
-        ]
+        ],
+        "illustration": "Topic modelling factorizes a document-term matrix into two lower-rank matrices: how much each document belongs to each topic (theta) and how strongly each word belongs to each topic (phi).",
+        "example": "With 2 topics (AI, Sports), a document about AI sports analytics might get topic mixture theta = [0.65 AI, 0.35 Sports], while topic AI assigns high probability to 'model' and 'neural'."
       },
       "ipoDemo": [
         {
@@ -1578,7 +1646,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "V_k^T",
             "meaning": "Concept-to-document matrix of shape k × n"
           }
-        ]
+        ],
+        "illustration": "LSI applies Truncated SVD to factorize term-document matrix X into U_k Sigma_k V_k^T, projecting words and documents into a compact k-dimensional latent semantic space.",
+        "example": "Reducing a 1,000-term x 50-doc matrix to rank k = 2 keeps only the 2 largest singular values (e.g., sigma_1 = 14.2, sigma_2 = 9.8), capturing synonymy between 'car' and 'automobile'."
       },
       "ipoDemo": [
         {
@@ -1947,7 +2017,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "K",
             "meaning": "Total number of latent topics"
           }
-        ]
+        ],
+        "illustration": "LDA models each document as a Dirichlet mixture over K topics, and generates each word by first sampling a topic z_n ~ Multinomial(theta_d) and then sampling a word w_n ~ Multinomial(beta_{z_n}).",
+        "example": "With K = 2 topics and alpha = 0.1, if document d has topic mixture theta_d = [0.80, 0.20] and Topic 1 has P('tfidf'|T1) = 0.15, then P(w='tfidf', z=T1 | d) = 0.80 * 0.15 = 0.12."
       },
       "ipoDemo": [
         {
@@ -2314,7 +2386,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "w_{ji}",
             "meaning": "Cosine similarity between sentences j and i"
           }
-        ]
+        ],
+        "illustration": "Automated summarization assigns each sentence s_i a salience score from its word weights (e.g., normalized TF-IDF sum) and selects the top-scoring sentences in original document order.",
+        "example": "If sentence s_1 has 5 content words with TF-IDF sum 2.50 (avg = 0.50) and s_2 has 4 words with sum 3.20 (avg = 0.80), s_2 ranks higher for inclusion in the summary."
       },
       "ipoDemo": [
         {
@@ -2689,7 +2763,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "w_{ji}",
             "meaning": "Similarity weight on edge between sentence j and sentence i"
           }
-        ]
+        ],
+        "illustration": "TextRank builds a graph where sentences are nodes and edges carry cosine similarity; PageRank-style iteration transfers importance from well-connected sentences until scores converge.",
+        "example": "With damping d = 0.85, if sentence A connects equally to B (score 0.5) and C (score 0.4), A's updated TextRank score receives 0.15 + 0.85 * (0.5/deg(B) + 0.4/deg(C))."
       },
       "ipoDemo": [
         {
@@ -3049,7 +3125,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "\\text{Ret}",
             "meaning": "Set of retrieved documents"
           }
-        ]
+        ],
+        "illustration": "Information Retrieval ranks every document d in a collection against query q by summing TF-IDF weights of shared terms, rewarding rare query terms that appear frequently in d.",
+        "example": "For query q = 'cosine similarity' and doc d with tf('cosine', d)=2, idf('cosine')=2.3, tf('similarity', d)=1, idf('similarity')=1.6: relevance score = 2*2.3 + 1*1.6 = 6.2."
       },
       "ipoDemo": [
         {
@@ -3453,6 +3531,38 @@ export const unit3Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\mathbf{x}_d = \\big[\\phi_1(d),\\; \\phi_2(d),\\; \\dots,\\; \\phi_m(d)\\big] \\in \\mathbb{R}^m, \\quad \\tilde{\\mathbf{x}}_d = \\frac{\\mathbf{x}_d}{\\|\\mathbf{x}_d\\|_2}",
+        "explanation": "Feature engineering maps unstructured text d into a fixed-length m-dimensional numerical vector x_d (e.g., TF-IDF, char n-grams, length, sentiment), often L2-normalized for scale invariance.",
+        "variables": [
+          {
+            "symbol": "d",
+            "meaning": "Raw text document."
+          },
+          {
+            "symbol": "\\phi_j(d)",
+            "meaning": "j-th engineered feature extractor (e.g., TF-IDF of term j or word count)."
+          },
+          {
+            "symbol": "m",
+            "meaning": "Total dimensionality of the feature space."
+          },
+          {
+            "symbol": "\\mathbf{x}_d",
+            "meaning": "Raw m-dimensional feature vector for document d."
+          },
+          {
+            "symbol": "\\|\\mathbf{x}_d\\|_2",
+            "meaning": "Euclidean (L2) norm sqrt(sum x_j^2)."
+          },
+          {
+            "symbol": "\\tilde{\\mathbf{x}}_d",
+            "meaning": "Unit-length L2-normalized feature vector."
+          }
+        ],
+        "illustration": "Feature engineering turns variable-length prose into a uniform spreadsheet row of m numbers, and L2 normalization scales every row onto the unit hypersphere.",
+        "example": "If x_d = [3, 4] (e.g., word_count_scaled=3, tfidf_sum=4), then ||x_d||_2 = sqrt(3^2 + 4^2) = 5, so the L2-normalized feature vector is x_tilde = [3/5, 4/5] = [0.60, 0.80]."
       }
     },
     "realWorldApplications": [
@@ -3767,7 +3877,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "S_1, S_2",
             "meaning": "Unique token sets"
           }
-        ]
+        ],
+        "illustration": "Jaccard similarity compares two texts as sets by dividing the size of their shared vocabulary (intersection) by their combined vocabulary (union), yielding a score in [0, 1].",
+        "example": "For A = {'nlp', 'is', 'fun'} and B = {'nlp', 'is', 'useful'}: |A intersect B| = |{'nlp','is'}| = 2, |A union B| = 4, so Jaccard(A, B) = 2 / 4 = 0.50."
       },
       "ipoDemo": [
         {
@@ -4160,6 +4272,30 @@ export const unit3Topics: TopicContent[] = [
             "highlight": true
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\text{sim}_{\\text{term}}(u, v) = 1 - \\frac{d_{\\text{Lev}}(u, v)}{\\max(|u|, |v|)}",
+        "explanation": "Normalized Levenshtein term similarity converts edit distance (minimum insertions, deletions, and substitutions between strings u and v) into a [0, 1] similarity score.",
+        "variables": [
+          {
+            "symbol": "u, v",
+            "meaning": "Two character strings (terms) being compared."
+          },
+          {
+            "symbol": "d_{\\text{Lev}}(u, v)",
+            "meaning": "Minimum single-character edit operations to transform u into v."
+          },
+          {
+            "symbol": "|u|, |v|",
+            "meaning": "Character lengths of terms u and v."
+          },
+          {
+            "symbol": "\\text{sim}_{\\text{term}}(u, v)",
+            "meaning": "Normalized similarity in [0, 1] (1 = exact match)."
+          }
+        ],
+        "illustration": "Imagine aligning two words letter by letter: each mismatch, extra letter, or missing letter costs 1 edit; dividing by the longer word length normalizes the penalty.",
+        "example": "For u = 'kitten' (len 6) and v = 'sitting' (len 7), d_Lev = 3 edits (k->s, e->i, +g), so sim_term = 1 - 3/7 = 0.571."
       }
     },
     "realWorldApplications": [
@@ -4506,6 +4642,30 @@ export const unit3Topics: TopicContent[] = [
             "sublabel": "Dedup & Recommend"
           }
         ]
+      },
+      "mathRepresentation": {
+        "formula": "\\text{sim}_{\\text{doc}}(D_1, D_2) = \\frac{\\sum_{t \\in V} w_{t, D_1} \\, w_{t, D_2}}{\\sqrt{\\sum_{t \\in V} w_{t, D_1}^2} \\sqrt{\\sum_{t \\in V} w_{t, D_2}^2}}",
+        "explanation": "Document similarity computes the normalized inner product over shared vocabulary terms V using TF-IDF weights w_{t,D}, measuring topical overlap regardless of document length.",
+        "variables": [
+          {
+            "symbol": "D_1, D_2",
+            "meaning": "Two documents represented in vector space."
+          },
+          {
+            "symbol": "V",
+            "meaning": "Shared corpus vocabulary."
+          },
+          {
+            "symbol": "w_{t, D}",
+            "meaning": "TF-IDF weight of term t in document D."
+          },
+          {
+            "symbol": "\\text{sim}_{\\text{doc}}(D_1, D_2)",
+            "meaning": "Document similarity score in [0, 1] for non-negative weights."
+          }
+        ],
+        "illustration": "Two documents sharing the same high-IDF keywords point in nearly the same direction in V-dimensional space, even if one document is twice as long.",
+        "example": "For D_1 = [2, 1, 0] and D_2 = [4, 2, 0] over V = ('nlp', 'ai', 'cook'): dot = 8+2+0 = 10, norms = sqrt(5)*sqrt(20) = 10, so sim_doc = 10 / 10 = 1.00."
       }
     },
     "realWorldApplications": [
@@ -4825,7 +4985,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "\\theta",
             "meaning": "Angle between the two vectors in feature space"
           }
-        ]
+        ],
+        "illustration": "Cosine similarity measures only the angle theta between two vectors A and B, ignoring vector magnitude so a short summary and a long article on the same topic still score near 1.",
+        "example": "For A = [1, 2, 0] and B = [2, 1, 0]: A·B = 1*2 + 2*1 + 0 = 4, ||A||_2 = sqrt(5), ||B||_2 = sqrt(5), so cos(theta) = 4 / 5 = 0.80 (theta approx 36.9 deg)."
       },
       "ipoDemo": [
         {
@@ -5185,7 +5347,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "\\mu_k",
             "meaning": "Centroid (mean vector) of cluster k"
           }
-        ]
+        ],
+        "illustration": "Document clustering partitions N document vectors into K groups by minimizing within-cluster squared distances (inertia) to each cluster's centroid mu_k.",
+        "example": "With 4 1D points {1, 2, 8, 9} and K = 2 clusters C_1={1,2} (mu_1=1.5) and C_2={8,9} (mu_2=8.5): total inertia J = (0.5^2+0.5^2) + (0.5^2+0.5^2) = 1.0."
       },
       "ipoDemo": [
         {
@@ -5558,7 +5722,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "\\mu_k",
             "meaning": "Centroid (mean vector) of cluster k"
           }
-        ]
+        ],
+        "illustration": "K-Means alternates two steps: (1) assign every document x_i to its closest centroid mu_k, and (2) recompute each mu_k as the mean of its assigned documents until centroids stop moving.",
+        "example": "If cluster C_1 receives vectors [1, 3] and [3, 5], the updated centroid is mu_1 = [(1+3)/2, (3+5)/2] = [2.0, 4.0]."
       },
       "ipoDemo": [
         {
@@ -5926,7 +6092,9 @@ export const unit3Topics: TopicContent[] = [
             "symbol": "\\Delta(A, B)",
             "meaning": "Added variance (error sum of squares) after merging"
           }
-        ]
+        ],
+        "illustration": "Ward's agglomerative clustering starts with each document in its own singleton cluster and greedily merges the pair (A, B) that produces the smallest increase in total within-cluster variance.",
+        "example": "Merging cluster A (|A|=2, mu_A=[1,1]) and cluster B (|B|=2, mu_B=[3,1]) gives merge cost Delta E = (2*2/(2+2)) * ||[1,1]-[3,1]||^2 = 1 * 4 = 4.0."
       },
       "ipoDemo": [
         {

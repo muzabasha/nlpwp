@@ -230,6 +230,18 @@ export function TopicView({
                   </span>
                 ))}
               </div>
+              {topic.methodology.mathRepresentation.illustration && (
+                <div className="rounded-lg bg-white/5 border border-white/10 p-3 text-[0.82em] text-slate-200">
+                  <span className="font-bold text-teal-300">Illustration: </span>
+                  {topic.methodology.mathRepresentation.illustration}
+                </div>
+              )}
+              {topic.methodology.mathRepresentation.example && (
+                <div className="rounded-lg bg-teal-950/60 border border-teal-500/30 p-3 text-[0.82em] text-sky-100">
+                  <span className="font-bold text-amber-300">Worked Example: </span>
+                  {topic.methodology.mathRepresentation.example}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -750,6 +762,18 @@ export function TopicView({
                     </span>
                   ))}
                 </div>
+                {topic.methodology.mathRepresentation.illustration && (
+                  <div className="rounded-lg bg-white/5 border border-white/10 p-3 text-xs text-slate-200 leading-relaxed">
+                    <span className="font-bold text-teal-300">Illustration: </span>
+                    {topic.methodology.mathRepresentation.illustration}
+                  </div>
+                )}
+                {topic.methodology.mathRepresentation.example && (
+                  <div className="rounded-lg bg-teal-950/60 border border-teal-500/30 p-3 text-xs text-sky-100 leading-relaxed">
+                    <span className="font-bold text-amber-300">Worked Example: </span>
+                    {topic.methodology.mathRepresentation.example}
+                  </div>
+                )}
               </div>
             )}
 

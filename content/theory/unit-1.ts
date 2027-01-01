@@ -129,7 +129,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "m, n",
             "meaning": "Total counts of sentences and tokens extracted from the text."
           }
-        ]
+        ],
+        "illustration": "Think of a pipeline funnel: a raw paragraph enters at the top, a sentence splitter slices it at terminal punctuation into sentences s_1..s_m, and a tokenizer splits each sentence into word tokens w_1..w_n ready for counting.",
+        "example": "Given Text = 'NLP reads text. Python counts words.': f_seg produces m = 2 sentences (['NLP reads text.', 'Python counts words.']), and f_tok produces n = 6 word tokens (['NLP', 'reads', 'text', 'Python', 'counts', 'words'])."
       },
       "ipoDemo": [
         {
@@ -615,6 +617,38 @@ export const unit1Topics: TopicContent[] = [
             "Negation prefix clues"
           ]
         ]
+      },
+      "mathRepresentation": {
+        "formula": "T_{\\text{clean}} = \\{ w \\in f_{\\text{tok}}(\\text{lower}(S)) \\mid w.\\text{isalpha}() \\land |w| \\ge k \\}",
+        "explanation": "Raw text processing in Python chains case-folding, tokenization, alphabetic filtering, and minimum-length thresholding to extract clean lexical tokens from noisy strings.",
+        "variables": [
+          {
+            "symbol": "S",
+            "meaning": "Raw input string (sentence or document)."
+          },
+          {
+            "symbol": "\\text{lower}(S)",
+            "meaning": "Lowercased version of string S."
+          },
+          {
+            "symbol": "f_{\\text{tok}}",
+            "meaning": "Tokenizer splitting text into candidate tokens."
+          },
+          {
+            "symbol": "w.\\text{isalpha}()",
+            "meaning": "Predicate true iff token w contains only alphabetic characters."
+          },
+          {
+            "symbol": "k",
+            "meaning": "Minimum character length threshold (e.g., k = 3)."
+          },
+          {
+            "symbol": "T_{\\text{clean}}",
+            "meaning": "Filtered list/set of clean normalized tokens."
+          }
+        ],
+        "illustration": "Picture a sieve over a stream of raw characters: first everything is lowercased, then split into chunks, then punctuation/digits are dropped by isalpha(), and short noise words under length k are filtered out.",
+        "example": "For S = 'AI & NLP in 2026!', lower(S) -> 'ai & nlp in 2026!'. With k = 3, 'ai' (len 2), '&' (non-alpha), 'in' (len 2), '2026!' (non-alpha) are filtered out, leaving T_clean = ['nlp']."
       }
     },
     "realWorldApplications": [
@@ -984,7 +1018,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "G_n(S)",
             "meaning": "Sequence of contiguous n-gram slices extracted from `S`."
           }
-        ]
+        ],
+        "illustration": "Representing a text as an ordered Python list preserves both word identity and position: index 0 holds the first word, index -1 holds the last word, and slicing [i:j] extracts any contiguous phrase.",
+        "example": "For L = ['Natural', 'language', 'processing', 'is', 'fun']: length |L| = 5, vocabulary |set(L)| = 5, L[1:3] = ['language', 'processing'], and lexical diversity = 5 / 5 = 1.00."
       },
       "ipoDemo": [
         {
@@ -1420,7 +1456,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "\\mathrm{PMI}(x, y)",
             "meaning": "Association score in bits; > 0 means stronger than chance co-occurrence."
           }
-        ]
+        ],
+        "illustration": "A frequency distribution maps each unique word type to its bar height in a histogram; sorting by height reveals the most frequent words, while Hapax Legomena (count = 1) form the long tail.",
+        "example": "In tokens = ['nlp', 'is', 'fun', 'nlp', 'is', 'useful'] (N = 6, V = 4): f('nlp') = 2, P('nlp') = 2/6 = 0.333, and lexical diversity = V/N = 4/6 = 0.667."
       },
       "ipoDemo": [
         {
@@ -1842,7 +1880,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "\\hat{s}",
             "meaning": "The selected best-matching word sense."
           }
-        ]
+        ],
+        "illustration": "Automatic NLU scores candidate meanings (or intents) given an observed sentence by combining prior plausibility with contextual evidence, picking the interpretation with the highest posterior score.",
+        "example": "For 'Book a flight', suppose P(Intent=Travel)P(words|Travel) = 0.042 and P(Intent=Library)P(words|Library) = 0.008; argmax selects Travel because 0.042 > 0.008."
       },
       "ipoDemo": [
         {
@@ -2278,7 +2318,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "\\bar{L}_w, \\bar{L}_s, \\mathrm{LD}",
             "meaning": "Average word length, average sentence length (tokens/sentence), and lexical diversity."
           }
-        ]
+        ],
+        "illustration": "A corpus is modeled as a structured collection of documents D_1..D_k; Conditional Frequency Distributions partition counts by category c (e.g., genre or year) so you can compare word usage across sub-corpora.",
+        "example": "In Brown Corpus with k = 2 genres (news vs. romance): if 'love' appears 4 times in 10,000 news words (0.04%) and 40 times in 10,000 romance words (0.40%), CFD('love' | romance) is 10x higher."
       },
       "ipoDemo": [
         {
@@ -2725,7 +2767,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "\\mathrm{depth}(s)",
             "meaning": "Distance (edge depth, 1-based in standard Wu-Palmer) from the root node entity.n.01 to synset s."
           }
-        ]
+        ],
+        "illustration": "WordNet forms a directed acyclic graph of synsets (nodes) connected by hypernym ('is-a') edges; path similarity measures how few hops separate two concepts through their Lowest Common Subsumer.",
+        "example": "For 'dog.n.01' and 'cat.n.01', their Lowest Common Subsumer is 'carnivore.n.01' with shortest path length d = 4 edges (dog->canine->carnivore<-feline<-cat), giving path_sim = 1/(4 + 1) = 0.20."
       },
       "ipoDemo": [
         {
@@ -3161,7 +3205,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "X",
             "meaning": "Downstream structured feature representation (counts, tags, trees, or classifier vectors)."
           }
-        ]
+        ],
+        "illustration": "NLTK acts as a modular pipeline where the output of stage i (e.g., tokenized sentences) becomes the input of stage i+1 (e.g., POS tagging or frequency analysis) in a reproducible workflow.",
+        "example": "Passing raw text 'Dogs run fast.' through f_1 = word_tokenize -> ['Dogs', 'run', 'fast', '.'], then f_2 = pos_tag -> [('Dogs', 'NNS'), ('run', 'VBP'), ('fast', 'RB'), ('.', '.')]."
       },
       "ipoDemo": [
         {
@@ -3584,7 +3630,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "k",
             "meaning": "Positive stride (step size); when `k = -1`, traversal runs right-to-left."
           }
-        ]
+        ],
+        "illustration": "At the lowest level, a Python string is an immutable sequence of Unicode code points indexed from 0 to L-1; slicing s[a:b] extracts substrings in O(b-a) without altering s.",
+        "example": "For s = 'Natural' (L = 7): s[0] = 'N', s[-1] = 'l', s[0:3] = 'Nat', and ord('N') = 78 while s.lower() returns a new string 'natural'."
       },
       "ipoDemo": [
         {
@@ -4048,7 +4096,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "D(p, V)",
             "meaning": "Match density in [0, 1]; proportion of vocabulary matched by `p`."
           }
-        ]
+        ],
+        "illustration": "A regular expression compiles into a finite-state automaton that scans a string character by character and accepts every substring matching the pattern R.",
+        "example": "With R = r'\\b[A-Z][a-z]+\\b' on S = 'Dr. Smith met Alice in Paris': the matches are {'Smith', 'Alice', 'Paris'} (3 capitalized words of length >= 2)."
       },
       "ipoDemo": [
         {
@@ -4490,7 +4540,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "\\text{FN}",
             "meaning": "False negatives: valid target substrings missed by an overly strict pattern."
           }
-        ]
+        ],
+        "illustration": "Regex substitution applies a pattern-to-replacement mapping repeatedly across text, turning messy dates, emails, or HTML tags into standardized tokens in one pass.",
+        "example": "Applying re.sub(r'\\d{4}', '<YEAR>', 'Published in 2024 and 2026') replaces both 4-digit matches, producing 'Published in <YEAR> and <YEAR>'."
       },
       "ipoDemo": [
         {
@@ -4903,7 +4955,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "|V_{\\text{norm}}|",
             "meaning": "Number of unique canonical types after normalization."
           }
-        ]
+        ],
+        "illustration": "Normalization maps surface variants ('Running', 'runs', 'ran') onto a single canonical form so downstream frequency counts and classifiers treat them as the same concept.",
+        "example": "For tokens = ['Running', 'runs', 'RUN']: lowercasing + lemmatization maps all 3 to 'run', reducing vocabulary size from 3 surface forms to 1 canonical lemma."
       },
       "ipoDemo": [
         {
@@ -5328,7 +5382,9 @@ export const unit1Topics: TopicContent[] = [
             "symbol": "T(s)",
             "meaning": "Ordered list of extracted string tokens."
           }
-        ]
+        ],
+        "illustration": "Regex tokenization scans text with a prioritized pattern (e.g., contractions, decimals, words, punctuation) and emits each maximal match as a token.",
+        "example": "With pattern r\"\\w+(?:'\\w+)?|[^\\w\\s]\" on \"Don't spend $4.50!\": it emits ['Don\\'t', 'spend', '$', '4', '.', '50', '!'] (preserving \"Don't\" as 1 token)."
       },
       "ipoDemo": [
         {

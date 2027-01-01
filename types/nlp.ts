@@ -165,6 +165,8 @@ export interface TopicContent {
       formula: string;
       explanation: string;
       variables: { symbol: string; meaning: string }[];
+      illustration?: string;
+      example?: string;
     };
     ipoDemo: PipelineStep[];
     diagram: DiagramSpec;
