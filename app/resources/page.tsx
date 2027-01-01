@@ -29,7 +29,7 @@ export default function ResourcesPage() {
           NLP Learning Resources & Notebook Vault
         </h1>
         <p className="text-sm sm:text-base text-sky-100/90 max-w-3xl">
-          Access prescribed textbooks, academic journals, NPTEL MOOCs, downloadable <code className="font-mono">.ipynb</code> files for all 12 lab experiments and 52 theory topic modules, plus verified Google Colab launch links.
+          Access prescribed textbooks, academic journals, NPTEL MOOCs, downloadable <code className="font-mono">.ipynb</code> files for all 10 lab experiments and 53 theory topic modules, plus verified Google Colab launch links.
         </p>
       </header>
 

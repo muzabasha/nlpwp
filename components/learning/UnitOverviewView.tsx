@@ -121,7 +121,7 @@ export function UnitOverviewView({
                 Part A — Raw Text Processing (Python & NLTK)
               </h2>
               <p className="text-sm text-slate-600">
-                Topics 1–{pythonTopics.length}: web/disk I/O, strings, Unicode, regular expressions, normalization, regex tokenization, segmentation, and formatting.
+                Topics 1–{pythonTopics.length}: strings, regular expressions, normalization, and regex tokenization.
               </p>
             </div>
             <TopicGrid unitId={unit.id} topics={pythonTopics} progress={progress} hydrated={hydrated} />

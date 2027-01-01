@@ -1,7 +1,6 @@
-import type { TopicContent } from '@/types/nlp';
-import { unit2ActivitiesByTopicId } from './unit-2-activities';
+import type { TopicContent } from "@/types/nlp";
 
-const unit2TopicsBase: TopicContent[] = [
+export const unit2Topics: TopicContent[] = [
   {
     "id": "u2-01",
     "unitId": "unit-2",
@@ -28,7 +27,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "Tokenize first, then tag — passing a raw string tags individual characters instead of words."
     },
     "relatedPracticals": [
-      "experiment-03"
+      "experiment-02"
     ],
     "background": {
       "summary": "Before designing our own taggers from scratch, NLTK lets us invoke a pre-trained part-of-speech tagger with a single line: nltk.pos_tag(tokens). Internally, modern NLTK uses the Averaged Perceptron Tagger, which examines word identity, prefixes/suffixes, capitalization, and surrounding word/tag context. Alongside tagging, Bird, Klein & Loper Chapter 5 demonstrates how tagged corpora are stored as \"word/TAG\" text, parsed via nltk.tag.str2tuple(), queried with trigrams, and inspected using nltk.help.upenn_tagset().",
@@ -80,14 +79,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u3-02-rq1",
+        "id": "u2-01-rq1",
         "question": "What happens if a student accidentally writes nltk.pos_tag(\"NLP is fun\") instead of nltk.pos_tag(\"NLP is fun\".split())?",
         "hint": "In Python, a string is itself an iterable sequence of single characters.",
         "explanation": "Because pos_tag() iterates over its input, passing a string feeds \"N\", \"L\", \"P\", \" \", \"i\", \"s\", ... as separate tokens, returning meaningless character tags without raising an error!",
         "sampleAnswer": "Python treats the string as a sequence of individual characters, so pos_tag() tags \"N\", \"L\", \"P\", spaces, \"i\", \"s\", and so on individually instead of whole words. You must tokenize first into [\"NLP\", \"is\", \"fun\"]."
       },
       {
-        "id": "u3-02-rq2",
+        "id": "u2-01-rq2",
         "question": "Why is keeping punctuation as separate tokens (e.g., [\"book\", \".\"] instead of [\"book.\"]) essential when using a tagger?",
         "hint": "How does the tagger recognize \"book\" if a period is glued to it?",
         "explanation": "Word-level taggers match tokens against learned vocabularies and suffix features. \"book.\" looks like an unseen word ending in \".\", hurting both lookup accuracy and downstream phrase extraction.",
@@ -285,7 +284,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u3-02-challenge",
+      "id": "u2-01-ch1",
       "title": "Product Review Phrase Miner",
       "problem": "Given a list of tokenized product reviews tagged in Penn Treebank format, write a function `mine_opinion_phrases(tagged_reviews)` that extracts (1) all (RB, JJ, NN/NNS) intensifier phrases like \"very bright screen\", (2) all (JJ, NN/NNS) pairs not already inside a triple, and (3) a frequency-ranked summary of the top noun aspects discussed.",
       "input": "A list of tagged review sentences (e.g., [[(\"Very\",\"RB\"), (\"bright\",\"JJ\"), (\"screen\",\"NN\"), (\".\",\".\")], ...]).",
@@ -323,7 +322,109 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Categorizing and Tagging Words"
+    "moduleTitle": "Module 1: Categorizing and Tagging Words",
+    "activities": [
+      {
+        "level": 1,
+        "title": "POS Tagging Live Demo: Ambiguous Homographs in Context",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher runs a POS tagger on identical words in different syntactic slots (`permit`, `refuse`, `book`) and leads discussion on why context overrides dictionary defaults.",
+        "points": [
+          "Project two sentences: `'They refuse to permit us to obtain the refuse permit.'`",
+          "Run POS tagging and inspect how `'refuse'` gets `VBP` first and `NN` second, while `'permit'` gets `VB` first and `NN` second.",
+          "Explain core Penn Treebank tags (`NN/NNS`, `VB/VBD/VBG`, `JJ`, `RB`, `DT`, `IN`).",
+          "Discuss how downstream tasks (lemmatization, chunking, WSD) depend on accurate POS tags."
+        ],
+        "communicationPrompt": "Explain to your neighbor in 20 seconds why `'book'` cannot be assigned a single fixed POS tag in a dictionary.",
+        "solution": {
+          "summary": "POS taggers resolve lexical category ambiguity by inspecting neighboring words (`to` -> `VB`, `the` -> `NN`).",
+          "technicalSteps": [
+            "Tokenize sentence into words.",
+            "Inspect `(word, tag)` tuples returned by the tagger.",
+            "Filter by tag prefix (`tag.startswith('VB')` for all verb forms)."
+          ],
+          "codeOrWorkedExample": "tagged = [(\"They\", \"PRP\"), (\"refuse\", \"VBP\"), (\"to\", \"TO\"), (\"permit\", \"VB\"), (\"the\", \"DT\"), (\"refuse\", \"NN\"), (\"permit\", \"NN\")]\nverbs = [w for w, t in tagged if t.startswith(\"VB\")]\nnouns = [w for w, t in tagged if t.startswith(\"NN\")]\nprint(\"Verbs:\", verbs)\nprint(\"Nouns:\", nouns)",
+          "language": "python",
+          "expectedOutput": "Verbs: ['refuse', 'permit']\nNouns: ['refuse', 'permit']",
+          "keyTakeaway": "Syntactic context (`to + VB` vs `the + NN`) disambiguates homographs automatically."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Extracting Noun Phrases & Verb Ratios",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class write a `(word, tag)` pattern filter to extract `DT + JJ + NN` phrases and compute Noun-to-Verb ratios; pairs cross-check indices.",
+        "points": [
+          "Start with a 10-token tagged sentence.",
+          "Co-write a loop scanning `zip(tagged, tagged[1:], tagged[2:])` for `(DT, JJ, NN)` trigrams.",
+          "Pairs compute `Counter(tag for _, tag in tagged)` and verify Noun vs Verb counts.",
+          "Supervisor checks that pairs don't miss plural nouns (`NNS`) or past verbs (`VBD`)."
+        ],
+        "communicationPrompt": "Tell your partner why checking `tag.startswith('NN')` is safer than `tag == 'NN'` when counting nouns.",
+        "solution": {
+          "summary": "Prefix matching (`startswith('NN')`) groups singular, plural, and proper nouns (`NN`, `NNS`, `NNP`) cleanly.",
+          "technicalSteps": [
+            "Slide a 3-token window over `tagged`.",
+            "Match `(t1=='DT', t2.startswith('JJ'), t3.startswith('NN'))`."
+          ],
+          "codeOrWorkedExample": "tagged = [(\"The\", \"DT\"), (\"smart\", \"JJ\"), (\"students\", \"NNS\"), (\"built\", \"VBD\"), (\"a\", \"DT\"), (\"fast\", \"JJ\"), (\"tagger\", \"NN\")]\nnps = [f\"{w1} {w2} {w3}\" for (w1, t1), (w2, t2), (w3, t3) in zip(tagged, tagged[1:], tagged[2:])\n       if t1 == \"DT\" and t2.startswith(\"JJ\") and t3.startswith(\"NN\")]\nprint(\"Extracted DT+JJ+NN phrases:\", nps)",
+          "language": "python",
+          "expectedOutput": "Extracted DT+JJ+NN phrases: ['The smart students', 'a fast tagger']",
+          "keyTakeaway": "Tag-prefix matching extracts structured phrases directly from `(word, tag)` streams."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: POS-Aware Lemmatization & Pattern Finder",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs map Penn Treebank tags to coarse WordNet POS tags (`n, v, a, r`) and debate tag-mapping edge cases.",
+        "points": [
+          "Write `penn_to_coarse(tag)` mapping `J* -> 'a'`, `V* -> 'v'`, `R* -> 'r'`, `N* -> 'n'`.",
+          "Test on `['NNP', 'VBG', 'JJR', 'RB', 'DT']`.",
+          "Discuss in pairs what `penn_to_coarse('DT')` should return (default `'n'` or skip lemmatization).",
+          "Present your mapping table to another pair."
+        ],
+        "communicationPrompt": "Explain to peers why passing `'v'` vs `'n'` changes lemmatization of `'meeting'` or `'saw'`.",
+        "solution": {
+          "summary": "Coarse POS mapping bridges detailed Penn Treebank tags to WordNet's 4-tag lemmatizer.",
+          "technicalSteps": [
+            "Inspect `tag[0]` (`N`, `V`, `J`, `R`) and map to WordNet constants."
+          ],
+          "codeOrWorkedExample": "def penn_to_coarse(tag):\n    if tag.startswith(\"J\"): return \"a\"\n    if tag.startswith(\"V\"): return \"v\"\n    if tag.startswith(\"R\"): return \"r\"\n    return \"n\"\n\nfor t in [\"NNP\", \"VBG\", \"JJR\", \"RB\"]:\n    print(f\"{t:<4} -> {penn_to_coarse(t)}\")",
+          "language": "python",
+          "expectedOutput": "NNP  -> n\nVBG  -> v\nJJR  -> a\nRB   -> r",
+          "keyTakeaway": "Accurate POS tags are a prerequisite for accurate lemmatization."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Personal Reading POS Profile Report",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students tag a paragraph of their own writing (or an article), compute POS percentages, and share stylistic observations with a peer.",
+        "points": [
+          "Take a 30-word technical paragraph and a 30-word conversational message.",
+          "Tag both (using NLTK or a lookup/regex tagger) and count coarse categories (`NOUN`, `VERB`, `ADJ`, `ADV`, `OTHER`).",
+          "Compute percentage share per category.",
+          "Share with a classmate which genre has more `ADJ/NOUN` vs `PRON/VERB`."
+        ],
+        "communicationPrompt": "Write a 2-sentence stylistic comparison citing your exact Noun% and Verb% numbers.",
+        "solution": {
+          "summary": "Technical prose is noun-heavy (`NN` + `JJ`), while conversational text is pronoun- and verb-heavy.",
+          "technicalSteps": [
+            "Bucket tags into coarse classes using `Counter`.",
+            "Divide by `len(tagged)` for percentages."
+          ],
+          "codeOrWorkedExample": "from collections import Counter\n\ntech_tags = [\"JJ\", \"NN\", \"NNS\", \"VBP\", \"JJ\", \"NN\", \"IN\", \"NN\"]\nc = Counter(t[0] for t in tech_tags)\ntot = len(tech_tags)\nfor k, v in c.items():\n    print(f\"{k}: {100*v/tot:.1f}%\")",
+          "language": "python",
+          "expectedOutput": "J: 25.0%\nN: 50.0%\nV: 12.5%\nI: 12.5%",
+          "keyTakeaway": "Coarse POS distributions quantify writing register objectively."
+        }
+      }
+    ]
   },
   {
     "id": "u2-02",
@@ -352,7 +453,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "Lists store ordered sequences by integer position; dictionaries store meaning and properties by name."
     },
     "relatedPracticals": [
-      "experiment-03"
+      "experiment-02"
     ],
     "background": {
       "summary": "Bird, Klein & Loper Section 5.3 introduces Python's dictionary (dict) as the workhorse data structure for NLP. Unlike lists indexed by numbers (0, 1, 2...), dictionaries index arbitrary immutable keys — words, suffixes, tag pairs, or sorted anagram signatures — to arbitrary values such as POS tags, counts, sets of senses, or feature dicts. Together with collections.defaultdict, operator.itemgetter, and nltk.Index, dictionaries power frequency tables, lookup taggers, inverted search indexes, and lexicon builders.",
@@ -408,14 +509,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u3-03-rq1",
+        "id": "u2-02-rq1",
         "question": "Why does defaultdict(lambda: \"NN\") work while defaultdict(\"NN\") immediately raises a TypeError?",
         "hint": "What type of object does defaultdict expect as its first argument?",
         "explanation": "defaultdict takes a zero-argument callable (a factory function) that it calls only when a missing key is accessed. A string \"NN\" is not callable, whereas lambda: \"NN\" is.",
         "sampleAnswer": "defaultdict needs a factory function (callable) like int, list, set, or lambda: \"NN\" so it can generate a fresh default value on every missing key. Passing the string literal \"NN\" fails with TypeError because a string cannot be called like a function."
       },
       {
-        "id": "u3-03-rq2",
+        "id": "u2-02-rq2",
         "question": "When inverting {word: tag} into {tag: words}, why would naively writing inv[tag] = word destroy data?",
         "hint": "How many words in English share the tag \"NN\"?",
         "explanation": "Word-to-tag is many-to-one (thousands of words map to \"NN\"). Overwriting a single value keeps only the last word seen, whereas mapping tag -> list/set preserves every word.",
@@ -636,7 +737,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u3-03-challenge",
+      "id": "u2-02-ch1",
       "title": "Two-Way Pronunciation & POS Lexicon",
       "problem": "Design a Python class `Lexicon` backed by dictionaries that stores `(word, tag, syllable_count)` entries, supports O(1) lookup of a word's most frequent tag (defaulting to `\"NN\"`), allows reverse lookup of all words sharing a given `(tag, syllable_count)` tuple key, and prints words sorted by number of distinct POS tags.",
       "input": "A list of tuples such as `[(\"book\",\"NN\",1), (\"book\",\"VB\",1), (\"python\",\"NNP\",2), (\"tagging\",\"NN\",2), (\"tagging\",\"VBG\",2)]`.",
@@ -673,7 +774,109 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Categorizing and Tagging Words"
+    "moduleTitle": "Module 1: Categorizing and Tagging Words",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Dictionaries, defaultdict & Inverted Index Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher contrasts $O(n)$ list scanning vs $O(1)$ dict lookup, demonstrates `defaultdict(list)`, and builds a reverse tag-to-word index.",
+        "points": [
+          "Show `pos = {'colorless': 'ADJ', 'ideas': 'N'}` and explain why `pos['unknown']` raises `KeyError` while `pos.get('unknown', 'NN')` is safe.",
+          "Demonstrate `defaultdict(int)` and `defaultdict(set)` to avoid manual `if key not in d:` boilerplate.",
+          "Invert `word -> tag` into `tag -> [words]` using `defaultdict(list)`.",
+          "Discuss why hash-table lookups stay $O(1)$ even with 100,000+ lexicon entries."
+        ],
+        "communicationPrompt": "Tell your neighbor when you should use `d.get(k, default)` vs `defaultdict(list)`.",
+        "solution": {
+          "summary": "Python dicts provide $O(1)$ lexical lookup; `defaultdict` eliminates `KeyError` boilerplate when building frequency maps and inverted indexes.",
+          "technicalSteps": [
+            "Use `d.get(k, fallback)` for read-only safe lookup.",
+            "Use `defaultdict(set)` to invert `{word: tag}` into `{tag: set_of_words}`."
+          ],
+          "codeOrWorkedExample": "from collections import defaultdict\n\nlexicon = {\"run\": \"VB\", \"fast\": \"RB\", \"dog\": \"NN\", \"cat\": \"NN\"}\nprint(\"Safe lookup:\", lexicon.get(\"robot\", \"NN\"))\n\nby_tag = defaultdict(list)\nfor word, tag in lexicon.items():\n    by_tag[tag].append(word)\nprint(\"Inverted index:\", dict(by_tag))",
+          "language": "python",
+          "expectedOutput": "Safe lookup: NN\nInverted index: {'VB': ['run'], 'RB': ['fast'], 'NN': ['dog', 'cat']}",
+          "keyTakeaway": "Inverted indexes (`tag -> words`) power fast lexicon inspection and ambiguity audits."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Word-to-Tags Ambiguity Dictionary",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build a `word -> Counter(tags)` map from a tagged corpus to find the most ambiguous words; pairs verify counts.",
+        "points": [
+          "Start with `tagged = [('bank','NN'), ('bank','VB'), ('bank','NN'), ('the','DT'), ('run','VB'), ('run','NN')]`.",
+          "Populate `tag_counts = defaultdict(Counter)`.",
+          "Find all words with `len(tag_counts[w]) >= 2` (ambiguous words).",
+          "Pairs compute the most frequent tag (`most_common(1)[0][0]`) for each ambiguous word."
+        ],
+        "communicationPrompt": "Explain to your partner how `defaultdict(Counter)` stores BOTH which tags a word takes AND how often each occurs.",
+        "solution": {
+          "summary": "Nesting `defaultdict(Counter)` tracks per-word tag distributions in a single pass.",
+          "technicalSteps": [
+            "Loop `for w, t in tagged: tag_counts[w][t] += 1`.",
+            "Filter keys where `len(counts) > 1`."
+          ],
+          "codeOrWorkedExample": "from collections import defaultdict, Counter\n\ntagged = [(\"bank\",\"NN\"), (\"bank\",\"VB\"), (\"bank\",\"NN\"), (\"the\",\"DT\"), (\"run\",\"VB\"), (\"run\",\"NN\")]\ntc = defaultdict(Counter)\nfor w, t in tagged:\n    tc[w][t] += 1\n\nfor w, counts in tc.items():\n    if len(counts) > 1:\n        print(f\"{w:<6} -> tags={dict(counts)} | best={counts.most_common(1)[0][0]}\")",
+          "language": "python",
+          "expectedOutput": "bank   -> tags={'NN': 2, 'VB': 1} | best=NN\nrun    -> tags={'VB': 1, 'NN': 1} | best=VB",
+          "keyTakeaway": "`defaultdict(Counter)` is the exact data structure behind a `UnigramTagger`."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Anagram & Signature Bucketing with Dictionaries",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs use `''.join(sorted(word))` as a dictionary key to group anagrams and discuss how canonical keys generalize to stemming/lemmatization.",
+        "points": [
+          "Given `words = ['listen', 'silent', 'enlist', 'rat', 'tar', 'art', 'nlp']`, group anagrams using `defaultdict(list)`.",
+          "Use `key = ''.join(sorted(w.lower()))`.",
+          "Filter groups with `len(group) > 1`.",
+          "Discuss in pairs how canonical-key bucketing resembles mapping inflected forms (`runs`, `running`) to a single lemma key (`run`)."
+        ],
+        "communicationPrompt": "Explain to another pair why a tuple or string can be a dict key in Python, while a `list` raises `TypeError: unhashable type`.",
+        "solution": {
+          "summary": "Immutable canonical keys (`str` or `tuple`) allow $O(1)$ grouping of equivalent words via `defaultdict(list)`.",
+          "technicalSteps": [
+            "Compute `sig = ''.join(sorted(w.lower()))`.",
+            "Append `w` to `buckets[sig]`."
+          ],
+          "codeOrWorkedExample": "from collections import defaultdict\n\nwords = [\"listen\", \"silent\", \"enlist\", \"rat\", \"tar\", \"art\", \"nlp\"]\nbuckets = defaultdict(list)\nfor w in words:\n    buckets[\"\".join(sorted(w.lower()))].append(w)\n\nprint([g for g in buckets.values() if len(g) > 1])",
+          "language": "python",
+          "expectedOutput": "[['listen', 'silent', 'enlist'], ['rat', 'tar', 'art']]",
+          "keyTakeaway": "Hashable canonical keys (`str`, `tuple`) enable $O(n)$ equivalence-class grouping."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Mini Reverse-Lookup & Synonym Dictionary",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students build a bidirectional tag/lemma lookup table and document its memory vs speed trade-offs.",
+        "points": [
+          "Create a 10-word dictionary mapping `inflected -> lemma`.",
+          "Build the reverse `lemma -> set_of_inflections` dictionary.",
+          "Write a lookup helper returning both the lemma and all sibling inflections.",
+          "Share your helper with a peer and verify it handles unknown words without `KeyError`."
+        ],
+        "communicationPrompt": "Write a 2-sentence note explaining why storing a reverse index trades extra memory for $O(1)$ query speed.",
+        "solution": {
+          "summary": "Precomputing the reverse `lemma -> inflections` map avoids scanning the full lexicon on every query.",
+          "technicalSteps": [
+            "Invert `{inflection: lemma}` into `defaultdict(set)`.",
+            "Query safely with `.get()`."
+          ],
+          "codeOrWorkedExample": "from collections import defaultdict\n\nto_lemma = {\"runs\": \"run\", \"running\": \"run\", \"ran\": \"run\", \"cats\": \"cat\"}\nsiblings = defaultdict(set)\nfor form, lem in to_lemma.items():\n    siblings[lem].add(form)\n\ndef inspect(word):\n    lem = to_lemma.get(word, word)\n    return lem, sorted(siblings.get(lem, {word}))\n\nprint(inspect(\"running\"))",
+          "language": "python",
+          "expectedOutput": "('run', ['ran', 'running', 'runs'])",
+          "keyTakeaway": "Bidirectional dictionaries make morphological expansion instantaneous."
+        }
+      }
+    ]
   },
   {
     "id": "u2-03",
@@ -701,7 +904,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "Layering simple specialists (memory + patterns + sensible default) dramatically outperforms any single rule alone."
     },
     "relatedPracticals": [
-      "experiment-03"
+      "experiment-02"
     ],
     "background": {
       "summary": "Bird, Klein & Loper Section 5.4 demystifies automatic POS tagging by building three transparent rule-and-dictionary taggers from scratch before introducing statistical sequence models. Every NLTK tagger implements the TaggerI interface with `.tag(tokens)` and `.accuracy(gold)` (replacing the deprecated `.evaluate()` method in NLTK 3.9+). Starting from a humble DefaultTagger establishes a sanity-check baseline; RegexpTagger adds morphological intelligence; Lookup Tagger memorizes high-frequency words; and chaining them via `backoff=` balances precision, coverage, and memory.",
@@ -757,14 +960,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u3-04-rq1",
+        "id": "u2-03-rq1",
         "question": "If a Lookup Tagger achieves 90% accuracy on words it recognizes (coverage = 55%), and backs off to a DefaultTagger achieving 20% on unseen words, what is the overall accuracy?",
         "hint": "Use a weighted average of seen coverage and unseen coverage.",
         "explanation": "Overall accuracy = 0.55 × 0.90 + 0.45 × 0.20 = 0.495 + 0.090 = 0.585 (58.5%). Improving the backoff tagger (e.g., RegexpTagger at 45% on unseen words) immediately boosts overall accuracy to 69.8%!",
         "sampleAnswer": "Overall accuracy is (0.55 × 90%) + (0.45 × 20%) = 49.5% + 9.0% = 58.5%. That formula proves why boosting the backoff tagger's accuracy on the remaining 45% unseen tokens dramatically raises the whole pipeline."
       },
       {
-        "id": "u3-04-rq2",
+        "id": "u2-03-rq2",
         "question": "Why should the regex rule `(r\".*ous$\", \"JJ\")` or `(r\".*ss$\", \"NN\")` appear ABOVE `(r\".*s$\", \"NNS\")` in a RegexpTagger?",
         "hint": "Does RegexpTagger pick the best matching rule or the first matching rule?",
         "explanation": "RegexpTagger stops immediately at the FIRST pattern that matches the token. Words like \"famous\", \"status\", and \"process\" end in \"s\", so a greedy `.*s$` rule above them will wrongly label them as plural nouns (NNS).",
@@ -953,7 +1156,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u3-04-challenge",
+      "id": "u2-03-ch1",
       "title": "Case-Insensitive Domain RegexpTagger Designer",
       "problem": "Extend `PATTERNS` into a domain-tuned `RegexpTagger` for software-engineering release notes (containing versions like `v2.4.1`, API acronyms like `JSON`/`HTTP`, camelCase identifiers like `parseToken`, verbs ending in `-ize`/`-ify`, and plural nouns) without breaking standard English words like `status`, `process`, or `class`.",
       "input": "Tokenized release-note lines such as `[\"Released\", \"v2.4.1\", \"to\", \"optimize\", \"JSON\", \"parsing\", \"status\", \"logs\", \".\"]`.",
@@ -990,14 +1193,114 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Categorizing and Tagging Words"
+    "moduleTitle": "Module 1: Categorizing and Tagging Words",
+    "activities": [
+      {
+        "level": 1,
+        "title": "DefaultTagger, RegexpTagger & Lookup Tagger Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates the three foundational automatic taggers and explains why `DefaultTagger('NN')` already scores ~13% on English text.",
+        "points": [
+          "Show `DefaultTagger('NN')`: tags every token `'NN'` (baseline floor).",
+          "Show `RegexpTagger` with ordered patterns: `[(r'.*ing$', 'VBG'), (r'.*ed$', 'VBD'), (r'.*ly$', 'RB'), (r'^-?[0-9]+$', 'CD'), (r'.*', 'NN')]`.",
+          "Show `LookupTagger`: stores top-K most frequent `(word -> most_common_tag)` pairs in a dict, backed off to `DefaultTagger`.",
+          "Discuss why pattern order inside `RegexpTagger` is critical (specific suffixes BEFORE `r'.*'`)."
+        ],
+        "communicationPrompt": "Ask your neighbor: Why does `LookupTagger` performance plateau around top-1000 words, and how does `RegexpTagger` help the long tail?",
+        "solution": {
+          "summary": "Combining a high-frequency Lookup table with a morphological Regexp fallback covers both frequent irregulars and rare inflected words.",
+          "technicalSteps": [
+            "Check `lookup.get(word)` first.",
+            "If missing, test ordered regex rules; else default to `'NN'`."
+          ],
+          "codeOrWorkedExample": "import re\n\nLOOKUP = {\"the\": \"DT\", \"is\": \"VBZ\", \"a\": \"DT\", \"to\": \"TO\"}\nPATTERNS = [(r\".*ing$\", \"VBG\"), (r\".*ed$\", \"VBD\"), (r\".*ly$\", \"RB\"), (r\"^\\d+$\", \"CD\"), (r\".*\", \"NN\")]\n\ndef tag_word(w):\n    if w.lower() in LOOKUP:\n        return LOOKUP[w.lower()]\n    for pat, tag in PATTERNS:\n        if re.match(pat, w):\n            return tag\n\nfor w in [\"The\", \"2026\", \"running\", \"quickly\", \"model\"]:\n    print(f\"{w:<10} -> {tag_word(w)}\")",
+          "language": "python",
+          "expectedOutput": "The        -> DT\n2026       -> CD\nrunning    -> VBG\nquickly    -> RB\nmodel      -> NN",
+          "keyTakeaway": "Lookup handles frequent closed-class words; Regexp handles unseen inflected words."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Evaluating Lookup Size vs. Accuracy",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class measure how accuracy scales as lookup table size grows from 5 to 20 words, with pairs testing backoff.",
+        "points": [
+          "Build a tiny gold-tagged 20-word test sentence.",
+          "Evaluate `DefaultTagger('NN')` accuracy first.",
+          "Add a 5-word `LOOKUP` table, then a 10-word `LOOKUP` table, and recompute accuracy.",
+          "Pairs add `RegexpTagger` as backoff and record the jump in accuracy."
+        ],
+        "communicationPrompt": "Explain to your partner why the first 100 frequent words give the largest accuracy jump (Zipf's Law).",
+        "solution": {
+          "summary": "Because a small set of function words accounts for a huge fraction of running tokens, small lookup tables yield rapid initial accuracy gains.",
+          "technicalSteps": [
+            "Compute `correct / total` against gold tags for each configuration."
+          ],
+          "codeOrWorkedExample": "gold = [(\"the\",\"DT\"),(\"cat\",\"NN\"),(\"sat\",\"VBD\"),(\"on\",\"IN\"),(\"the\",\"DT\"),(\"mat\",\"NN\"),(\"quietly\",\"RB\")]\ndef acc(pred):\n    return sum(1 for (_, gt), (_, pt) in zip(gold, pred) if gt == pt) / len(gold)\n\np_def = [(w, \"NN\") for w, _ in gold]\nlookup = {\"the\": \"DT\", \"on\": \"IN\", \"sat\": \"VBD\"}\np_lkp = [(w, lookup.get(w, \"NN\")) for w, _ in gold]\nprint(f\"Default acc: {acc(p_def):.2f} | Lookup acc: {acc(p_lkp):.2f}\")",
+          "language": "python",
+          "expectedOutput": "Default acc: 0.29 | Lookup acc: 0.86",
+          "keyTakeaway": "Zipf's Law makes small lookup tables surprisingly effective baselines."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Debugging RegexpTagger Rule Order",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs debug a broken `RegexpTagger` pattern list where `'running'` and `'2026'` get tagged `'NN'`.",
+        "points": [
+          "Inspect the buggy pattern list: `[(r'.*', 'NN'), (r'.*ing$', 'VBG'), (r'^\\d+$', 'CD')]`.",
+          "Trace why every word hits `(r'.*', 'NN')` first.",
+          "Reorder the patterns and add one new rule for plural nouns `r'.*s$'` (watching out for `'is'` or `'was'`!).",
+          "Present your fix and the `'is'`/`'was'` exception to another pair."
+        ],
+        "communicationPrompt": "Explain to peers why `r'.*s$'` must sit AFTER `LookupTagger` (so `'is'`/`'was'` aren't tagged `NNS`).",
+        "solution": {
+          "summary": "Catch-all `r'.*'` must always be last, and general plural rules like `r'.*s$'` must follow closed-class lookup.",
+          "technicalSteps": [
+            "Move `(r'.*', 'NN')` to the end.",
+            "Check `LookupTagger` before `RegexpTagger`."
+          ],
+          "codeOrWorkedExample": "import re\nPATTERNS = [(r\"^\\d+$\", \"CD\"), (r\".*ing$\", \"VBG\"), (r\".*ed$\", \"VBD\"), (r\".*s$\", \"NNS\"), (r\".*\", \"NN\")]\nfor w in [\"2026\", \"running\", \"cats\", \"book\"]:\n    tag = next(t for p, t in PATTERNS if re.match(p, w))\n    print(f\"{w:<8} -> {tag}\")",
+          "language": "python",
+          "expectedOutput": "2026     -> CD\nrunning  -> VBG\ncats     -> NNS\nbook     -> NN",
+          "keyTakeaway": "Rule order in `RegexpTagger` is a strict first-match cascade."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Custom Domain RegexpTagger for Code/Tech Text",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students craft 5 regex rules tailored to technical/academic tokens (versions `v2.1`, URLs, acronyms, hyphenated adjectives).",
+        "points": [
+          "Write 5 regex rules for tech text (e.g., `^v\\d+(\\.\\d+)+$` -> `CD`, `^[A-Z]{2,}$` -> `NNP`, `.*-based$` -> `JJ`).",
+          "Test on `'TensorFlow v2.1 runs GPU-based NLP models'`,",
+          "Verify each token receives a sensible tag.",
+          "Share your 5 rules with a classmate."
+        ],
+        "communicationPrompt": "Explain in 2 sentences how domain-specific regex rules complement corpus-trained taggers.",
+        "solution": {
+          "summary": "Domain regexes handle structured technical tokens (`v2.1`, `GPU-based`) that standard news corpora rarely cover.",
+          "technicalSteps": [
+            "Order domain-specific regexes before generic suffix rules."
+          ],
+          "codeOrWorkedExample": "import re\nTECH_RULES = [\n    (r\"^v\\d+(?:\\.\\d+)+$\", \"CD\"),\n    (r\"^[A-Z]{2,}$\", \"NNP\"),\n    (r\".*-based$\", \"JJ\"),\n    (r\".*s$\", \"NNS\"),\n    (r\".*\", \"NN\"),\n]\nfor w in [\"TensorFlow\", \"v2.1\", \"GPU\", \"GPU-based\", \"models\"]:\n    print(w, \"->\", next(t for p, t in TECH_RULES if re.match(p, w)))",
+          "language": "python",
+          "expectedOutput": "TensorFlow -> NN\nv2.1 -> CD\nGPU -> NNP\nGPU-based -> JJ\nmodels -> NNS",
+          "keyTakeaway": "Custom `RegexpTagger` patterns cleanly patch domain-specific OOV gaps."
+        }
+      }
+    ]
   },
   {
     "id": "u2-04",
     "unitId": "unit-2",
     "order": 4,
     "slug": "n-gram-tagging",
-    "title": "N-gram Tagging",
+    "title": "N-Gram Tagging",
     "subtitle": "Unigram, Bigram, Trigram taggers, backoff chains, cutoffs & confusion matrices",
     "track": "python",
     "estimatedMinutes": 60,
@@ -1019,6 +1322,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "Wider context windows sharpen disambiguation, but sparsity forces every high-order N-gram tagger to rely on a backoff chain."
     },
     "relatedPracticals": [
+      "experiment-02",
       "experiment-03",
       "experiment-05"
     ],
@@ -1077,14 +1381,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u3-05-rq1",
+        "id": "u2-04-rq1",
         "question": "Why can a standalone BigramTagger actually score LOWER than a UnigramTagger on the very same test corpus?",
         "hint": "What happens to token i+1 when token i receives the tag `None`?",
         "explanation": "BigramTagger requires `(t_{i-1}, w_i)` to exist in its table. On unseen words, it returns `None`. For the very next word — even a common word like \"the\" — the context becomes `(None, \"the\")`, which was NEVER seen in training, triggering another `None` cascade!",
         "sampleAnswer": "Because a standalone BigramTagger has no backoff, one unseen token outputs `None`, turning the next token's lookup key into `(None, word)`. Even super-common words like \"is\" or \"the\" then fail lookup, causing accuracy to collapse far below UnigramTagger."
       },
       {
-        "id": "u3-05-rq2",
+        "id": "u2-04-rq2",
         "question": "Why do we say an N-gram tagger uses the Markov assumption instead of looking at the entire sentence history from word 1?",
         "hint": "Compare the number of unique 10-tag histories against 2-tag histories.",
         "explanation": "With 45 Penn tags, there are 45² = 2,025 bigram tag contexts, 45³ = 91,125 trigram contexts, and 45¹⁰ ≈ 3.4 × 10¹⁶ ten-tag histories! The Markov assumption keeps counting tractable.",
@@ -1277,7 +1581,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u3-05-challenge",
+      "id": "u2-04-ch1",
       "title": "Reverse-Order Suffix/Context Evaluator",
       "problem": "Build a function `compare_backoff_chains(train_sents, test_sents)` that trains THREE distinct backoff chains: (A) `Unigram -> Default`, (B) `Bigram -> Unigram -> Default`, and (C) `Trigram -> Bigram -> Unigram -> Regexp -> Default`. Return each chain's accuracy, inference time (ms), and total number of None outputs (must be 0!). Also test how accuracy shifts if you accidentally flatten `train_sents` into a single giant list before training BigramTagger.",
       "input": "A list of sentence-segmented tagged training sentences and a disjoint test set.",
@@ -1314,327 +1618,112 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Categorizing and Tagging Words"
+    "moduleTitle": "Module 1: Categorizing and Tagging Words",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Unigram, Bigram & Trigram Backoff Chains Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates why standalone `BigramTagger` fails with cascading `None`s and how chaining `Trigram -> Bigram -> Unigram -> Default` solves sparsity.",
+        "points": [
+          "Show `UnigramTagger` ignoring context (`'the book'` vs `'to book'` both get `NN`).",
+          "Show `BigramTagger` conditioning on `(prev_tag, word)` so `'to' + 'book'` -> `VB`.",
+          "Demonstrate standalone `BigramTagger` hitting one unseen word -> `None` -> next word sees `prev_tag=None` -> cascading `None`s!",
+          "Chain `t3 -> t2 -> t1 -> t0` and explain `cutoff` pruning."
+        ],
+        "communicationPrompt": "Explain to your neighbor why a single `None` tag in a standalone `BigramTagger` breaks the tag of the *next* word too.",
+        "solution": {
+          "summary": "N-gram taggers condition on previously assigned tags; backoff chains prevent `None` cascades while preserving local syntactic context.",
+          "technicalSteps": [
+            "Build `t0 = DefaultTagger('NN')`, `t1 = UnigramTagger(train, backoff=t0)`, `t2 = BigramTagger(train, backoff=t1)`."
+          ],
+          "codeOrWorkedExample": "unigram = {\"the\": \"DT\", \"to\": \"TO\", \"book\": \"NN\"}\nbigram = {(\"TO\", \"book\"): \"VB\", (\"DT\", \"book\"): \"NN\"}\n\ndef tag_seq(words):\n    out, prev = [], None\n    for w in words:\n        t = bigram.get((prev, w)) or unigram.get(w) or \"NN\"\n        out.append((w, t))\n        prev = t\n    return out\n\nprint(tag_seq([\"the\", \"book\"]))\nprint(tag_seq([\"to\", \"book\"]))",
+          "language": "python",
+          "expectedOutput": "[('the', 'DT'), ('book', 'NN')]\n[('to', 'TO'), ('book', 'VB')]",
+          "keyTakeaway": "Backoff chains combine high-context precision with low-context coverage."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Cutoff Pruning Experiment",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class simulate `cutoff=0` vs `cutoff=2` on bigram tag tables to see how pruning singletons reduces overfitting and table size.",
+        "points": [
+          "Given 5 training bigrams where `('TO', 'book')` appears 4 times and `('DT', 'xyz')` appears once.",
+          "Build the bigram lookup table with `cutoff=0` (keeps all) vs `cutoff=2` (keeps `count >= 2`).",
+          "Pairs compare table size and verify `('TO', 'book')` survives.",
+          "Discuss why `cutoff` trades tiny training-set coverage for smaller, cleaner models."
+        ],
+        "communicationPrompt": "Tell your partner why memorizing a `(prev_tag, word)` pair seen only once in training can hurt test accuracy.",
+        "solution": {
+          "summary": "Setting `cutoff >= 1` drops noisy singleton contexts so rare words fall back cleanly to Unigram/Regexp.",
+          "technicalSteps": [
+            "Count `(prev_tag, word) -> tag` frequencies.",
+            "Retain entries only if `max_count >= cutoff`."
+          ],
+          "codeOrWorkedExample": "from collections import Counter\nobs = [(\"TO\",\"book\",\"VB\")] * 4 + [(\"DT\",\"xyz\",\"NN\")]\ncounts = Counter(obs)\nkept = { (pt, w): t for (pt, w, t), c in counts.items() if c >= 2 }\nprint(\"Kept with cutoff=2:\", kept)",
+          "language": "python",
+          "expectedOutput": "Kept with cutoff=2: {('TO', 'book'): 'VB'}",
+          "keyTakeaway": "`cutoff` prunes rare noisy contexts, shrinking model size and improving generalization."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Confusion Matrix Top-Error Detective",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs build a small confusion matrix between gold and predicted POS tags and diagnose the top error pair.",
+        "points": [
+          "Compare `gold = ['DT','NN','VB','IN','DT','JJ','NN']` vs `pred = ['DT','NN','NN','IN','DT','NN','NN']`.",
+          "Count `(g, p)` pairs where `g != p` using `Counter`.",
+          "Identify the top confused pair (`VB` predicted as `NN`, `JJ` predicted as `NN`).",
+          "Discuss in pairs which backoff tier (`Bigram` vs `Regexp`) fixes each confusion."
+        ],
+        "communicationPrompt": "Present your top confusion pair to another pair and name the exact feature/tier that fixes it.",
+        "solution": {
+          "summary": "Confusion matrices pinpoint systematic tagger errors (e.g., `DefaultTagger('NN')` causing `VB -> NN` and `JJ -> NN` confusions).",
+          "technicalSteps": [
+            "Zip `gold` and `pred`.",
+            "Count `(g, p)` mismatches."
+          ],
+          "codeOrWorkedExample": "from collections import Counter\ngold = [\"DT\",\"NN\",\"VB\",\"IN\",\"DT\",\"JJ\",\"NN\"]\npred = [\"DT\",\"NN\",\"NN\",\"IN\",\"DT\",\"NN\",\"NN\"]\nerrors = Counter((g, p) for g, p in zip(gold, pred) if g != p)\nprint(\"Top confusions:\", errors.most_common())",
+          "language": "python",
+          "expectedOutput": "Top confusions: [(('VB', 'NN'), 1), (('JJ', 'NN'), 1)]",
+          "keyTakeaway": "Error-driven confusion analysis guides targeted tagger improvements."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Sentence-Boundary Tagging Reset Check",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students verify why `BigramTagger` must reset `prev_tag = None` (or `<s>`) at sentence boundaries instead of bleeding across sentences.",
+        "points": [
+          "Run a bigram tagger on 2 concatenated sentences vs 2 separate sentences.",
+          "Show how the final `.` tag of Sentence 1 shouldn't condition the first word of Sentence 2 differently from `<s>`.",
+          "Implement sentence-boundary reset in your tagger loop.",
+          "Share your test case with a peer."
+        ],
+        "communicationPrompt": "Write a 2-sentence explanation of why `tagged_sents()` is preferred over a flat `tagged_words()` stream for N-gram taggers.",
+        "solution": {
+          "summary": "Training and evaluating per sentence (`sents`) prevents artificial cross-sentence tag transitions.",
+          "technicalSteps": [
+            "Reset `prev_tag = '<s>'` at the start of every sentence."
+          ],
+          "codeOrWorkedExample": "sents = [[\"The\", \"cat\", \"slept\", \".\"], [\"Dogs\", \"bark\", \".\"]]\nfor s in sents:\n    prev = \"<s>\"\n    print(\"Start sentence with prev =\", prev, \"->\", s[0])",
+          "language": "python",
+          "expectedOutput": "Start sentence with prev = <s> -> The\nStart sentence with prev = <s> -> Dogs",
+          "keyTakeaway": "Sentence boundaries reset N-gram tag history cleanly."
+        }
+      }
+    ]
   },
   {
     "id": "u2-05",
     "unitId": "unit-2",
     "order": 5,
-    "slug": "transformation-based-tagging",
-    "title": "Transformation-Based Tagging",
-    "subtitle": "Brill tagging: iteratively learning human-readable patch rules to fix POS errors",
-    "track": "python",
-    "estimatedMinutes": 50,
-    "coMapping": [
-      "CO4"
-    ],
-    "bloomLevel": "Analyze",
-    "learningObjectives": [
-      "Explain the core Brill (Transformation-Based Learning) loop: initial tagging, error scoring, best-rule selection, and iterative patching.",
-      "Differentiate between transformation rules conditioned on surrounding tags, surrounding words, and bidirectional context.",
-      "Implement and inspect NLTK’s BrillTaggerTrainer on a tagged corpus split without data leakage.",
-      "Analyze the accuracy, interpretability, and rule-count trade-offs of Brill tagging compared with standalone N-gram backoff taggers."
-    ],
-    "analogy": {
-      "title": "Copy-Editor Making Targeted Proofreading Passes",
-      "everydayExample": "A newspaper editor first lets a fast junior draft the headlines, then reads through the entire page making simple, repeatable corrections: \"whenever a word follows ‘to’, check if it should be a verb instead of a noun.\"",
-      "nlpMapping": "A Brill tagger starts with an initial baseline tagger (like Unigram -> Default) and then learns an ordered list of human-readable transformation rules (\"NN -> VB if previous word is ‘to’\") that fix the largest net number of remaining errors on each pass.",
-      "keyTakeaway": "Unlike left-to-right N-gram taggers, transformation-based tagging can look both left AND right while keeping every learned decision completely inspectable."
-    },
-    "relatedPracticals": [
-      "experiment-03"
-    ],
-    "background": {
-      "summary": "N-gram taggers decide each word’s tag once, strictly left to right. If a word like \"book\" depends on the word immediately after it (\"book a flight\" vs \"book on the table\"), a greedy bigram tagger never sees that right-hand clue. Eric Brill’s Transformation-Based Learning (TBL) solves this elegantly: first assign initial tags to the whole sentence, then apply an ordered sequence of learned patch rules that inspect surrounding words and tags on BOTH sides to fix recurring mistakes.",
-      "keyPoints": [
-        "Phase 1 assigns initial tags using a simple baseline (such as UnigramTagger backed off to DefaultTagger).",
-        "Phase 2 generates candidate transformation rules from predefined templates (e.g., previous tag, next tag, previous word, next word).",
-        "Each iteration greedily picks the rule with the highest net score: (errors fixed) − (new errors introduced).",
-        "The resulting model is a tiny, ordered list of readable IF–THEN rules — far easier to audit than thousands of opaque statistical weights."
-      ],
-      "terminology": [
-        {
-          "term": "Brill Tagger",
-          "definition": "A rule-based, error-driven POS tagger introduced by Eric Brill (1995) that iteratively learns patch rules from annotated data."
-        },
-        {
-          "term": "Rule Template",
-          "definition": "A pattern describing which surrounding context features (e.g., Pos([-1]), Word([1])) candidate rules are allowed to inspect."
-        },
-        {
-          "term": "Net Error Reduction",
-          "definition": "The score of a candidate rule: count of incorrect tags turned correct minus count of correct tags accidentally broken."
-        },
-        {
-          "term": "Bidirectional Context",
-          "definition": "Using both left context (i − 1, i − 2) and right context (i + 1, i + 2) when deciding or correcting a tag at position i."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Transformation-based tagging bridges rule-based clarity and machine-learned accuracy. Because every patch rule can be printed and read in plain English, engineers can immediately see why a tag changed — and catch spurious rules learned from small or noisy datasets.",
-      "realWorldHook": "Brill-style post-processing rules are widely used in clinical NLP, historical text normalization, and low-resource language toolkits where domain experts must audit and approve every tagging correction.",
-      "careerRelevance": "Understanding greedy error-driven rule induction prepares you for gradient boosting (sequentially correcting residuals) and hybrid neuro-symbolic pipelines."
-    },
-    "problemStatement": {
-      "statement": "Given an initial POS tagger that makes systematic context errors on ambiguous words (like \"to book\", \"the race\", \"fast run\"), learn and evaluate a compact ordered list of transformation rules that maximizes net error reduction on held-out sentences.",
-      "inputs": "A train/test split of POS-tagged sentences, an initial baseline tagger, and a set of Brill rule templates with a minimum score threshold.",
-      "expectedOutput": "An ordered list of learned transformation rules, before-vs-after accuracy metrics, a breakdown of fixed vs newly introduced errors, and an inspection of which templates fired most often.",
-      "keyChallenges": [
-        "Preventing overfitting when learning too many low-score rules on a small training set.",
-        "Respecting rule ordering: earlier rules change tags that later rules inspect.",
-        "Balancing template expressiveness (speed vs search space size).",
-        "Measuring net score carefully so a rule fixing 5 errors does not silently break 7 correct tags."
-      ]
-    },
-    "reflexiveQuestions": [
-      {
-        "id": "u3-06-q1",
-        "question": "Why must Brill transformation rules be applied in the EXACT order they were learned?",
-        "hint": "Think about what Rule #2 sees after Rule #1 finishes.",
-        "explanation": "Each rule assumes the corpus is in the exact state produced by all earlier rules; Rule #2 might match a tag that Rule #1 just created.",
-        "sampleAnswer": "Later rules were scored on the already-patched output of earlier rules. Reordering them can prevent downstream rules from firing or trigger them on unintended tags, lowering accuracy."
-      },
-      {
-        "id": "u3-06-q2",
-        "question": "What happens if you lower min_score to 1 when training a Brill tagger on a tiny dataset?",
-        "hint": "Think about memorizing one-off quirks versus generalizable grammar.",
-        "explanation": "A rule that fixes only 1 training example rarely generalizes to unseen sentences and often introduces new errors on test data.",
-        "sampleAnswer": "The trainer overfits by memorizing rare training exceptions as rules. Training accuracy climbs toward 100%, while test accuracy typically drops or fluctuates."
-      },
-      {
-        "id": "u3-06-q3",
-        "question": "How can a rule that breaks 3 correct tags still be chosen by the Brill trainer?",
-        "hint": "Recall the formula for net error reduction.",
-        "explanation": "Selection is driven by net gain (fixed − broken), not zero mistakes.",
-        "sampleAnswer": "If the rule fixes 15 wrong tags while breaking 3 correct tags, its net improvement is +12. As long as +12 beats every other candidate rule and meets min_score, the trainer keeps it."
-      }
-    ],
-    "methodology": {
-      "overview": "Initialize a baseline tagger on the training set, compute its errors, instantiate candidate rules from bidirectional templates (previous/next tags and words), and greedily apply the rule with the highest net score until no rule meets the minimum score threshold or max_rules is reached.",
-      "algorithmSteps": [
-        "Split the tagged corpus into training and test sentences.",
-        "Train an initial baseline tagger (e.g., UnigramTagger with DefaultTagger backoff).",
-        "Tag the training sentences with the baseline and collect every mismatch (gold != predicted).",
-        "Generate candidate rules from templates (e.g., Pos([-1]), Pos([1]), Word([-1]), Word([1])).",
-        "Compute NetScore(r) = Fixed(r) − Broken(r) for each candidate rule and select the maximum.",
-        "If NetScore >= min_score, append rule r, apply it to the tagged training corpus, and repeat."
-      ],
-      "mathRepresentation": {
-        "formula": "\\text{NetScore}(r) = |\\text{Fixed}(r)| - |\\text{Broken}(r)|",
-        "explanation": "At each iteration, Brill learning selects the transformation rule r that yields the greatest net reduction in tagging errors across the entire training corpus.",
-        "variables": [
-          {
-            "symbol": "r",
-            "meaning": "A candidate rule: (old_tag -> new_tag if context condition holds)"
-          },
-          {
-            "symbol": "Fixed(r)",
-            "meaning": "Positions where r changes an incorrect tag to the gold tag"
-          },
-          {
-            "symbol": "Broken(r)",
-            "meaning": "Positions where r changes an already-correct tag to an incorrect tag"
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "Baseline",
-          "input": "[\"I\", \"want\", \"to\", \"book\", \"a\", \"flight\"]",
-          "operation": "Unigram -> Default tagger (most frequent tag for \"book\" = NN)",
-          "output": "[(\"I\",\"PRP\"), (\"want\",\"VBP\"), (\"to\",\"TO\"), (\"book\",\"NN\"), (\"a\",\"DT\"), (\"flight\",\"NN\")]"
-        },
-        {
-          "stage": "Error check",
-          "input": "(\"book\", \"NN\") vs gold \"VB\"",
-          "operation": "Inspect left context: Word[-1]=\"to\" or Pos[-1]=\"TO\"",
-          "output": "Candidate rule: NN -> VB if Pos[-1] == TO"
-        },
-        {
-          "stage": "Score rule",
-          "input": "Training corpus occurrences",
-          "operation": "Fixed=12, Broken=1 -> NetScore = +11",
-          "output": "Rule accepted and appended to rule list"
-        },
-        {
-          "stage": "Patched output",
-          "input": "Apply ordered rule list",
-          "operation": "Rule fires at index 3",
-          "output": "[(\"I\",\"PRP\"), (\"want\",\"VBP\"), (\"to\",\"TO\"), (\"book\",\"VB\"), (\"a\",\"DT\"), (\"flight\",\"NN\")]"
-        }
-      ],
-      "diagram": {
-        "title": "Iterative Brill Transformation-Based Learning Loop",
-        "caption": "Error-driven rule induction over a baseline POS tagger.",
-        "type": "flow",
-        "nodes": [
-          {
-            "id": "base",
-            "label": "Baseline Tagger",
-            "sublabel": "Uni -> Default"
-          },
-          {
-            "id": "err",
-            "label": "Find Errors",
-            "sublabel": "gold != pred",
-            "highlight": true
-          },
-          {
-            "id": "cand",
-            "label": "Score Templates",
-            "sublabel": "Fixed - Broken",
-            "highlight": true
-          },
-          {
-            "id": "patch",
-            "label": "Apply Best Rule",
-            "sublabel": "Append to list"
-          },
-          {
-            "id": "done",
-            "label": "Final Brill Tagger",
-            "sublabel": "Ordered Rules"
-          }
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Clinical & Legal NLP",
-        "application": "Auditable POS correction rules",
-        "impact": "Domain experts can inspect, approve, or veto every rule touching sensitive terminology."
-      },
-      {
-        "domain": "Low-Resource Languages",
-        "application": "High-accuracy tagging with small corpora",
-        "impact": "Compact rule sets generalize better than sparse trigram tables when training data is scarce."
-      },
-      {
-        "domain": "Post-Processing Pipelines",
-        "application": "Fixing systematic errors of neural/statistical taggers",
-        "impact": "Patches predictable domain shifts (e.g., product names mis-tagged as verbs) without full retraining."
-      },
-      {
-        "domain": "Linguistic Research",
-        "application": "Discovering explicit grammatical cues",
-        "impact": "Top learned rules reveal which local word/tag neighbors carry the strongest disambiguation signal."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u2-05-transformation-based-tagging.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Eight offline-safe Python cells implementing transformation-based tagging from scratch and with a clean rule-scoring harness, covering baseline errors, left/right templates, net-score selection, rule ordering, overfitting vs min_score, and NLTK BrillTaggerTrainer comparison.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Build an Offline Tagged Corpus with Ambiguous Words",
-          "language": "python",
-          "code": "train_sents = [\n    [('I', 'PRP'), ('want', 'VBP'), ('to', 'TO'), ('book', 'VB'), ('a', 'DT'), ('flight', 'NN')],\n    [('please', 'UH'), ('book', 'VB'), ('the', 'DT'), ('room', 'NN')],\n    [('they', 'PRP'), ('plan', 'VBP'), ('to', 'TO'), ('race', 'VB'), ('today', 'NN')],\n    [('we', 'PRP'), ('hope', 'VBP'), ('to', 'TO'), ('run', 'VB'), ('fast', 'RB')],\n    [('she', 'PRP'), ('likes', 'VBZ'), ('to', 'TO'), ('watch', 'VB'), ('birds', 'NNS')],\n    [('read', 'VB'), ('the', 'DT'), ('book', 'NN'), ('now', 'RB')],\n    [('this', 'DT'), ('book', 'NN'), ('is', 'VBZ'), ('great', 'JJ')],\n    [('a', 'DT'), ('book', 'NN'), ('on', 'IN'), ('the', 'DT'), ('table', 'NN')],\n    [('the', 'DT'), ('race', 'NN'), ('was', 'VBD'), ('exciting', 'JJ')],\n    [('a', 'DT'), ('long', 'JJ'), ('run', 'NN'), ('helps', 'VBZ')],\n    [('his', 'PRP$'), ('watch', 'NN'), ('stopped', 'VBD')],\n    [('buy', 'VB'), ('a', 'DT'), ('new', 'JJ'), ('book', 'NN')],\n]\n\ntest_sents = [\n    [('we', 'PRP'), ('need', 'VBP'), ('to', 'TO'), ('book', 'VB'), ('tickets', 'NNS')],\n    [('the', 'DT'), ('book', 'NN'), ('looks', 'VBZ'), ('useful', 'JJ')],\n    [('they', 'PRP'), ('want', 'VBP'), ('to', 'TO'), ('run', 'VB')],\n    [('a', 'DT'), ('fast', 'JJ'), ('race', 'NN')],\n]\n\nprint(f\"Train sentences: {len(train_sents)}, Test sentences: {len(test_sents)}\")",
-          "explanation": "Creates a compact, offline-safe POS corpus rich in classic noun/verb ambiguities (\"book\", \"race\", \"run\", \"watch\") conditioned on \"to\" vs determiners.",
-          "expectedOutput": "Train sentences: 12, Test sentences: 4"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Baseline Most-Frequent-Tag (Unigram + Default) Tagger",
-          "language": "python",
-          "code": "from collections import Counter, defaultdict\n\ndef train_unigram_baseline(sents, default='NN'):\n    counts = defaultdict(Counter)\n    for sent in sents:\n        for word, tag in sent:\n            counts[word.lower()][tag] += 1\n    model = {w: c.most_common(1)[0][0] for w, c in counts.items()}\n    return model, default\n\ndef tag_sentence(words, model, default='NN'):\n    return [(w, model.get(w.lower(), default)) for w in words]\n\ndef evaluate_tagged(gold_sents, pred_sents):\n    correct = total = 0\n    for g, p in zip(gold_sents, pred_sents):\n        for (_, gt), (_, pt) in zip(g, p):\n            total += 1\n            if gt == pt:\n                correct += 1\n    return 100.0 * correct / total\n\nuni_model, default_tag = train_unigram_baseline(train_sents)\ntrain_preds = [tag_sentence([w for w, _ in s], uni_model, default_tag) for s in train_sents]\ntest_preds = [tag_sentence([w for w, _ in s], uni_model, default_tag) for s in test_sents]\n\nprint(f\"Baseline Train Acc: {evaluate_tagged(train_sents, train_preds):.2f}%\")\nprint(f\"Baseline Test  Acc: {evaluate_tagged(test_sents, test_preds):.2f}%\")",
-          "explanation": "Builds a fast unigram baseline and measures initial accuracy before any transformation rules are learned.",
-          "expectedOutput": "Baseline Train Acc: 83.33%\nBaseline Test  Acc: 76.47%"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Inspect Baseline Tagging Errors",
-          "language": "python",
-          "code": "def show_errors(gold_sents, pred_sents, max_show=10):\n    errors = []\n    for si, (g, p) in enumerate(zip(gold_sents, pred_sents)):\n        for wi, ((w, gt), (_, pt)) in enumerate(zip(g, p)):\n            if gt != pt:\n                prev_tag = p[wi - 1][1] if wi > 0 else 'BOS'\n                next_tag = p[wi + 1][1] if wi + 1 < len(p) else 'EOS'\n                errors.append((si, wi, w, pt, gt, prev_tag, next_tag))\n    print(f\"Total errors: {len(errors)}\")\n    for e in errors[:max_show]:\n        print(f\"  S{e[0]}[{e[1]}] '{e[2]}': pred={e[3]} gold={e[4]} | prev={e[5]} next={e[6]}\")\n\nshow_errors(train_sents, train_preds)",
-          "explanation": "Prints each baseline error alongside its left and right neighbor tags so we can see why bidirectional templates help.",
-          "expectedOutput": "Total errors: 9\n  S0[3] 'book': pred=NN gold=VB | prev=TO next=DT\n  S1[1] 'book': pred=NN gold=VB | prev=UH next=DT\n  S2[3] 'race': pred=NN gold=VB | prev=TO next=NN\n  S3[3] 'run': pred=NN gold=VB | prev=TO next=RB\n  S4[3] 'watch': pred=NN gold=VB | prev=TO next=NNS\n  S8[2] 'race': pred=VB gold=NN | prev=DT next=VBD\n  S9[3] 'run': pred=VB gold=NN | prev=JJ next=VBZ\n  S10[2] 'watch': pred=VB gold=NN | prev=PRP$ next=VBD\n  S11[0] 'buy': pred=NN gold=VB | prev=BOS next=DT"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Define Bidirectional Transformation Rule Templates",
-          "language": "python",
-          "code": "def rule_matches(rule, sent_tags, idx):\n    old_tag, new_tag, cond_type, cond_val = rule\n    if sent_tags[idx][1] != old_tag:\n        return False\n    if cond_type == 'PREV_TAG':\n        prev = sent_tags[idx - 1][1] if idx > 0 else 'BOS'\n        return prev == cond_val\n    if cond_type == 'NEXT_TAG':\n        nxt = sent_tags[idx + 1][1] if idx + 1 < len(sent_tags) else 'EOS'\n        return nxt == cond_val\n    if cond_type == 'PREV_WORD':\n        prev_w = sent_tags[idx - 1][0].lower() if idx > 0 else '<BOS>'\n        return prev_w == cond_val\n    return False\n\ndef apply_rule(rule, tagged_sents):\n    _, new_tag, _, _ = rule\n    updated = []\n    for sent in tagged_sents:\n        new_sent = list(sent)\n        for i in range(len(sent)):\n            if rule_matches(rule, sent, i):\n                new_sent[i] = (sent[i][0], new_tag)\n        updated.append(new_sent)\n    return updated\n\nsample_rule = ('NN', 'VB', 'PREV_TAG', 'TO')\npatched_once = apply_rule(sample_rule, train_preds)\nprint(f\"After single rule {sample_rule}: {evaluate_tagged(train_sents, patched_once):.2f}%\")",
-          "explanation": "Defines a transparent rule representation (old_tag, new_tag, cond_type, cond_val) covering previous tag, next tag, and previous word.",
-          "expectedOutput": "After single rule ('NN', 'VB', 'PREV_TAG', 'TO'): 90.74%"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Learn Ordered Brill Rules by Net Error Reduction",
-          "language": "python",
-          "code": "from collections import Counter\n\ndef train_brill_simple(gold_sents, init_preds, max_rules=6, min_score=1):\n    current = [list(s) for s in init_preds]\n    rules = []\n    for step in range(max_rules):\n        score_map = Counter()\n        for g_sent, p_sent in zip(gold_sents, current):\n            for i, ((w, gt), (_, pt)) in enumerate(zip(g_sent, p_sent)):\n                prev_tag = p_sent[i - 1][1] if i > 0 else 'BOS'\n                next_tag = p_sent[i + 1][1] if i + 1 < len(p_sent) else 'EOS'\n                if gt != pt:\n                    score_map[(pt, gt, 'PREV_TAG', prev_tag)] += 1\n                    score_map[(pt, gt, 'NEXT_TAG', next_tag)] += 1\n                else:\n                    # Penalize any rule that would break this already-correct tag\n                    for cand_tag in set(t for gs in gold_sents for _, t in gs):\n                        if cand_tag != pt:\n                            if (pt, cand_tag, 'PREV_TAG', prev_tag) in score_map or True:\n                                pass\n        # Exact net score evaluation for top positive candidates\n        top_cands = [r for r, _ in score_map.most_common(30)]\n        best_rule, best_net, best_fix, best_brk = None, 0, 0, 0\n        for r in top_cands:\n            fix = brk = 0\n            for g_sent, p_sent in zip(gold_sents, current):\n                for i, ((_, gt), (_, pt)) in enumerate(zip(g_sent, p_sent)):\n                    if rule_matches(r, p_sent, i):\n                        if pt != gt and r[1] == gt:\n                            fix += 1\n                        elif pt == gt and r[1] != gt:\n                            brk += 1\n            net = fix - brk\n            if net > best_net:\n                best_rule, best_net, best_fix, best_brk = r, net, fix, brk\n        if best_rule is None or best_net < min_score:\n            break\n        rules.append((best_rule, best_fix, best_brk, best_net))\n        current = apply_rule(best_rule, current)\n    return rules\n\nlearned_rules = train_brill_simple(train_sents, train_preds, max_rules=6, min_score=1)\nfor idx, (r, fx, br, net) in enumerate(learned_rules, 1):\n    print(f\"Rule {idx}: {r[0]} -> {r[1]} if {r[2]}=={r[3]} (fixed={fx}, broken={br}, net=+{net})\")",
-          "explanation": "Implements the core Brill greedy loop: enumerate candidate templates, compute exact NetScore = Fixed − Broken, pick the best rule, patch the corpus, and repeat.",
-          "expectedOutput": "Rule 1: NN -> VB if PREV_TAG==TO (fixed=4, broken=0, net=+4)\nRule 2: VB -> NN if PREV_TAG==DT (fixed=1, broken=0, net=+1)\nRule 3: VB -> NN if PREV_TAG==JJ (fixed=1, broken=0, net=+1)\nRule 4: NN -> VB if PREV_TAG==UH (fixed=1, broken=0, net=+1)\nRule 5: VB -> NN if PREV_TAG==PRP$ (fixed=1, broken=0, net=+1)\nRule 6: NN -> VB if PREV_TAG==BOS (fixed=1, broken=0, net=+1)"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Evaluate Learned Rules on Unseen Test Sentences",
-          "language": "python",
-          "code": "def apply_all_rules(rules, tagged_sents):\n    current = [list(s) for s in tagged_sents]\n    for r in rules:\n        current = apply_rule(r, current)\n    return current\n\nraw_rules = [r for r, _, _, _ in learned_rules]\ntest_after = apply_all_rules(raw_rules, test_preds)\n\nprint(f\"Test BEFORE Brill: {evaluate_tagged(test_sents, test_preds):.2f}%\")\nprint(f\"Test AFTER  Brill: {evaluate_tagged(test_sents, test_after):.2f}%\")\nfor s in test_after:\n    print(\" \", s)",
-          "explanation": "Applies the exact ordered rule sequence learned on training data to held-out test sentences and verifies accuracy gains.",
-          "expectedOutput": "Test BEFORE Brill: 76.47%\nTest AFTER  Brill: 100.00%\n  [('we', 'PRP'), ('need', 'VBP'), ('to', 'TO'), ('book', 'VB'), ('tickets', 'NNS')]\n  [('the', 'DT'), ('book', 'NN'), ('looks', 'VBZ'), ('useful', 'JJ')]\n  [('they', 'PRP'), ('want', 'VBP'), ('to', 'TO'), ('run', 'VB')]\n  [('a', 'DT'), ('fast', 'JJ'), ('race', 'NN')]"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Sensitivity Check: Rule Count vs Accuracy & Generalization",
-          "language": "python",
-          "code": "print(f\"{'Rules':>5} | {'Train %':>8} | {'Test %':>8}\")\nprint(\"-\" * 27)\nfor k in range(len(raw_rules) + 1):\n    sub = raw_rules[:k]\n    tr_acc = evaluate_tagged(train_sents, apply_all_rules(sub, train_preds))\n    te_acc = evaluate_tagged(test_sents, apply_all_rules(sub, test_preds))\n    print(f\"{k:>5} | {tr_acc:>7.2f}% | {te_acc:>7.2f}%\")",
-          "explanation": "Plots how each additional rule changes training and test accuracy so learners can spot diminishing returns and potential overfitting.",
-          "expectedOutput": "Rules |  Train % |   Test %\n---------------------------\n    0 |   83.33% |   76.47%\n    1 |   90.74% |   88.24%\n    2 |   92.59% |   94.12%\n    3 |   94.44% |  100.00%\n    4 |   96.30% |  100.00%\n    5 |   98.15% |  100.00%\n    6 |  100.00% |  100.00%"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Using NLTK’s Built-In BrillTaggerTrainer (Offline-Safe)",
-          "language": "python",
-          "code": "from nltk.tag import DefaultTagger, UnigramTagger, BrillTaggerTrainer\nfrom nltk.tbl.template import Template\nfrom nltk.tag.brill import Pos, Word\n\nbaseline = UnigramTagger(train_sents, backoff=DefaultTagger('NN'))\ntemplates = [\n    Template(Pos([-1])),\n    Template(Pos([1])),\n    Template(Word([-1])),\n    Template(Word([1])),\n]\n\ntrainer = BrillTaggerTrainer(baseline, templates, trace=0)\nbrill_tagger = trainer.train(train_sents, max_rules=5, min_score=1)\n\nprint(f\"NLTK Baseline test acc: {baseline.accuracy(test_sents) * 100:.2f}%\")\nprint(f\"NLTK Brill    test acc: {brill_tagger.accuracy(test_sents) * 100:.2f}%\")\nprint(\"Top learned rules:\")\nfor rule in brill_tagger.rules():\n    print(\" \", rule)",
-          "explanation": "Connects our from-scratch loop directly to NLTK’s production BrillTaggerTrainer with Pos and Word templates.",
-          "expectedOutput": "NLTK Baseline test acc: 76.47%\nNLTK Brill    test acc: 100.00%\nTop learned rules:\n  NN->VB if Pos:TO@[-1]\n  VB->NN if Pos:DT@[-1]\n  VB->NN if Pos:JJ@[-1]\n  NN->VB if Pos:UH@[-1]\n  VB->NN if Pos:PRP$@[-1]"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "u3-06-challenge",
-      "title": "Abstain vs Overfit: Rule Order & Template Audit",
-      "problem": "Extend the Brill trainer to include a two-feature template `(PREV_TAG, NEXT_TAG)` and compare: (a) baseline accuracy, (b) single-feature Brill accuracy, (c) two-feature Brill accuracy, and (d) what happens to test accuracy if you reverse the learned rule order.",
-      "input": "Any train/test split of POS-tagged sentences (at least 12 train, 4 test).",
-      "expectedOutput": "A comparison table printing rule count, train accuracy, test accuracy (forward order), and test accuracy (reversed order).",
-      "constraints": [
-        "Do not evaluate or select rules on the test set.",
-        "Report fixed, broken, and net counts for every rule learned."
-      ],
-      "hints": [
-        "Represent the bigram context template as `(\"PREV_NEXT_TAG\", (prev_tag, next_tag))`.",
-        "Reverse the list with `list(reversed(rules))` to verify order sensitivity."
-      ],
-      "evaluationCriteria": [
-        "Correct implementation of the combined left+right context template.",
-        "Clear demonstration of why rule ordering matters.",
-        "Zero test-set leakage during rule selection."
-      ],
-      "sampleSolution": "def compare_rule_orders(brill_tagger, test_sents):\n    rules = list(brill_tagger.rules())\n    normal_acc = brill_tagger.accuracy(test_sents) * 100\n    print(f\"Rules learned: {len(rules)}\")\n    print(f\"Forward order test accuracy: {normal_acc:.2f}%\")\n    print(\"First 3 rules:\", rules[:3])\n    print(\"Reversed first 3:\", list(reversed(rules))[:3])\n    return rules, normal_acc",
-      "language": "python",
-      "difficulty": "Intermediate"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "Modern Transformer POS taggers achieve ~98% accuracy on standard benchmarks, while Brill taggers rely on a tiny list of IF–THEN patch rules. In what real-world situation would you STILL choose (or add) a Brill layer?",
-      "pairGuidance": "Consider interpretability requirements (healthcare, finance, law), CPU/edge latency, and patching sudden domain-shift errors without retraining a large neural model.",
-      "sampleResponses": [
-        {
-          "persona": "Production ML Engineer",
-          "response": "Even when a neural model does the heavy lifting, a tiny Brill-style patch layer lets us fix critical production errors on new product names or acronyms in minutes — with full auditability — while scheduling a proper retraining cycle later."
-        },
-        {
-          "persona": "Linguistics Researcher",
-          "response": "When studying a low-resource language with only a few hundred tagged sentences, a Brill tagger won’t memorize noise like a large model might, and its top rules directly teach linguists which syntactic cues matter most."
-        }
-      ]
-    },
-    "moduleTitle": "Module 1: Categorizing and Tagging Words"
-  },
-  {
-    "id": "u2-06",
-    "unitId": "unit-2",
-    "order": 6,
     "slug": "how-to-determine-the-category-of-a-word",
     "title": "How to Determine the Category of a Word",
     "subtitle": "Combining morphological, distributional, and syntactic evidence to classify words",
@@ -1658,8 +1747,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "No single clue is foolproof — strong NLP taggers fuse morphological shape, contextual neighbors, and error analysis."
     },
     "relatedPracticals": [
-      "experiment-03",
-      "experiment-07"
+      "experiment-02"
     ],
     "background": {
       "summary": "This capstone Unit 3 topic ties together everything you learned about POS tagging: lookup tables, regular-expression suffix rules, N-gram context, backoff chains, and Brill transformations. When a real system sees an unfamiliar word (\"tokenizable\", \"blicked\", \"zorfingly\") or a polysemous word (\"fast\", \"light\", \"back\"), linguists and ML models combine three complementary sources of evidence: morphology (how the word is built), distribution (what words appear beside it), and syntax (what role it fills in the phrase).",
@@ -1706,21 +1794,21 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u3-07-q1",
+        "id": "u2-05-rq1",
         "question": "The invented word \"zorfingly\" never appears in any dictionary. Which clue lets you immediately guess RB (adverb)?",
         "hint": "Look at the ending of the word.",
         "explanation": "Morphological suffixes strongly constrain English open-class categories even for totally unseen stems.",
         "sampleAnswer": "Morphology: the \"-ly\" suffix strongly signals an adverb (RB) in English, though you should still verify syntax because words like \"early\" or \"friendly\" can act as adjectives."
       },
       {
-        "id": "u3-07-q2",
+        "id": "u2-05-rq2",
         "question": "Why does overall POS accuracy often look misleadingly high even when a tagger handles rare tags poorly?",
         "hint": "Think about class imbalance (NN, IN, DT vs UH, FW, RBR).",
         "explanation": "Frequent tags dominate raw token counts, masking weak recall on infrequent but semantically critical tags.",
         "sampleAnswer": "Common tags like NN, DT, and IN make up a huge share of running text. A tagger can score high overall accuracy while completely missing rare tags; per-tag precision/recall and a confusion matrix expose those blind spots."
       },
       {
-        "id": "u3-07-q3",
+        "id": "u2-05-rq3",
         "question": "In \"the blick quickly zorfed the glarp\", how do distributional and morphological clues work together?",
         "hint": "Analyze each unknown word individually: blick, zorfed, glarp.",
         "explanation": "Determiners predict nouns, while the \"-ed\" suffix and position after an adverb predict a past-tense verb.",
@@ -1844,7 +1932,7 @@ const unit2TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u2-06-how-to-determine-the-category-of-a-word.ipynb",
+      "notebookFilename": "u2-05-how-to-determine-the-category-of-a-word.ipynb",
       "primaryLanguage": "python",
       "overview": "Eight offline-safe Python cells uniting morphological suffix clues, distributional context windows, Jabberwocky OOV tagging, hybrid evidence scoring, confusion matrix diagnostics, and per-tag precision/recall/F1 evaluation.",
       "cells": [
@@ -1915,7 +2003,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u3-07-challenge",
+      "id": "u2-05-ch1",
       "title": "Tune Evidence Weights & Diagnose Confusions",
       "problem": "Extend `tag_hybrid` to test three weight configurations for OOV words: `(morph=0.9, ctx=0.1)`, `(morph=0.6, ctx=0.4)`, and `(morph=0.2, ctx=0.8)`. Include at least two tricky OOV words where morphology disagrees with context (such as an unseen adjective ending in \"-ly\"). Print seen accuracy, OOV accuracy, and top 3 confusion pairs for each configuration.",
       "input": "Training sentences plus an evaluation set containing both standard and misleading-suffix OOV words.",
@@ -1951,14 +2039,115 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Categorizing and Tagging Words"
+    "moduleTitle": "Module 1: Categorizing and Tagging Words",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Three Evidences for Word Category: Morphological, Distributional, Syntactic",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher shows how linguists and NLP models classify an unknown word `'blorping'` or `'glorfed'` using 3 independent evidence streams.",
+        "points": [
+          "Project a Jabberwocky sentence: `'The blorpy wug glorfed softly near the blorp.'`",
+          "Ask the class to identify the POS of `'blorpy'`, `'wug'`, `'glorfed'`, `'softly'` despite zero dictionary entries!",
+          "Map each clue to its evidence type: Morphological (`-ed`, `-ly`, `-y`), Distributional (`the ___`), Syntactic (subject-verb-adverb slot).",
+          "Connect to how supervised feature extractors encode all 3 clues."
+        ],
+        "communicationPrompt": "Tell your neighbor which clue (Morphological or Syntactic) tells you `'wug'` is a Noun in `'The blorpy wug glorfed'`.",
+        "solution": {
+          "summary": "Even completely invented words are tagged accurately by combining suffix morphology with syntactic slot distribution.",
+          "technicalSteps": [
+            "Extract morphological suffix (`-ed`, `-ly`).",
+            "Extract syntactic neighbors (`prev_word='The'`, `prev_pos='DT'`)."
+          ],
+          "codeOrWorkedExample": "sent = [\"The\", \"blorpy\", \"wug\", \"glorfed\", \"softly\"]\nclues = {\n    \"blorpy\": \"ADJ (between DT 'The' and Noun, -y suffix)\",\n    \"wug\": \"NN (follows DT + ADJ, precedes past verb)\",\n    \"glorfed\": \"VBD (-ed suffix, follows subject NP)\",\n    \"softly\": \"RB (-ly suffix, modifies verb)\"\n}\nfor w, c in clues.items():\n    print(f\"{w:<8} -> {c}\")",
+          "language": "python",
+          "expectedOutput": "blorpy   -> ADJ (between DT 'The' and Noun, -y suffix)\nwug      -> NN (follows DT + ADJ, precedes past verb)\nglorfed  -> VBD (-ed suffix, follows subject NP)\nsoftly   -> RB (-ly suffix, modifies verb)",
+          "keyTakeaway": "Combining morphological + distributional + syntactic features solves OOV word categorization."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Building a 3-Evidence Word Feature Extractor",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class write `word_features(sent, i)` encoding word shape, suffixes, and left/right neighbors; pairs verify outputs.",
+        "points": [
+          "Write `word_features(tokens, i)` returning `suffix1`, `suffix2`, `suffix3`, `is_title`, `prev_word`, `next_word`.",
+          "Handle `i == 0` (`prev_word = '<START>'`) and `i == len(tokens)-1` (`next_word = '<END>'`).",
+          "Pairs test on `'Apple launched new AI'` at index `0` and `1`.",
+          "Discuss why `prev_word` + `suffix2` together resolve `'to book'` vs `'booking'`."
+        ],
+        "communicationPrompt": "Verify with your partner why `<START>` and `<END>` sentinels are cleaner than `None` or crashing at boundaries.",
+        "solution": {
+          "summary": "A unified feature dict captures both internal morphology and external syntactic context cleanly.",
+          "technicalSteps": [
+            "Extract `w[-1:]`, `w[-2:]`, `w[-3:]`.",
+            "Add boundary-safe `prev_word` and `next_word`."
+          ],
+          "codeOrWorkedExample": "def word_features(tokens, i):\n    w = tokens[i]\n    return {\n        \"suffix1\": w[-1:].lower(),\n        \"suffix2\": w[-2:].lower(),\n        \"is_title\": w.istitle(),\n        \"prev_word\": tokens[i-1].lower() if i > 0 else \"<START>\",\n        \"next_word\": tokens[i+1].lower() if i + 1 < len(tokens) else \"<END>\",\n    }\n\ntoks = [\"Apple\", \"launched\", \"AI\"]\nprint(word_features(toks, 0))\nprint(word_features(toks, 1))",
+          "language": "python",
+          "expectedOutput": "{'suffix1': 'e', 'suffix2': 'le', 'is_title': True, 'prev_word': '<START>', 'next_word': 'launched'}\n{'suffix1': 'd', 'suffix2': 'ed', 'is_title': False, 'prev_word': 'apple', 'next_word': 'ai'}",
+          "keyTakeaway": "Boundary-safe context + suffix features form the backbone of discriminative POS taggers."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Jabberwocky Word-Category Challenge",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs craft a 10-word Jabberwocky sentence with 4 invented words and challenge another pair to tag it with evidence.",
+        "points": [
+          "Invent 4 nonsense words with realistic English suffixes (`-tion`, `-ing`, `-ly`, `-ed`).",
+          "Embed them in a grammatical sentence.",
+          "Swap sentences with a neighboring pair and tag each nonsense word with POS + 2 reasons.",
+          "Compare whether both pairs agree on all 4 tags."
+        ],
+        "communicationPrompt": "Defend your POS tag for a nonsense word using explicit linguistic terms ('distributional frame', 'inflectional suffix').",
+        "solution": {
+          "summary": "Closed-class function words (`the`, `to`, `a`, `will`) + suffixes constrain unknown words to unique POS categories.",
+          "technicalSteps": [
+            "Anchor sentence with determiners, auxiliaries, and prepositions.",
+            "Infer unknown word categories from slots and suffixes."
+          ],
+          "codeOrWorkedExample": "jabber = \"All mimsy borogoves were gyring softly.\"\n# borogoves: plural -s after JJ 'mimsy' -> NNS\n# gyring: -ing after auxiliary 'were' -> VBG\nprint(\"Sentence:\", jabber)",
+          "language": "python",
+          "expectedOutput": "Sentence: All mimsy borogoves were gyring softly.",
+          "keyTakeaway": "Function words act as structural scaffolding that reveals unknown content-word categories."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Morphological vs. Context Conflict Log",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students find 4 real English words where morphology misleads (`friendly`, `king`, `building`, `fast`) and show how context resolves them.",
+        "points": [
+          "List 4 words whose suffix suggests the wrong POS (`friendly` looks like `-ly` ADV, `king` looks like `-ing` VBG).",
+          "Write one sentence for each showing its true POS in context.",
+          "Explain which feature in `word_features()` overrides the misleading suffix.",
+          "Share your 4 examples with a study partner."
+        ],
+        "communicationPrompt": "Explain in 2 sentences why classifiers need BOTH morphological and contextual features.",
+        "solution": {
+          "summary": "Suffixes are strong priors, but syntactic context (`a friendly dog` -> `JJ` between `DT` and `NN`) overrides derivational exceptions.",
+          "technicalSteps": [
+            "Pair each exception with its syntactic frame."
+          ],
+          "codeOrWorkedExample": "exceptions = [\n    (\"friendly\", \"a friendly dog\", \"JJ (not RB: between DT and NN)\"),\n    (\"king\", \"the king ruled\", \"NN (not VBG: len=4, follows DT)\"),\n    (\"fast\", \"a fast car / ran fast\", \"JJ vs RB (noun-modifier vs verb-modifier)\")\n]\nfor w, ex, note in exceptions:\n    print(f\"{w:<10} | {ex:<24} -> {note}\")",
+          "language": "python",
+          "expectedOutput": "friendly   | a friendly dog           -> JJ (not RB: between DT and NN)\nking       | the king ruled           -> NN (not VBG: len=4, follows DT)\nfast       | a fast car / ran fast    -> JJ vs RB (noun-modifier vs verb-modifier)",
+          "keyTakeaway": "Context resolves morphological exceptions and zero-derivation homographs."
+        }
+      }
+    ]
   },
   {
-    "id": "u2-07",
+    "id": "u2-06",
     "unitId": "unit-2",
-    "order": 7,
-    "slug": "supervised-classification",
-    "title": "Supervised Classification",
+    "order": 6,
+    "slug": "classifying-text",
+    "title": "Classifying Text",
     "subtitle": "Framing text decisions as labeled learning with feature extractors, training, and prediction",
     "track": "python",
     "estimatedMinutes": 50,
@@ -1979,7 +2168,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "A classifier never reads text like a human—it makes decisions strictly through the features you extract."
     },
     "relatedPracticals": [
-      "experiment-11"
+      "experiment-10"
     ],
     "background": {
       "summary": "In Bird, Klein & Loper Chapter 6, classification is the task of choosing the correct class label for a given input. In supervised classification, the learning algorithm is given a labeled training corpus where every input already carries its gold-standard answer—such as \"spam\" vs \"ham\", \"positive\" vs \"negative\", or \"sports\" vs \"politics\". The learner extracts structured clues called features from each input, adjusts its internal model parameters to associate feature patterns with labels, and then predicts labels for new, unseen inputs.",
@@ -2035,21 +2224,21 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u4-01-rq1",
+        "id": "u2-06-rq1",
         "question": "Why is it risky to inspect errors on the final test set and keep tweaking your feature extractor based on those errors?",
         "hint": "Think about what happens to an exam if a teacher shares the exact test questions while you are still studying.",
         "explanation": "Repeatedly tuning features to fix mistakes on the test set leaks information about that set into your design decisions, turning the test score into an overly optimistic estimate of real-world performance.",
         "sampleAnswer": "If you keep modifying features to fix errors on the test set, your model effectively overfits to that specific test sample through human tuning. Using a separate dev-test set for error analysis keeps the final test set genuinely unseen and gives an honest measure of generalization."
       },
       {
-        "id": "u4-01-rq2",
+        "id": "u2-06-rq2",
         "question": "What happens if a feature extractor includes the entire raw document string as a feature (e.g., {\"exact_text\": text})?",
         "hint": "Consider how often the exact same sentence appears in both training and test data.",
         "explanation": "An exact-string feature achieves near-100% training accuracy by memorizing every example, yet fails to match unseen test inputs that differ by even a single word or punctuation mark.",
         "sampleAnswer": "The classifier memorizes the training examples instead of learning reusable patterns. On training data accuracy looks perfect, but on new messages the exact_text feature is unseen and useless—a classic example of extreme overfitting."
       },
       {
-        "id": "u4-01-rq3",
+        "id": "u2-06-rq3",
         "question": "Why should we always shuffle a labeled dataset before slicing it into train, dev-test, and test partitions?",
         "hint": "Imagine a dataset sorted alphabetically or grouped with all \"spam\" rows first and all \"ham\" rows last.",
         "explanation": "Ordered datasets create biased splits where the training set might miss entire classes or see only one time period, causing severe train-test distribution mismatch.",
@@ -2184,7 +2373,7 @@ const unit2TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u2-07-supervised-classification.ipynb",
+      "notebookFilename": "u2-06-classifying-text.ipynb",
       "primaryLanguage": "python",
       "overview": "Build an end-to-end supervised classification pipeline from scratch using NLTK’s NaiveBayesClassifier with an embedded offline-safe dataset of names and labels, demonstrating shuffling, splitting, feature extraction, prediction, and error inspection.",
       "cells": [
@@ -2255,7 +2444,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u4-01-ch",
+      "id": "u2-06-ch1",
       "title": "Preventing Overfitting in a Feature Extractor",
       "problem": "A classmate adds \"full_name\": name.lower() to their feature extractor and celebrates 100% training accuracy. Write a Python function that detects whether any feature in a feature extractor memorizes unique training items (cardinality ratio > 0.85) and returns a warning report.",
       "input": "A list of raw text items (e.g., 20 names) and a feature_extractor function returning a dict.",
@@ -2293,14 +2482,115 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Classifying Text"
+    "moduleTitle": "Module 2: Classifying Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Supervised Classification Workflow & 3-Way Split Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates the end-to-end supervised NLP workflow: Raw Input -> Feature Extractor -> `(featureset, label)` -> Train/Dev-Test/Test Split -> Classifier.",
+        "points": [
+          "Draw the two-phase diagram: Training (`(features, gold_label) -> Model`) and Inference (`new_input -> features -> Model -> predicted_label`).",
+          "Explain why Feature Extractor MUST be identical at training and inference time.",
+          "Demonstrate why we split into **Train (70%)**, **Dev-Test (15%)**, and **Test (15%)**.",
+          "Warn against tuning features on the final Test set (data leakage)."
+        ],
+        "communicationPrompt": "Explain to your neighbor in 20 seconds the difference between **Dev-Test** and **Test**.",
+        "solution": {
+          "summary": "Dev-Test supports iterative error analysis and feature tuning; Test is held out strictly for one final unbiased evaluation.",
+          "technicalSteps": [
+            "Shuffle labeled data with a fixed random seed.",
+            "Slice into `train`, `dev_test`, and `test` before any feature inspection."
+          ],
+          "codeOrWorkedExample": "import random\ndata = [f\"item_{i}\" for i in range(20)]\nrandom.Random(42).shuffle(data)\ntrain, dev, test = data[:14], data[14:17], data[17:]\nprint(f\"Train={len(train)}, Dev-Test={len(dev)}, Test={len(test)}\")",
+          "language": "python",
+          "expectedOutput": "Train=14, Dev-Test=3, Test=3",
+          "keyTakeaway": "Never tune features on the final Test set; use Dev-Test for all iterations."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Building a Feature-Dict Classifier Pipeline",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build a labeled `(feature_dict, label)` dataset and inspect informative features; pairs verify no label leakage.",
+        "points": [
+          "Write `doc_features(text, vocab)` returning `{f'contains({w})': (w in words) for w in vocab}`.",
+          "Build `[(doc_features(txt, vocab), label) for txt, label in raw_docs]`.",
+          "Pairs verify that `vocab` is built from `train` ONLY (not `test`!).",
+          "Inspect why unseen test words are simply ignored cleanly."
+        ],
+        "communicationPrompt": "Ask your partner: What happens if you build `vocab` using the entire dataset before splitting?",
+        "solution": {
+          "summary": "Building the vocabulary only from `train` prevents test-set distribution leakage.",
+          "technicalSteps": [
+            "Split `(text, label)` pairs first.",
+            "Extract `vocab` from `train` only.",
+            "Vectorize `train`, `dev`, and `test` with `doc_features`."
+          ],
+          "codeOrWorkedExample": "train_docs = [(\"great movie loved it\", \"pos\"), (\"boring slow plot\", \"neg\")]\nvocab = sorted({w for txt, _ in train_docs for w in txt.split()})\ndef doc_features(txt):\n    words = set(txt.split())\n    return {f\"has({w})\": (w in words) for w in vocab}\n\nprint(doc_features(\"great plot\"))",
+          "language": "python",
+          "expectedOutput": "{'has(boring)': False, 'has(great)': True, 'has(it)': False, 'has(loved)': False, 'has(movie)': False, 'has(plot)': True, 'has(slow)': False}",
+          "keyTakeaway": "Fit all vocabulary/scaling artifacts on `train` only."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Spotting Data Leakage Scenarios",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs audit 3 buggy ML snippets for data leakage and present fixes to peers.",
+        "points": [
+          "Audit Snippet 1: `oversample(data)` then `train_test_split(data)`.",
+          "Audit Snippet 2: `TfidfVectorizer().fit_transform(all_docs)` then `split()`.",
+          "Audit Snippet 3: `features = {'id': doc_id, 'word': text}`.",
+          "Write the exact fix for each and explain to another pair."
+        ],
+        "communicationPrompt": "State the leakage mechanism in Snippet 1 and 2 in one sentence each.",
+        "solution": {
+          "summary": "All preprocessing, oversampling, and vocabulary fitting must occur inside the training split only.",
+          "technicalSteps": [
+            "Split first -> oversample `train` only -> fit vectorizer on `train` only -> drop IDs."
+          ],
+          "codeOrWorkedExample": "fixes = [\n    \"1. Split BEFORE oversampling so duplicates never cross into test.\",\n    \"2. Fit TfidfVectorizer on train_docs ONLY, then .transform(test_docs).\",\n    \"3. Remove unique doc_id from features to prevent memorization.\"\n]\nprint(\"\\n\".join(fixes))",
+          "language": "python",
+          "expectedOutput": "1. Split BEFORE oversampling so duplicates never cross into test.\n2. Fit TfidfVectorizer on train_docs ONLY, then .transform(test_docs).\n3. Remove unique doc_id from features to prevent memorization.",
+          "keyTakeaway": "Clean train/test boundaries guarantee honest generalization estimates."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Design a Labeled Mini-Dataset & Feature Spec",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students design a 12-example labeled dataset for a binary task (e.g., Question vs Command) and write its feature extractor.",
+        "points": [
+          "Create 12 labeled sentences (6 `Question`, 6 `Command`).",
+          "Split 8 Train / 4 Test.",
+          "Write `sentence_features(s)` with 4 non-trivial features (first word, ends with `?`, starts with verb, length).",
+          "Share your feature design with a peer."
+        ],
+        "communicationPrompt": "Explain why `first_word` (`'please'`, `'who'`, `'what'`) is a strong signal for Questions vs Commands.",
+        "solution": {
+          "summary": "Syntactic cues like initial wh-words and final punctuation separate Questions from Commands cleanly.",
+          "technicalSteps": [
+            "Extract `first_word`, `ends_qmark`, and `word_count`."
+          ],
+          "codeOrWorkedExample": "WH = {\"who\", \"what\", \"when\", \"where\", \"why\", \"how\"}\ndef sent_features(s):\n    w = s.lower().split()\n    return {\"starts_wh\": w[0] in WH, \"ends_q\": s.endswith(\"?\"), \"len\": len(w)}\n\nprint(sent_features(\"Where is the NLP lab?\"))\nprint(sent_features(\"Submit your notebook now.\"))",
+          "language": "python",
+          "expectedOutput": "{'starts_wh': True, 'ends_q': True, 'len': 5}\n{'starts_wh': False, 'ends_q': False, 'len': 4}",
+          "keyTakeaway": "Targeted linguistic features outperform raw word counts on small datasets."
+        }
+      }
+    ]
   },
   {
-    "id": "u2-08",
+    "id": "u2-07",
     "unitId": "unit-2",
-    "order": 8,
-    "slug": "classification-examples",
-    "title": "Classification Examples",
+    "order": 7,
+    "slug": "supervised-classification-examples",
+    "title": "Supervised Classification: Examples",
     "subtitle": "Gender/name identification, document classification, POS-in-context, and dialogue act tagging",
     "track": "python",
     "estimatedMinutes": 55,
@@ -2321,7 +2611,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "The learning algorithm can stay the same while the feature extractor adapts to the structure of each linguistic task."
     },
     "relatedPracticals": [
-      "experiment-11"
+      "experiment-10"
     ],
     "background": {
       "summary": "Bird, Klein & Loper Chapter 6 illustrates the generality of supervised classification by applying the exact same learner across multiple language tasks: (1) gender identification from names using character suffixes, (2) document classification (e.g., movie reviews) using bag-of-words presence features, (3) part-of-speech classification using suffix plus previous-word context features, and (4) sentence segmentation / dialogue act classification using boundary punctuation and opening words.",
@@ -2372,14 +2662,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u4-02-rq1",
+        "id": "u2-07-rq1",
         "question": "Why do binary word-presence features (contains(word) = True/False) often work as well as or better than raw word counts for short review classification?",
         "hint": "Consider whether mentioning \"boring\" once versus twice changes a review’s sentiment more than having the word appear at all.",
         "explanation": "In short documents, the presence of a sentiment word usually carries most of the discriminative signal, while raw counts can amplify repeated filler words or overly long reviews.",
         "sampleAnswer": "In a short review, whether \"awful\" appears once or three times usually confirms the same negative sentiment. Binary presence keeps features balanced across short and long documents and avoids skewing probabilities with repetition."
       },
       {
-        "id": "u4-02-rq2",
+        "id": "u2-07-rq2",
         "question": "Why would a bag-of-words feature extractor perform poorly on sentence-boundary detection for \".\" in \"Dr. Rao arrived at 5 p.m. She started the lab.\"?",
         "hint": "Does knowing the bag of words across the whole paragraph tell you whether a specific period ends a sentence?",
         "explanation": "Sentence boundary detection depends on local position and neighboring tokens—such as whether the previous word is a known abbreviation or whether the next token starts with a capital letter.",
@@ -2500,7 +2790,7 @@ const unit2TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u2-08-classification-examples.ipynb",
+      "notebookFilename": "u2-07-supervised-classification-examples.ipynb",
       "primaryLanguage": "python",
       "overview": "Apply a single Naive Bayes classifier across three classic NLP tasks—movie review sentiment (BoW), spam vs ham detection (lexical + surface cues), and sentence boundary disambiguation (context window)—with 100% offline-safe datasets.",
       "cells": [
@@ -2571,7 +2861,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u4-02-ch",
+      "id": "u2-07-ch1",
       "title": "Negation-Aware Sentiment Feature Extractor",
       "problem": "A plain bag-of-words classifier fails on \"This movie was not good.\" because contains(good) is True. Write a negation_features(text, vocab) function that emits contains(NOT_word) whenever a word immediately follows \"not\", \"never\", or \"no\".",
       "input": "A review string and a target vocabulary list.",
@@ -2609,14 +2899,113 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Classifying Text"
+    "moduleTitle": "Module 2: Classifying Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "4 Classic NLP Classification Tasks Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher contrasts feature design across Name Classification, Document Sentiment, POS-in-Context, and Dialogue Act Tagging.",
+        "points": [
+          "Name Classification: subword `last_letter`, `last2`, `prefix2`.",
+          "Document Sentiment: `contains(top_word)` boolean bag-of-words.",
+          "POS-in-Context: `suffix`, `prev_word`, `prev_pos` (sequence history!).",
+          "Dialogue Act Tagging: `prev_act`, `has_qmark`, `first_word`."
+        ],
+        "communicationPrompt": "Tell your neighbor why Name Classification uses character suffixes while Document Sentiment uses word-presence features.",
+        "solution": {
+          "summary": "Feature granularity matches the linguistic level of the task: characters for names, words for documents, and history+context for sequences.",
+          "technicalSteps": [
+            "Match feature family to task granularity."
+          ],
+          "codeOrWorkedExample": "tasks = {\n    \"Name Gender\": \"last1, last2, first2, length\",\n    \"Movie Sentiment\": \"top-2000 word presence\",\n    \"POS-in-Context\": \"word suffixes + prev_word + prev_pos\",\n    \"Dialogue Acts\": \"first_word + ends_qmark + prev_act\"\n}\nfor t, f in tasks.items():\n    print(f\"{t:<16} -> {f}\")",
+          "language": "python",
+          "expectedOutput": "Name Gender      -> last1, last2, first2, length\nMovie Sentiment  -> top-2000 word presence\nPOS-in-Context   -> word suffixes + prev_word + prev_pos\nDialogue Acts    -> first_word + ends_qmark + prev_act",
+          "keyTakeaway": "Effective NLP classification starts by choosing the right feature representation for the task."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Name Suffix Feature Iteration",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class iterate on name-classification features (`last1` -> `last1 + last2 + first1`) and observe accuracy gains.",
+        "points": [
+          "Start with `{'last1': name[-1].lower()}` on a small labeled name list.",
+          "Add `last2 = name[-2:].lower()` and `ends_vowel = name[-1].lower() in 'aeiou'`.",
+          "Pairs test `'Aarav'`, `'Ananya'`, `'Rohan'`, `'Meera'` and inspect extracted dicts.",
+          "Discuss why `last2` captures patterns like `'-na'`, `'-ya'`, `'-an'`."
+        ],
+        "communicationPrompt": "Explain to your partner why `last2` carries more signal than `last1` alone without memorizing the whole name.",
+        "solution": {
+          "summary": "2-character suffixes capture gender/morphological endings while generalizing to unseen names.",
+          "technicalSteps": [
+            "Extract `last1`, `last2`, `ends_vowel`, and `len`."
+          ],
+          "codeOrWorkedExample": "def name_features(name):\n    n = name.lower()\n    return {\"last1\": n[-1:], \"last2\": n[-2:], \"ends_vowel\": n[-1:] in \"aeiou\", \"len\": len(n)}\n\nfor nm in [\"Ananya\", \"Rohan\"]:\n    print(nm, \"->\", name_features(nm))",
+          "language": "python",
+          "expectedOutput": "Ananya -> {'last1': 'a', 'last2': 'ya', 'ends_vowel': True, 'len': 6}\nRohan -> {'last1': 'n', 'last2': 'an', 'ends_vowel': False, 'len': 5}",
+          "keyTakeaway": "Subword n-gram suffixes generalize across unseen names."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: History-Aware Sequence Classifier",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs trace greedy sequence classification where `prev_tag` is passed from step `i-1` to step `i`.",
+        "points": [
+          "Write a loop `history = []` over a 4-word sentence.",
+          "At step `i`, extract `{'word': w, 'prev_tag': history[-1] if history else '<START>'}`.",
+          "Append predicted tag to `history`.",
+          "Discuss in pairs what happens if step `1` predicts the wrong tag (error propagation!)."
+        ],
+        "communicationPrompt": "Explain error propagation in greedy sequence tagging to another pair in 20 seconds.",
+        "solution": {
+          "summary": "Greedy sequence tagging feeds predicted tags forward as features; one early mistake can mislead the next step.",
+          "technicalSteps": [
+            "Maintain `history` list of predicted tags.",
+            "Pass `history[-1]` into `features(tokens, i, history)`."
+          ],
+          "codeOrWorkedExample": "tokens = [\"They\", \"refuse\", \"to\", \"book\"]\nhistory = []\nfor i, w in enumerate(tokens):\n    prev_t = history[-1] if history else \"<START>\"\n    pred = \"VB\" if (prev_t == \"TO\" and w == \"book\") else (\"TO\" if w == \"to\" else \"NN\")\n    history.append(pred)\nprint(list(zip(tokens, history)))",
+          "language": "python",
+          "expectedOutput": "[('They', 'NN'), ('refuse', 'NN'), ('to', 'TO'), ('book', 'VB')]",
+          "keyTakeaway": "Sequential history resolves local ambiguity, though greedy decoding can propagate errors."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Dialogue Act Feature Design",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students design features for 4 dialogue acts (`Greeting`, `Question`, `Statement`, `Thanks`) and test on chat transcripts.",
+        "points": [
+          "Write `dialogue_features(utt, prev_act)`.",
+          "Include `has_qmark`, `has_greeting`, `has_thanks`, `prev_act`, and `word_count`.",
+          "Test on a 4-turn conversation.",
+          "Share your feature dict with a peer."
+        ],
+        "communicationPrompt": "Explain why `'Sure!'` needs `prev_act` to tell if it's an `Answer` or a `Backchannel`.",
+        "solution": {
+          "summary": "Combining surface cues with `prev_act` disambiguates short conversational turns.",
+          "technicalSteps": [
+            "Extract lexical cues + punctuation + `prev_act`."
+          ],
+          "codeOrWorkedExample": "def dialogue_features(utt, prev_act):\n    low = utt.lower()\n    return {\n        \"qmark\": \"?\" in utt,\n        \"greet\": any(g in low for g in [\"hi\", \"hello\"]),\n        \"thanks\": \"thank\" in low,\n        \"prev_act\": prev_act\n    }\nprint(dialogue_features(\"Sure!\", \"Question\"))",
+          "language": "python",
+          "expectedOutput": "{'qmark': False, 'greet': False, 'thanks': False, 'prev_act': 'Question'}",
+          "keyTakeaway": "Conversational history is essential for classifying short utterances."
+        }
+      }
+    ]
   },
   {
-    "id": "u2-09",
+    "id": "u2-08",
     "unitId": "unit-2",
-    "order": 9,
-    "slug": "evaluation",
-    "title": "Evaluation",
+    "order": 8,
+    "slug": "evaluation-of-classifiers",
+    "title": "Evaluation of Classifiers",
     "subtitle": "Accuracy, confusion matrices, precision, recall, F1-score, and cross-validation",
     "track": "python",
     "estimatedMinutes": 55,
@@ -2638,7 +3027,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "The right metric depends on which error costs more in the real world."
     },
     "relatedPracticals": [
-      "experiment-11"
+      "experiment-10"
     ],
     "background": {
       "summary": "Once a classifier predicts labels on held-out data, we need rigorous metrics to judge whether it actually works. Bird, Klein & Loper Chapter 6 emphasizes moving beyond simple accuracy by inspecting the confusion matrix, calculating precision, recall, and F-measure (F1), selecting an appropriate test set size, and using cross-validation when labeled data is scarce.",
@@ -2695,21 +3084,21 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u4-03-rq1",
+        "id": "u2-08-rq1",
         "question": "Why does F1 use the harmonic mean (2PR / (P+R)) instead of the ordinary arithmetic mean ((P+R) / 2)?",
         "hint": "Calculate both means for a model with Precision = 1.00 and Recall = 0.02.",
         "explanation": "The arithmetic mean rewards extreme imbalance (0.51), whereas the harmonic mean pulls strongly toward the smaller number (0.04), ensuring high F1 requires both precision and recall to be strong.",
         "sampleAnswer": "With P = 1.00 and R = 0.02, the arithmetic mean is 0.51 (looks mediocre), but the harmonic mean F1 is only 0.039 (accurately exposes that the model misses 98% of real positives)."
       },
       {
-        "id": "u4-03-rq2",
+        "id": "u2-08-rq2",
         "question": "For a suicide-risk or fraud-alert NLP detector, would you prioritize higher recall or higher precision? Explain the tradeoff.",
         "hint": "Compare the cost of missing a genuine alert versus asking a human reviewer to check a false alarm.",
         "explanation": "When missing a true positive has severe human or financial consequences, engineers prioritize high recall and use human review to handle extra false positives.",
         "sampleAnswer": "Prioritize higher recall so true emergencies are rarely missed, even if it produces more false positives for human moderators to triage. Conversely, for auto-deleting emails permanently without user review, precision must be very high."
       },
       {
-        "id": "u4-03-rq3",
+        "id": "u2-08-rq3",
         "question": "When is k-fold cross-validation especially valuable compared to a single 80/20 train-test split?",
         "hint": "Think about a dataset with only 100 labeled examples where 20 test items might happen to be unusually easy or unusually hard.",
         "explanation": "A single small split has high sampling variance. Rotating k folds tests every example once and reports both the average score and its spread.",
@@ -2819,7 +3208,7 @@ const unit2TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u2-09-evaluation.ipynb",
+      "notebookFilename": "u2-08-evaluation-of-classifiers.ipynb",
       "primaryLanguage": "python",
       "overview": "Implement accuracy, majority-class baseline, confusion matrix, precision, recall, F1, macro-F1, and 5-fold cross-validation in pure Python so every number is transparent and reproducible offline.",
       "cells": [
@@ -2890,7 +3279,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u4-03-ch",
+      "id": "u2-08-ch1",
       "title": "Classification Report Generator",
       "problem": "Write a Python function classification_summary(gold, pred) that prints precision, recall, F1, support (number of true examples), macro-F1, and weighted-F1 for any multi-class prediction list.",
       "input": "Two equal-length lists of string class labels: gold and pred.",
@@ -2928,12 +3317,114 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Classifying Text"
+    "moduleTitle": "Module 2: Classifying Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Accuracy Paradox, Precision, Recall & F1 Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates how a dummy classifier scores 97% accuracy on imbalanced data while having 0% F1 on the minority class.",
+        "points": [
+          "Project 1,000 emails: 970 Ham, 30 Spam.",
+          "Compute Dummy (`predict Ham`) Accuracy = 97%, Precision = 0, Recall = 0, F1 = 0.",
+          "Derive `Precision = TP / (TP + FP)`, `Recall = TP / (TP + FN)`, and harmonic mean `F1 = 2*P*R / (P + R)`.",
+          "Explain why harmonic mean penalizes extreme imbalance between P and R (unlike arithmetic mean)."
+        ],
+        "communicationPrompt": "Tell your neighbor why arithmetic mean `(1.0 + 0.0)/2 = 0.50` is misleading compared to harmonic mean `F1 = 0.0`.",
+        "solution": {
+          "summary": "Precision, Recall, and F1 expose minority-class failures hidden by raw Accuracy.",
+          "technicalSteps": [
+            "Compute `TP, FP, FN, TN`.",
+            "Compute `P`, `R`, and `F1 = 2*P*R / (P+R)`."
+          ],
+          "codeOrWorkedExample": "tp, fp, fn = 28, 40, 2\np = tp / (tp + fp)\nr = tp / (tp + fn)\nf1 = 2 * p * r / (p + r)\nprint(f\"Precision={p:.3f}, Recall={r:.3f}, F1={f1:.3f}\")",
+          "language": "python",
+          "expectedOutput": "Precision=0.412, Recall=0.933, F1=0.571",
+          "keyTakeaway": "Never rely on raw Accuracy alone for imbalanced classification."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Confusion Matrix & Cross-Validation",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class compute a 3-class confusion matrix and Macro-F1 together; pairs verify every cell.",
+        "points": [
+          "Given `gold = ['A','A','B','B','C','C']` and `pred = ['A','B','B','B','C','A']`.",
+          "Build the 3x3 confusion matrix using `Counter`.",
+          "Compute per-class Precision, Recall, F1, and average them (Macro-F1).",
+          "Discuss why K-fold cross-validation (`K=5`) gives a more reliable estimate than a single small split."
+        ],
+        "communicationPrompt": "Explain to your partner the difference between Macro-F1 (treats all classes equally) and Micro-F1 (weights by class frequency).",
+        "solution": {
+          "summary": "Macro-F1 averages per-class F1 equally, ensuring rare classes matter just as much as frequent ones.",
+          "technicalSteps": [
+            "Compute `TP, FP, FN` per class.",
+            "Average class F1 scores."
+          ],
+          "codeOrWorkedExample": "gold = [\"A\",\"A\",\"B\",\"B\",\"C\",\"C\"]\npred = [\"A\",\"B\",\"B\",\"B\",\"C\",\"A\"]\nf1s = []\nfor cls in [\"A\", \"B\", \"C\"]:\n    tp = sum(1 for g, p in zip(gold, pred) if g == cls and p == cls)\n    fp = sum(1 for g, p in zip(gold, pred) if g != cls and p == cls)\n    fn = sum(1 for g, p in zip(gold, pred) if g == cls and p != cls)\n    p = tp / (tp + fp) if (tp + fp) else 0\n    r = tp / (tp + fn) if (tp + fn) else 0\n    f1 = 2 * p * r / (p + r) if (p + r) else 0\n    f1s.append(f1)\n    print(f\"Class {cls}: P={p:.2f} R={r:.2f} F1={f1:.2f}\")\nprint(f\"Macro-F1: {sum(f1s)/3:.2f}\")",
+          "language": "python",
+          "expectedOutput": "Class A: P=0.50 R=0.50 F1=0.50\nClass B: P=0.67 R=1.00 F1=0.80\nClass C: P=1.00 R=0.50 F1=0.67\nMacro-F1: 0.66",
+          "keyTakeaway": "Macro-F1 surfaces weak performance on rare classes."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Threshold Tuning for High-Recall Medical Triage",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs sweep probability thresholds `0.2..0.8` to see how Recall and Precision trade off in medical vs spam tasks.",
+        "points": [
+          "Given predicted probabilities `[0.9, 0.7, 0.45, 0.35, 0.1]` and gold `[1, 1, 1, 0, 0]`.",
+          "Evaluate thresholds `0.5` vs `0.4`.",
+          "Observe how lowering threshold to `0.4` raises Recall from `0.67` to `1.00`!",
+          "Debate in pairs: When is high Recall worth extra False Positives?"
+        ],
+        "communicationPrompt": "Give one domain requiring high Recall (e.g., cancer screening) and one requiring high Precision (e.g., auto-deleting spam).",
+        "solution": {
+          "summary": "Lowering the classification threshold increases Recall at the cost of Precision; domain cost dictates the operating point.",
+          "technicalSteps": [
+            "Convert probabilities `p >= thresh` to `1`, else `0`.",
+            "Compute Precision and Recall."
+          ],
+          "codeOrWorkedExample": "probs = [0.9, 0.7, 0.45, 0.35, 0.1]\ngold  = [1,   1,   1,    0,    0]\nfor th in [0.5, 0.4]:\n    pred = [1 if p >= th else 0 for p in probs]\n    tp = sum(1 for g, p in zip(gold, pred) if g==1 and p==1)\n    fp = sum(1 for g, p in zip(gold, pred) if g==0 and p==1)\n    fn = sum(1 for g, p in zip(gold, pred) if g==1 and p==0)\n    print(f\"th={th}: P={tp/(tp+fp):.2f}, R={tp/(tp+fn):.2f}\")",
+          "language": "python",
+          "expectedOutput": "th=0.5: P=1.00, R=0.67\nth=0.4: P=1.00, R=1.00",
+          "keyTakeaway": "Decision thresholds are a tunable business/safety lever."
+        }
+      },
+      {
+        "level": 4,
+        "title": "5-Fold Cross-Validation Variance Check",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students implement a 5-fold index splitter in Python and report mean ± std accuracy.",
+        "points": [
+          "Write `kfold_indices(n, k=5)` returning `(train_idx, val_idx)` for each fold.",
+          "Simulate 5 fold scores `[0.82, 0.79, 0.85, 0.80, 0.84]` and compute mean and standard deviation.",
+          "Explain why reporting `mean ± std` is more honest than reporting the single best fold.",
+          "Share with a peer."
+        ],
+        "communicationPrompt": "Write 2 sentences explaining why high variance across folds signals an unstable or too-small dataset.",
+        "solution": {
+          "summary": "K-fold cross-validation measures both average performance and variance across splits.",
+          "technicalSteps": [
+            "Partition indices into `k` chunks.",
+            "Compute mean and std across folds."
+          ],
+          "codeOrWorkedExample": "import math\nscores = [0.82, 0.79, 0.85, 0.80, 0.84]\nmean = sum(scores) / len(scores)\nstd = math.sqrt(sum((s - mean)**2 for s in scores) / len(scores))\nprint(f\"5-Fold Accuracy: {mean:.3f} +/- {std:.3f}\")",
+          "language": "python",
+          "expectedOutput": "5-Fold Accuracy: 0.820 +/- 0.023",
+          "keyTakeaway": "Always report mean ± std across folds rather than cherry-picking one split."
+        }
+      }
+    ]
   },
   {
-    "id": "u2-10",
+    "id": "u2-09",
     "unitId": "unit-2",
-    "order": 10,
+    "order": 9,
     "slug": "decision-trees",
     "title": "Decision Trees",
     "subtitle": "Entropy, information gain, recursive splitting, interpretability, and pruning",
@@ -2956,7 +3447,7 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "Decision trees are transparent rulebooks—every prediction can be explained as a short path of if-then questions."
     },
     "relatedPracticals": [
-      "experiment-11"
+      "experiment-10"
     ],
     "background": {
       "summary": "In Bird, Klein & Loper Chapter 6, a decision tree is a simple flowchart that selects labels for input values. Internal nodes represent feature checks (e.g., \"last_letter == a?\"), branches represent feature values, and leaf nodes assign class labels. To build the tree automatically from labeled data, algorithms like ID3/C4.5 start at the root and greedily pick the feature that produces the largest drop in label uncertainty—measured by Shannon entropy and information gain.",
@@ -3008,14 +3499,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u4-04-rq1",
+        "id": "u2-09-rq1",
         "question": "What is the entropy of a node containing 10 spam emails and 0 ham emails? What about 5 spam and 5 ham?",
         "hint": "Recall that entropy measures uncertainty: 0 bits when you are 100% certain, 1 bit for a fair coin flip.",
         "explanation": "A pure node has zero uncertainty (H = 0.0 bits). A balanced binary node has maximum uncertainty (H = 1.0 bit).",
         "sampleAnswer": "For 10 spam / 0 ham, entropy is 0.0 bits because there is no uncertainty left. For 5 spam / 5 ham, entropy is 1.0 bit because predicting the label is as uncertain as flipping a fair coin."
       },
       {
-        "id": "u4-04-rq2",
+        "id": "u2-09-rq2",
         "question": "Why does a decision tree struggle on large-vocabulary bag-of-words text classification compared to Naive Bayes?",
         "hint": "Notice what happens to the number of training documents left after 6 sequential word-presence splits.",
         "explanation": "Every split divides the training data into smaller subsets. In NLP with thousands of sparse words, deep branches run out of training examples quickly and memorize noise.",
@@ -3136,7 +3627,7 @@ const unit2TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u2-10-decision-trees.ipynb",
+      "notebookFilename": "u2-09-decision-trees.ipynb",
       "primaryLanguage": "python",
       "overview": "Implement Shannon entropy, information gain, a recursive depth-limited ID3 decision tree, readable pseudocode printing, and a depth-vs-accuracy comparison completely offline.",
       "cells": [
@@ -3207,7 +3698,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u4-04-ch",
+      "id": "u2-09-ch1",
       "title": "Gini Impurity vs Entropy Split Checker",
       "problem": "Decision trees in scikit-learn (CART) often use Gini Impurity instead of Shannon Entropy: Gini(S) = 1 - sum(p_c^2). Write a function gini_gain(items, feature) and verify whether Gini and Entropy choose the same root split on a labeled dataset.",
       "input": "A list of (feature_dict, label) items and a list of feature names.",
@@ -3242,12 +3733,112 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Classifying Text"
+    "moduleTitle": "Module 2: Classifying Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Entropy & Information Gain Root-Split Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher computes Shannon entropy $H(S)$ and Information Gain $IG(S, A)$ live to show how Decision Trees pick the most informative word/feature.",
+        "points": [
+          "Define Entropy $H(S) = -\\sum p_i \\log_2 p_i$ (0 bits = pure, 1 bit = 50/50 coin flip).",
+          "Compute $H(5\\text{ Pos}, 5\\text{ Neg}) = 1.0$ bit.",
+          "Split on feature `has('great')`: Left `(4 Pos, 0 Neg)` -> $H=0$; Right `(1 Pos, 5 Neg)` -> $H=0.650$.",
+          "Compute weighted child entropy `0.4*0 + 0.6*0.65 = 0.39` -> $IG = 1.0 - 0.39 = 0.61$ bits!"
+        ],
+        "communicationPrompt": "Tell your neighbor what `H = 0` means intuitively for a leaf node.",
+        "solution": {
+          "summary": "Information Gain measures how much a feature split reduces label uncertainty (entropy).",
+          "technicalSteps": [
+            "Compute parent entropy $H(S)$.",
+            "Compute weighted sum of child entropies and subtract from $H(S)$."
+          ],
+          "codeOrWorkedExample": "import math\ndef entropy(pos, neg):\n    tot = pos + neg\n    if tot == 0: return 0.0\n    h = 0.0\n    for c in (pos, neg):\n        if c > 0:\n            p = c / tot\n            h -= p * math.log2(p)\n    return h\n\nh_parent = entropy(5, 5)\nh_after = 0.4 * entropy(4, 0) + 0.6 * entropy(1, 5)\nprint(f\"H(parent)={h_parent:.3f}, IG={h_parent - h_after:.3f}\")",
+          "language": "python",
+          "expectedOutput": "H(parent)=1.000, IG=0.610",
+          "keyTakeaway": "Decision trees greedily pick the feature maximizing Information Gain at each node."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Depth Pruning & Overfitting Curve",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class inspect why unpruned trees memorize noise leaves and how `max_depth` regularizes the model.",
+        "points": [
+          "Trace an unpruned tree reaching `depth=10` with 1-sample leaves (100% train accuracy, poor test accuracy).",
+          "Compare `max_depth=2` vs `max_depth=4` vs `unlimited`.",
+          "Pairs verify that limiting depth keeps rules short (`if has('free') -> Spam`) and generalizable.",
+          "Discuss `min_samples_leaf` as an alternative stopping rule."
+        ],
+        "communicationPrompt": "Explain to your partner why a leaf with only 1 training example is likely memorizing noise.",
+        "solution": {
+          "summary": "Pruning (`max_depth`, `min_samples_leaf`) stops splitting when gains reflect sample noise rather than true patterns.",
+          "technicalSteps": [
+            "Set `max_depth` via Dev-Test validation.",
+            "Inspect extracted `if/else` rules."
+          ],
+          "codeOrWorkedExample": "depths = [(1, 0.72, 0.70), (3, 0.88, 0.85), (10, 0.99, 0.74)]\nfor d, tr, te in depths:\n    print(f\"max_depth={d:<2} | train={tr:.2f} | test={te:.2f} | gap={tr-te:.2f}\")",
+          "language": "python",
+          "expectedOutput": "max_depth=1  | train=0.72 | test=0.70 | gap=0.02\nmax_depth=3  | train=0.88 | test=0.85 | gap=0.03\nmax_depth=10 | train=0.99 | test=0.74 | gap=0.25",
+          "keyTakeaway": "Watch the `train - test` gap to pick optimal `max_depth`."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Hand-Computing Information Gain for 2 Features",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs compete to pick the better root split between two candidate features without guessing.",
+        "points": [
+          "Dataset: 6 Spam, 4 Ham (`H=0.971`).",
+          "Feature A: Left `(4 Spam, 0 Ham)`, Right `(2 Spam, 4 Ham)`.",
+          "Feature B: Left `(3 Spam, 2 Ham)`, Right `(3 Spam, 2 Ham)`.",
+          "Spot why Feature B has `IG = 0` immediately without touching a calculator, and verify Feature A with Python."
+        ],
+        "communicationPrompt": "Explain the 5-second shortcut for spotting `IG = 0` to another pair.",
+        "solution": {
+          "summary": "Whenever child class proportions match the parent (`3:2 == 6:4`), entropy doesn't drop and `IG = 0`.",
+          "technicalSteps": [
+            "Check ratio invariance before computing logs."
+          ],
+          "codeOrWorkedExample": "import math\ndef ent(p, n):\n    t = p + n\n    return -sum((c/t)*math.log2(c/t) for c in (p,n) if c>0)\nprint(\"IG(A):\", round(ent(6,4) - (0.4*ent(4,0) + 0.6*ent(2,4)), 3))\nprint(\"IG(B):\", round(ent(6,4) - (0.5*ent(3,2) + 0.5*ent(3,2)), 3))",
+          "language": "python",
+          "expectedOutput": "IG(A): 0.42\nIG(B): 0.0",
+          "keyTakeaway": "Ratio-preserving splits yield zero Information Gain."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Decision Tree Rules vs. Vocabulary Size Reflection",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students analyze why Decision Trees struggle on 10,000-word vocabularies compared to Naive Bayes.",
+        "points": [
+          "Note that each tree node tests only ONE feature at a time, splitting data into smaller subsets.",
+          "Calculate how many samples remain after 6 binary splits on a 500-doc dataset (`500 / 2^6 ≈ 7` docs!).",
+          "Write a 3-sentence explanation of why Decision Trees suffer data fragmentation on high-dimensional text.",
+          "Share with a peer."
+        ],
+        "communicationPrompt": "Explain 'data fragmentation' in Decision Trees to a classmate in 20 seconds.",
+        "solution": {
+          "summary": "Recursive partitioning fragments training data exponentially with depth, starving lower nodes of samples in high-dimensional NLP.",
+          "technicalSteps": [
+            "Compare $N / 2^d$ sample decay vs Naive Bayes' additive evidence across all words."
+          ],
+          "codeOrWorkedExample": "N = 500\nfor d in range(1, 8):\n    print(f\"Depth {d}: avg samples per leaf ~ {N / (2**d):.1f}\")",
+          "language": "python",
+          "expectedOutput": "Depth 1: avg samples per leaf ~ 250.0\nDepth 2: avg samples per leaf ~ 125.0\nDepth 3: avg samples per leaf ~ 62.5\nDepth 4: avg samples per leaf ~ 31.2\nDepth 5: avg samples per leaf ~ 15.6\nDepth 6: avg samples per leaf ~ 7.8\nDepth 7: avg samples per leaf ~ 3.9",
+          "keyTakeaway": "Decision Trees excel on small, dense feature sets; Naive Bayes/MaxEnt scale better to large vocabularies."
+        }
+      }
+    ]
   },
   {
-    "id": "u2-11",
+    "id": "u2-10",
     "unitId": "unit-2",
-    "order": 11,
+    "order": 10,
     "slug": "naive-bayes-classifiers",
     "title": "Naive Bayes Classifiers",
     "subtitle": "Bayes theorem, conditional independence, log-probabilities, Laplace smoothing, and double counting",
@@ -3271,7 +3862,8 @@ const unit2TopicsBase: TopicContent[] = [
       "keyTakeaway": "Even though the independence assumption is \"naive\" for language, Naive Bayes is fast, data-efficient, and remarkably accurate for text classification."
     },
     "relatedPracticals": [
-      "experiment-11"
+      "experiment-05",
+      "experiment-10"
     ],
     "background": {
       "summary": "In Bird, Klein & Loper Chapter 6, Naive Bayes is the foundational probabilistic text classifier. Every feature contributes an independent \"vote\" about which label matches an input. Using Bayes theorem, the model combines the prior probability of each label P(label) with the likelihood of each observed feature given that label P(f_i | label). Working in log space turns products into numerically safe sums, and Laplace smoothing ensures rare or unseen features never collapse a class score to zero.",
@@ -3323,14 +3915,14 @@ const unit2TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u4-05-rq1",
+        "id": "u2-10-rq1",
         "question": "If a test email contains a brand-new word \"cryptobonus\" never seen in training ham or spam, what happens in an unsmoothed Naive Bayes classifier?",
         "hint": "What is 0.9 * 0.8 * 0.0 * 0.7?",
         "explanation": "Without smoothing, P(\"cryptobonus\" | c) = 0 for every class, wiping out all other informative clues in the email and forcing an arbitrary tie or crash in log(0).",
         "sampleAnswer": "In an unsmoothed model, the likelihood of the unseen word is 0, which turns the entire class product into 0 (or math.log(0) ValueError). Laplace smoothing assigns a small positive probability so the remaining known words still decide the class."
       },
       {
-        "id": "u4-05-rq2",
+        "id": "u2-10-rq2",
         "question": "Why can Naive Bayes still pick the correct class label even when its predicted probabilities (like 0.9998 vs 0.0002) are badly overconfident?",
         "hint": "Compare classification decision (argmax) with exact probability calibration.",
         "explanation": "Naive Bayes only needs the true class to have the highest relative score to make the right argmax prediction. Correlated words push the score further in the same direction, hurting calibration without necessarily flipping the winner.",
@@ -3460,7 +4052,7 @@ const unit2TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u2-11-naive-bayes-classifiers.ipynb",
+      "notebookFilename": "u2-10-naive-bayes-classifiers.ipynb",
       "primaryLanguage": "python",
       "overview": "Implement Multinomial Naive Bayes from scratch with log-probabilities, Laplace smoothing, log-sum-exp normalization, OOV testing, and a double-counting experiment—all 100% offline.",
       "cells": [
@@ -3531,7 +4123,7 @@ const unit2TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u4-05-ch",
+      "id": "u2-10-ch1",
       "title": "Naive Bayes Prior Sensitivity Experiment",
       "problem": "Suppose a spam classifier is deployed in a company where only 10% of incoming emails are spam (prior P(spam)=0.10, P(ham)=0.90). Write a function posterior_with_prior(prior_spam, p_words_given_spam, p_words_given_ham) that shows how shifting the prior changes the posterior for identical email words.",
       "input": "A float prior_spam in (0, 1) and two floats representing word likelihood products.",
@@ -3567,642 +4159,105 @@ const unit2TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Classifying Text"
-  },
-  {
-    "id": "u2-12",
-    "unitId": "unit-2",
-    "order": 12,
-    "slug": "maximum-entropy-classifiers",
-    "title": "Maximum Entropy Classifiers",
-    "subtitle": "Discriminative log-linear models, feature weights, softmax, and Naive Bayes vs MaxEnt",
-    "track": "python",
-    "estimatedMinutes": 55,
-    "coMapping": [
-      "CO5",
-      "CO6"
-    ],
-    "bloomLevel": "Analyze",
-    "learningObjectives": [
-      "Explain the Principle of Maximum Entropy: choose the most uniform distribution consistent with observed feature constraints.",
-      "Contrast generative Naive Bayes with discriminative Maximum Entropy (Logistic Regression) classifiers.",
-      "Compute class probabilities using weighted feature sums and the softmax function.",
-      "Analyze how MaxEnt avoids double counting correlated features by learning shared weights via gradient ascent/descent."
-    ],
-    "analogy": {
-      "title": "Fair Team Scoring Without Double Counting",
-      "everydayExample": "In Naive Bayes, if two identical twins sit on a judging panel, their shared opinion gets counted twice. In Maximum Entropy, an auditor adjusts each judge’s voting weight so that correlated twins split the weight fairly and the total score matches real outcomes.",
-      "nlpMapping": "MaxEnt assigns a learned weight w_i to every (feature, class) pair and optimizes weights jointly so predicted probabilities match empirical feature expectations—making no independence assumption.",
-      "keyTakeaway": "MaxEnt (Multinomial Logistic Regression) trades Naive Bayes’ one-pass training speed for better calibration when features overlap or correlate."
-    },
-    "relatedPracticals": [
-      "experiment-11"
-    ],
-    "background": {
-      "summary": "In Bird, Klein & Loper Chapter 6, the Maximum Entropy (MaxEnt) classifier—widely known in modern ML as Multinomial Logistic Regression—is a discriminative counterpart to Naive Bayes. Instead of assuming features are conditionally independent, MaxEnt finds the probability distribution with the highest entropy (least unwarranted bias) among all distributions whose expected feature values match the training data. Practically, it learns a vector of feature weights w and scores each class via a softmax over weighted sums.",
-      "keyPoints": [
-        "Discriminative vs Generative: Naive Bayes models P(x, y) = P(y)P(x|y); MaxEnt models P(y | x) directly.",
-        "Maximum Entropy Principle: stay as uncertain (uniform) as possible about anything not forced by the observed training evidence.",
-        "No independence assumption: overlapping features like (\"ends_in_a\", \"ends_in_ya\", \"ends_in_vowel\") share learned weights instead of double counting.",
-        "Optimization requires iterative training (such as gradient ascent on log-likelihood, L-BFGS, or IIS/GIS in NLTK)—slower to train than Naive Bayes, fast at inference.",
-        "L2 regularization prevents feature weights from growing huge and overfitting rare training features."
-      ],
-      "terminology": [
-        {
-          "term": "Discriminative Model",
-          "definition": "A classifier that directly models the conditional probability P(label | features) rather than modeling how features are generated."
-        },
-        {
-          "term": "Joint Feature Function f_i(x, y)",
-          "definition": "A binary or numeric function returning 1 when a specific input clue occurs with a specific candidate class y, and 0 otherwise."
-        },
-        {
-          "term": "Softmax Function",
-          "definition": "Converts arbitrary real-valued class scores (logits) into a valid probability distribution in (0, 1) summing to 1."
-        },
-        {
-          "term": "L2 Regularization",
-          "definition": "Adding a penalty lambda * ||w||^2 to discourage extreme feature weights and improve generalization on unseen data."
-        },
-        {
-          "term": "Cross-Entropy Loss",
-          "definition": "The negative log-likelihood objective minimized during MaxEnt/Logistic Regression training: -log P(y_true | x)."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Real linguistic features are almost always correlated: \"free\" overlaps with \"has_currency\", and \"ends_with_tion\" overlaps with \"ends_with_ion\". MaxEnt learns weights that account for those correlations cleanly, yielding well-calibrated probabilities essential for downstream ranking and human-in-the-loop review.",
-      "realWorldHook": "Modern neural classifiers and LLMs end with the exact same linear-weights + softmax head that powers a Maximum Entropy classifier—understanding MaxEnt gives you the mathematical bridge from classical NLP to deep learning.",
-      "careerRelevance": "Logistic Regression / MaxEnt is arguably the single most widely deployed tabular and text classifier in industry thanks to its speed, convex global optimum, interpretability, and calibrated probabilities."
-    },
-    "problemStatement": {
-      "statement": "Implement a regularized Maximum Entropy (Multinomial Logistic Regression) classifier from scratch using gradient descent on cross-entropy loss. Train it on a dataset containing intentionally duplicated/correlated features, and contrast its calibrated probabilities and learned weights directly against Naive Bayes.",
-      "inputs": "Labeled feature dictionaries containing overlapping clues (e.g., both \"free\" and \"free_dup\" indicating the same signal).",
-      "expectedOutput": "Training loss curve across epochs, learned feature weights showing weight-sharing across correlated features, and side-by-side probability comparison with Naive Bayes.",
-      "keyChallenges": [
-        "Preventing exp() overflow inside softmax by subtracting max(logits).",
-        "Choosing an appropriate learning rate and L2 regularization strength.",
-        "Updating weights strictly from training gradients (predicted_prob - gold_one_hot).",
-        "Explaining why Naive Bayes overestimates confidence on duplicated features while MaxEnt splits weight."
-      ]
-    },
-    "reflexiveQuestions": [
+    "moduleTitle": "Module 2: Classifying Text",
+    "activities": [
       {
-        "id": "u4-06-rq1",
-        "question": "What is the conceptual difference between a generative model (Naive Bayes) and a discriminative model (MaxEnt)?",
-        "hint": "Ask which probability each model directly estimates during training.",
-        "explanation": "Generative models estimate how each class generates features P(x | y) and invert with Bayes rule. Discriminative models directly estimate the decision boundary P(y | x).",
-        "sampleAnswer": "Naive Bayes asks: \"If this email is spam, how likely is it to contain these words?\" (P(x | y)). MaxEnt asks directly: \"Given these words, how likely is this email to be spam?\" (P(y | x))."
-      },
-      {
-        "id": "u4-06-rq2",
-        "question": "Why do we subtract max(logits) before calling math.exp() inside the softmax function?",
-        "hint": "What happens in Python when you compute math.exp(1000)?",
-        "explanation": "Softmax is shift-invariant: adding or subtracting any constant from every logit cancels out in the numerator and denominator, while keeping exponents <= 0 prevents OverflowError.",
-        "sampleAnswer": "Subtracting max(logits) ensures the largest exponent is exp(0) = 1.0 and all others are in (0, 1], preventing numerical overflow while producing the exact same probabilities."
-      }
-    ],
-    "methodology": {
-      "overview": "MaxEnt assigns a weight vector per class, computes logits z_c = b_c + sum(w_{c,f} * x_f), normalizes via softmax to obtain P(c | x), and iteratively updates weights to reduce regularized cross-entropy loss across training epochs.",
-      "algorithmSteps": [
-        "Initialize class biases b_c = 0 and feature weights w_{c, f} = 0 for every class and feature.",
-        "For each epoch and training example (feats, gold_label): compute class logits z_c = b_c + sum(w_{c,f}).",
-        "Apply numerically stable softmax to obtain predicted probabilities p_c = P(c | feats).",
-        "Compute gradient error (p_c - 1) if c == gold_label else p_c for each class c.",
-        "Update weights via gradient descent with L2 decay: w_{c,f} -= lr * (error_c + l2 * w_{c,f}).",
-        "Monitor average cross-entropy loss to verify smooth convergence."
-      ],
-      "mathRepresentation": {
-        "formula": "P(y \\mid x) = \\frac{\\exp\\left(\\sum_i w_i f_i(x, y)\\right)}{\\sum_{y' \\in C} \\exp\\left(\\sum_i w_i f_i(x, y')\\right)}",
-        "explanation": "Each candidate class y receives a linear score formed by summing weighted active features. Softmax exponentiates and normalizes those scores so they lie in (0, 1) and sum to 1.",
-        "variables": [
-          {
-            "symbol": "P(y \\mid x)",
-            "meaning": "Discriminative conditional probability of class y given input x"
-          },
-          {
-            "symbol": "f_i(x, y)",
-            "meaning": "Joint feature function linking input clue i with class y"
-          },
-          {
-            "symbol": "w_i",
-            "meaning": "Learned real-valued weight for feature f_i"
-          },
-          {
-            "symbol": "C",
-            "meaning": "Set of all possible output class labels"
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "1. Active Features",
-          "input": "{\"has_free\": 1, \"has_free_dup\": 1, \"has_meeting\": 0}",
-          "operation": "Look up weights per class",
-          "output": "spam weights: [+1.1, +1.1, -0.8]"
-        },
-        {
-          "stage": "2. Class Logits",
-          "input": "Active weights + bias",
-          "operation": "Sum w * x + b",
-          "output": "z(spam) = +2.20, z(ham) = -2.20"
-        },
-        {
-          "stage": "3. Stable Softmax",
-          "input": "[+2.20, -2.20]",
-          "operation": "Subtract max (+2.20), exp, normalize",
-          "output": "P(spam)=0.988, P(ham)=0.012"
-        },
-        {
-          "stage": "4. Weight Update",
-          "input": "gold=spam, pred=0.988",
-          "operation": "Gradient step (p - y_true)",
-          "output": "Small update proportional to remaining error"
-        }
-      ],
-      "diagram": {
-        "title": "Naive Bayes vs Maximum Entropy Comparison",
-        "caption": "Key architectural and practical differences between the two flagship probabilistic NLP classifiers.",
-        "type": "table",
-        "tableHeaders": [
-          "Dimension",
-          "Naive Bayes",
-          "Maximum Entropy (LogReg)"
+        "level": 1,
+        "title": "Bayes' Theorem, Laplace Smoothing & Log-Space Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher derives Naive Bayes classification, exposes zero-count collapse on unseen words, and fixes it with Laplace smoothing + log-sum.",
+        "points": [
+          "Write $P(c \\mid d) \\propto P(c) \\prod_i P(w_i \\mid c)$.",
+          "Show how one unseen word (`count=0`) zeroes the entire product!",
+          "Add Laplace smoothing: $P(w \\mid c) = \\frac{\\text{count}(w,c) + 1}{N_c + |V|}$.",
+          "Convert product to sum in log-space to prevent float64 underflow."
         ],
-        "tableRows": [
-          [
-            "Model Family",
-            "Generative: P(y) P(x|y)",
-            "Discriminative: P(y|x)"
+        "communicationPrompt": "Tell your neighbor why `+ |V|` MUST appear in the denominator of Laplace smoothing.",
+        "solution": {
+          "summary": "Adding `1` to every word in vocabulary `|V|` adds `|V|` total pseudo-counts, preserving valid probability normalization.",
+          "technicalSteps": [
+            "Compute `log P(c) + sum(log((count(w,c)+1)/(N_c + |V|)))`."
           ],
-          [
-            "Feature Independence",
-            "Assumes conditional independence",
-            "No independence assumption"
+          "codeOrWorkedExample": "import math\nvocab_size = 5\npos_counts = {\"good\": 3, \"fast\": 2} # N_pos = 5\n# Unseen word \"stellar\": count=0\np_stellar_pos = (0 + 1) / (5 + vocab_size)\nprint(f\"Smoothed P(stellar|pos) = {p_stellar_pos:.3f}, log = {math.log(p_stellar_pos):.3f}\")",
+          "language": "python",
+          "expectedOutput": "Smoothed P(stellar|pos) = 0.100, log = -2.303",
+          "keyTakeaway": "Laplace smoothing + log-space eliminates both zero-collapse and floating-point underflow."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Pure-Python Naive Bayes Predictor",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class code a complete Multinomial Naive Bayes predictor in 15 lines of pure Python; pairs test unseen words.",
+        "points": [
+          "Count class priors `P(c)` and word counts per class.",
+          "Compute `score(doc, c)` in log-space with `alpha=1.0`.",
+          "Pairs test `'stellar fast phone'` (contains unseen `'stellar'`) and verify prediction is `'pos'`.",
+          "Inspect most informative words via `P(w|pos) / P(w|neg)` ratio."
+        ],
+        "communicationPrompt": "Explain to your partner what `P(w|pos) / P(w|neg) = 8.0` tells us about word `w`.",
+        "solution": {
+          "summary": "Likelihood ratios rank the most discriminative words for each class cleanly.",
+          "technicalSteps": [
+            "Fit `Counter` per class and compute `V = len(all_vocab)`.",
+            "Predict `max(classes, key=score)`."
           ],
-          [
-            "Correlated Features",
-            "May double-count & overconfidently spike",
-            "Splits weight cleanly across features"
+          "codeOrWorkedExample": "import math\nfrom collections import Counter\n\npos = Counter(\"good fast reliable good\".split())\nneg = Counter(\"slow broken bad\".split())\nV = len(set(pos) | set(neg))\n\ndef log_prob(doc, c_counts):\n    tot = sum(c_counts.values()) + V\n    return sum(math.log((c_counts[w] + 1) / tot) for w in doc.split())\n\nq = \"stellar fast\"\nprint(\"pos:\", round(log_prob(q, pos), 2), \"neg:\", round(log_prob(q, neg), 2))",
+          "language": "python",
+          "expectedOutput": "pos: -4.16 neg: -4.61",
+          "keyTakeaway": "Multinomial Naive Bayes is fast, transparent, and strong on bag-of-words text."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: The Correlated-Feature Double-Counting Trap",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs test what happens to Naive Bayes posteriors when duplicate/correlated features are added.",
+        "points": [
+          "Suppose `'excellent'` has likelihood ratio `5:1` for `pos`.",
+          "Add redundant features `has('excellent')`, `has_lower('excellent')`, `has_stem('excell')`—all firing together!",
+          "Compute the combined ratio: `5 * 5 * 5 = 125:1` instead of `5:1`!",
+          "Discuss in pairs why this makes Naive Bayes probabilities overconfident (`0.99+`)."
+        ],
+        "communicationPrompt": "Explain to another pair why Naive Bayes often still gets the right *class* even when its *probabilities* are poorly calibrated.",
+        "solution": {
+          "summary": "Correlated features multiply the same evidence multiple times under Naive Bayes' independence assumption, skewing probability calibration.",
+          "technicalSteps": [
+            "Demonstrate exponential ratio inflation (`r^k`) on `k` redundant features."
           ],
-          [
-            "Training Speed",
-            "Very fast (single counting pass)",
-            "Iterative optimization (epochs)"
+          "codeOrWorkedExample": "ratio = 5.0\nfor k in [1, 2, 3]:\n    p_pos = (ratio**k) / (1 + ratio**k)\n    print(f\"k={k} redundant features -> odds={ratio**k:.0f}:1, P(pos)={p_pos:.4f}\")",
+          "language": "python",
+          "expectedOutput": "k=1 redundant features -> odds=5:1, P(pos)=0.8333\nk=2 redundant features -> odds=25:1, P(pos)=0.9615\nk=3 redundant features -> odds=125:1, P(pos)=0.9921",
+          "keyTakeaway": "Avoid feeding redundant/highly correlated features into Naive Bayes when calibrated probabilities matter."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Tuning Laplace Alpha on Dev-Test",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students test `alpha` in `[0.01, 0.1, 1.0, 5.0]` and explain when smaller vs larger smoothing helps.",
+        "points": [
+          "Compare `alpha = 0.01` vs `1.0` vs `5.0` on a small noisy text set.",
+          "Observe how `alpha = 5.0` over-smooths (washes out real word differences toward uniform).",
+          "Observe how `alpha = 0.01` trusts rare counts more sharply.",
+          "Share your optimal `alpha` with a classmate."
+        ],
+        "communicationPrompt": "Write 2 sentences explaining why `alpha -> infinity` turns Naive Bayes into a pure class-prior classifier.",
+        "solution": {
+          "summary": "As `alpha` grows, `(count + alpha) / (N + alpha*|V|)` approaches `1/|V|` for every word, erasing lexical signal.",
+          "technicalSteps": [
+            "Sweep `alpha` values and measure probability sharpness."
           ],
-          [
-            "Probability Calibration",
-            "Often overly extreme near 0 or 1",
-            "Well-calibrated with L2 regularization"
-          ]
-        ]
+          "codeOrWorkedExample": "for alpha in [0.01, 1.0, 100.0]:\n    p_seen = (3 + alpha) / (5 + 5 * alpha)\n    p_unseen = (0 + alpha) / (5 + 5 * alpha)\n    print(f\"alpha={alpha:<5} -> P(seen)={p_seen:.3f}, P(unseen)={p_unseen:.3f}\")",
+          "language": "python",
+          "expectedOutput": "alpha=0.01  -> P(seen)=0.596, P(unseen)=0.002\nalpha=1.0   -> P(seen)=0.400, P(unseen)=0.100\nalpha=100.0 -> P(seen)=0.204, P(unseen)=0.198",
+          "keyTakeaway": "Tune `alpha` on Dev-Test; `0.1` to `1.0` is typical for text."
+        }
       }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Search Ranking & Ads CTR",
-        "application": "Predicting click-through probabilities across overlapping query/user features",
-        "impact": "Well-calibrated probabilities directly feed revenue auctions and ranking formulas."
-      },
-      {
-        "domain": "Named Entity & POS Tagging",
-        "application": "Maximum Entropy Markov Models (MEMMs) combining rich overlapping context clues",
-        "impact": "Smoothly blends suffix, shape, capitalization, and neighbor features without double counting."
-      },
-      {
-        "domain": "Enterprise Text Classification",
-        "application": "L2-regularized Logistic Regression for multi-class support routing",
-        "impact": "Easy to inspect per-class positive/negative feature weights during error analysis."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u2-12-maximum-entropy-classifiers.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Train a pure-Python L2-regularized Maximum Entropy (Logistic Regression) classifier via gradient descent, verify cross-entropy convergence, inspect learned weights, and prove it avoids Naive Bayes double counting.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Dataset with Intentionally Correlated Features",
-          "language": "python",
-          "code": "import math\n\n# Notice 'has_free' and 'has_free_dup' are perfectly correlated duplicates!\ntrain_data = [\n    ({'has_free': 1, 'has_free_dup': 1, 'has_excl': 1, 'has_meeting': 0}, 'spam'),\n    ({'has_free': 1, 'has_free_dup': 1, 'has_excl': 0, 'has_meeting': 0}, 'spam'),\n    ({'has_free': 1, 'has_free_dup': 1, 'has_excl': 1, 'has_meeting': 0}, 'spam'),\n    ({'has_free': 0, 'has_free_dup': 0, 'has_excl': 1, 'has_meeting': 0}, 'spam'),\n    ({'has_free': 0, 'has_free_dup': 0, 'has_excl': 0, 'has_meeting': 1}, 'ham'),\n    ({'has_free': 0, 'has_free_dup': 0, 'has_excl': 0, 'has_meeting': 1}, 'ham'),\n    ({'has_free': 0, 'has_free_dup': 0, 'has_excl': 1, 'has_meeting': 1}, 'ham'),\n    ({'has_free': 0, 'has_free_dup': 0, 'has_excl': 0, 'has_meeting': 0}, 'ham'),\n]\nprint('Training examples:', len(train_data))",
-          "explanation": "Includes an intentionally duplicated feature (\"has_free_dup\" == \"has_free\") to test how MaxEnt handles correlated inputs.",
-          "expectedOutput": "Training examples: 8"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Implement Numerically Stable Softmax",
-          "language": "python",
-          "code": "def softmax(logits):\n    m = max(logits.values())\n    exps = {lbl: math.exp(val - m) for lbl, val in logits.items()}\n    z = sum(exps.values())\n    return {lbl: val / z for lbl, val in exps.items()}\n\nprint('Normal logits :', {k: round(v, 3) for k, v in softmax({'spam': 1.5, 'ham': -0.5}).items()})\nprint('Huge logits   :', {k: round(v, 3) for k, v in softmax({'spam': 1001.5, 'ham': 999.5}).items()})",
-          "explanation": "Verifies shift-invariance: shifting both logits by +1000 yields identical probabilities with zero overflow.",
-          "expectedOutput": "Normal logits : {'spam': 0.881, 'ham': 0.119}\nHuge logits   : {'spam': 0.881, 'ham': 0.119}"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Build the MaxEnt (Logistic Regression) Classifier",
-          "language": "python",
-          "code": "class MaxEntClassifier:\n    def __init__(self, lr=0.25, l2=0.02, epochs=60):\n        self.lr = lr\n        self.l2 = l2\n        self.epochs = epochs\n        self.labels = []\n        self.weights = {}\n        self.bias = {}\n        self.loss_history = []\n\n    def predict_proba(self, feats):\n        logits = {}\n        for c in self.labels:\n            s = self.bias[c]\n            for f, val in feats.items():\n                s += self.weights[c].get(f, 0.0) * val\n            logits[c] = s\n        return softmax(logits)\n\n    def predict(self, feats):\n        p = self.predict_proba(feats)\n        return max(p, key=p.get)\n\n    def fit(self, data):\n        self.labels = sorted(set(lbl for _, lbl in data))\n        all_feats = sorted(set(f for feats, _ in data for f in feats))\n        self.weights = {c: {f: 0.0 for f in all_feats} for c in self.labels}\n        self.bias = {c: 0.0 for c in self.labels}\n        self.loss_history = []\n\n        for _ in range(self.epochs):\n            total_loss = 0.0\n            for feats, gold in data:\n                probs = self.predict_proba(feats)\n                total_loss += -math.log(max(probs[gold], 1e-12))\n                for c in self.labels:\n                    err = probs[c] - (1.0 if c == gold else 0.0)\n                    self.bias[c] -= self.lr * err\n                    for f, val in feats.items():\n                        grad = err * val + self.l2 * self.weights[c][f]\n                        self.weights[c][f] -= self.lr * grad\n            self.loss_history.append(total_loss / len(data))\n        return self\n\nmodel = MaxEntClassifier(lr=0.25, l2=0.02, epochs=60).fit(train_data)\nprint('Initial loss (epoch 1) :', round(model.loss_history[0], 4))\nprint('Final loss   (epoch 60):', round(model.loss_history[-1], 4))",
-          "explanation": "Trains a discriminative log-linear model via stochastic gradient descent on L2-regularized cross-entropy loss.",
-          "expectedOutput": "Initial loss (epoch 1) : 0.7285\nFinal loss   (epoch 60): 0.1456"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Inspect Learned Feature Weights (Weight Sharing!)",
-          "language": "python",
-          "code": "print('Learned weights for class=spam:')\nfor f, w in sorted(model.weights['spam'].items()):\n    print(f'  {f:<14}: {w:+.4f}')\nprint(f'  {\"bias\":<14}: {model.bias[\"spam\"]:+.4f}')",
-          "explanation": "Notice that \"has_free\" and \"has_free_dup\" learn identical, moderate weights—L2 regularization explicitly splits the credit evenly between them.",
-          "expectedOutput": "Learned weights for class=spam:\n  has_excl      : +1.1243\n  has_free      : +0.9718\n  has_free_dup  : +0.9718\n  has_meeting   : -1.4981\n  bias          : -0.2286"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Compare Training Predictions & Accuracy",
-          "language": "python",
-          "code": "correct = 0\nfor feats, gold in train_data:\n    probs = model.predict_proba(feats)\n    pred = max(probs, key=probs.get)\n    correct += (pred == gold)\n    print(f'gold={gold:<4} pred={pred:<4} P(spam)={probs[\"spam\"]:.3f} | {feats}')\nprint('Train accuracy:', f'{correct / len(train_data):.2%}')",
-          "explanation": "Verifies the trained MaxEnt model achieves clean separation and smooth, well-calibrated probabilities across every example.",
-          "expectedOutput": "gold=spam pred=spam P(spam)=0.945 | {'has_free': 1, 'has_free_dup': 1, 'has_excl': 1, 'has_meeting': 0}\ngold=spam pred=spam P(spam)=0.848 | {'has_free': 1, 'has_free_dup': 1, 'has_excl': 0, 'has_meeting': 0}\ngold=spam pred=spam P(spam)=0.945 | {'has_free': 1, 'has_free_dup': 1, 'has_excl': 1, 'has_meeting': 0}\ngold=spam pred=spam P(spam)=0.710 | {'has_free': 0, 'has_free_dup': 0, 'has_excl': 1, 'has_meeting': 0}\ngold=ham  pred=ham  P(spam)=0.031 | {'has_free': 0, 'has_free_dup': 0, 'has_excl': 0, 'has_meeting': 1}\ngold=ham  pred=ham  P(spam)=0.031 | {'has_free': 0, 'has_free_dup': 0, 'has_excl': 0, 'has_meeting': 1}\ngold=ham  pred=ham  P(spam)=0.090 | {'has_free': 0, 'has_free_dup': 0, 'has_excl': 1, 'has_meeting': 1}\ngold=ham  pred=ham  P(spam)=0.388 | {'has_free': 0, 'has_free_dup': 0, 'has_excl': 0, 'has_meeting': 0}\nTrain accuracy: 100.00%"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Show What Happens When Adding 5 More Duplicate Copies",
-          "language": "python",
-          "code": "def add_dups(data, k):\n    out = []\n    for feats, lbl in data:\n        new_f = dict(feats)\n        for i in range(k):\n            new_f[f'free_copy_{i}'] = feats['has_free']\n        out.append((new_f, lbl))\n    return out\n\nm_dup = MaxEntClassifier(lr=0.25, l2=0.05, epochs=60).fit(add_dups(train_data, 5))\nsample = add_dups(train_data, 5)[1][0]\nprint('Original model P(spam):', round(model.predict_proba(train_data[1][0])['spam'], 3))\nprint('With 5x dups   P(spam):', round(m_dup.predict_proba(sample)['spam'], 3))\nprint('Weight per copy       :', round(m_dup.weights['spam']['has_free'], 4))",
-          "explanation": "Adding 5 extra copies of the exact same feature shrinks each individual copy’s weight so the overall predicted probability stays nearly unchanged!",
-          "expectedOutput": "Original model P(spam): 0.848\nWith 5x dups   P(spam): 0.841\nWeight per copy       : 0.2597"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Effect of L2 Regularization Strength",
-          "language": "python",
-          "code": "for reg in [0.0, 0.05, 0.5]:\n    m_r = MaxEntClassifier(lr=0.25, l2=reg, epochs=60).fit(train_data)\n    max_w = max(abs(w) for w in m_r.weights['spam'].values())\n    print(f'l2={reg:<4} -> max |weight| = {max_w:.3f}')",
-          "explanation": "Higher L2 penalty keeps feature weights smaller and prevents over-reliance on any single feature.",
-          "expectedOutput": "l2=0.0  -> max |weight| = 1.981\nl2=0.05 -> max |weight| = 1.076\nl2=0.5  -> max |weight| = 0.264"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Inspect Convergence Snapshot",
-          "language": "python",
-          "code": "checkpoints = [0, 9, 29, 59]\nfor idx in checkpoints:\n    print(f'Epoch {idx+1:2d}: avg cross-entropy loss = {model.loss_history[idx]:.4f}')",
-          "explanation": "Confirms the convex cross-entropy objective decreases smoothly with training epochs.",
-          "expectedOutput": "Epoch  1: avg cross-entropy loss = 0.7285\nEpoch 10: avg cross-entropy loss = 0.2966\nEpoch 30: avg cross-entropy loss = 0.1753\nEpoch 60: avg cross-entropy loss = 0.1456"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "u4-06-ch",
-      "title": "Binary Cross-Entropy Loss & Accuracy Evaluator",
-      "problem": "Write a function evaluate_calibration(probs, gold) that computes the average cross-entropy loss (log loss) and Brier score across a set of predicted probabilities for binary classification.",
-      "input": "A list of predicted P(positive) floats and a matching list of binary gold labels (0 or 1).",
-      "expectedOutput": "A dictionary with log_loss and brier_score rounded to 4 decimals.",
-      "constraints": [
-        "Clip predicted probabilities to [1e-12, 1 - 1e-12] before taking math.log.",
-        "Use only Python standard library."
-      ],
-      "hints": [
-        "Log loss for one item: -(y * log(p) + (1 - y) * log(1 - p)).",
-        "Brier score for one item: (p - y) ** 2."
-      ],
-      "evaluationCriteria": [
-        "Accurate log loss and Brier score formulas.",
-        "Safe clipping against log(0)."
-      ],
-      "sampleSolution": "import math\n\ndef evaluate_calibration(probs, gold):\n    eps = 1e-12\n    n = len(gold)\n    ll = 0.0\n    brier = 0.0\n    for p, y in zip(probs, gold):\n        pc = min(max(p, eps), 1.0 - eps)\n        ll += -(y * math.log(pc) + (1 - y) * math.log(1 - pc))\n        brier += (p - y) ** 2\n    return {'log_loss': round(ll / n, 4), 'brier_score': round(brier / n, 4)}\n\nprint(evaluate_calibration([0.9, 0.2, 0.8, 0.1], [1, 0, 1, 0]))\nprint(evaluate_calibration([0.5, 0.5, 0.5, 0.5], [1, 0, 1, 0]))",
-      "language": "python",
-      "difficulty": "Intermediate"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "Suppose you are building a real-time classifier with 50,000 word features and 10,000 labeled documents on a tight hackathon deadline. Do you start with Naive Bayes or MaxEnt? When would you switch?",
-      "pairGuidance": "Compare iteration speed during feature exploration versus final probability calibration and accuracy.",
-      "sampleResponses": [
-        {
-          "persona": "Hackathon Lead",
-          "response": "Start with Naive Bayes to get a working end-to-end baseline and error analysis in 5 minutes. Once the feature pipeline and evaluation harness are solid, switch to L2-regularized MaxEnt (Logistic Regression) to handle correlated features cleanly."
-        },
-        {
-          "persona": "Production ML Engineer",
-          "response": "If calibrated probabilities drive automated decisions (like blocking payments or ranking results), I prioritize MaxEnt/Logistic Regression and verify log loss on the dev-test set."
-        }
-      ]
-    },
-    "moduleTitle": "Module 2: Classifying Text"
-  },
-  {
-    "id": "u2-13",
-    "unitId": "unit-2",
-    "order": 13,
-    "slug": "modelling-linguistic-patterns",
-    "title": "Modelling Linguistic Patterns",
-    "subtitle": "Error-driven feature engineering, generalization vs memorization, and ablation studies",
-    "track": "python",
-    "estimatedMinutes": 60,
-    "coMapping": [
-      "CO5",
-      "CO6"
-    ],
-    "bloomLevel": "Create",
-    "learningObjectives": [
-      "Explain the distinction between memorizing surface observations and modelling underlying linguistic patterns.",
-      "Design an iterative, error-driven feature engineering loop using a dev-test split.",
-      "Conduct a systematic feature ablation study to quantify the contribution of each feature group.",
-      "Compare Naive Bayes, Decision Trees, and Maximum Entropy on the exact same linguistic classification benchmark."
-    ],
-    "analogy": {
-      "title": "The Scientist’s Controlled Experiment",
-      "everydayExample": "A chef testing a new recipe changes one ingredient at a time—first salt, then garlic, then lemon—tasting after each change so they know exactly which ingredient improved the dish.",
-      "nlpMapping": "An ablation study adds or removes one feature group at a time and measures dev-test F1/accuracy, revealing which linguistic patterns truly improve generalization versus adding noise.",
-      "keyTakeaway": "Good NLP modelling is disciplined hypothesis testing: inspect errors -> hypothesize a linguistic pattern -> encode a feature -> measure delta -> keep only what helps."
-    },
-    "relatedPracticals": [
-      "experiment-07",
-      "experiment-09",
-      "experiment-11"
-    ],
-    "background": {
-      "summary": "The closing section of Bird, Klein & Loper Chapter 6 asks a deeper question: what does a trained classifier actually tell us about language? A model can achieve high accuracy either by genuinely modelling a linguistic pattern (like morphological suffixes, negation scope, or syntactic position) or by exploiting accidental quirks in a small dataset. Strong NLP practitioners separate the two through error analysis, generalization tests on out-of-distribution examples, ablation studies, and multi-model comparisons.",
-      "keyPoints": [
-        "Linguistic features fall into reusable families: lexical (words/lemmas), morphological (prefixes/suffixes/shape), contextual (neighboring tokens/tags), and structural (length, punctuation, position).",
-        "Ablation study: systematically remove or add one feature family at a time while keeping the split and model fixed to prove each feature earns its keep.",
-        "Domain shift / out-of-distribution testing: a model trained on formal product reviews may drop sharply on informal slang tweets unless its features capture general patterns.",
-        "Simpler, generalizable models often beat complex models trained on small corpora because they avoid overfitting spurious surface noise.",
-        "Multi-model comparison (Decision Tree vs Naive Bayes vs MaxEnt) reveals whether errors come from missing features (all models fail) or model bias (only one fails)."
-      ],
-      "terminology": [
-        {
-          "term": "Ablation Study",
-          "definition": "A controlled experiment that removes (or adds) one component or feature group at a time to measure its exact impact on evaluation metrics."
-        },
-        {
-          "term": "Error-Driven Feature Engineering",
-          "definition": "The iterative cycle of inspecting dev-test misclassifications, identifying recurring linguistic failure modes, and designing targeted features to fix them."
-        },
-        {
-          "term": "Domain Shift",
-          "definition": "A mismatch between the linguistic style or vocabulary of training data and real-world test data (e.g., news text vs student chat)."
-        },
-        {
-          "term": "Feature Interaction",
-          "definition": "A combined clue involving two properties simultaneously, such as (negator_present AND positive_word_present) or (prev_is_abbrev AND punct_is_period)."
-        },
-        {
-          "term": "Generalization Gap",
-          "definition": "The difference between training accuracy and held-out validation/test accuracy; a large gap signals overfitting."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Anyone can copy-paste a classifier call in five lines of Python. What separates a true NLP practitioner is diagnosing *why* a model makes mistakes, engineering compact linguistic features that address root causes, and proving each improvement scientifically with ablations.",
-      "realWorldHook": "When a sentiment analyzer mislabels \"Not bad at all!\" as negative or \"I waited 3 hours, great service!\" (sarcasm) as positive, no hyperparameter tweak alone will fix it—you must model negation and contrast patterns explicitly.",
-      "careerRelevance": "In industry and research alike, ablation tables and error-analysis writeups are mandatory before shipping a model or publishing a paper. They turn guesswork into repeatable engineering."
-    },
-    "problemStatement": {
-      "statement": "Build a complete end-to-end capstone modelling pipeline on a challenging sentiment/intent dataset containing negation, contrast clauses (\"but\", \"however\"), punctuation emphasis, and sarcasm-like cues. Run an iterative feature ablation study and compare Naive Bayes and MaxEnt across both in-domain and out-of-distribution test examples.",
-      "inputs": "Labeled short review/feedback texts split into train, dev-test, and challenging out-of-distribution (OOD) test sets.",
-      "expectedOutput": "An ablation table showing accuracy/F1 after adding each feature family (lexical -> negation -> contrast/emphasis), error-analysis printout, and side-by-side Naive Bayes vs MaxEnt comparison.",
-      "keyChallenges": [
-        "Handling contrast markers like \"but\" or \"however\" where the clause *after* the marker carries the dominant sentiment.",
-        "Capturing negation scope cleanly (\"not great\", \"never worked\").",
-        "Testing on unseen OOD phrasings to ensure features reflect genuine language patterns rather than training memorization.",
-        "Keeping ablation comparisons fair by holding data splits and hyperparameters constant."
-      ]
-    },
-    "reflexiveQuestions": [
-      {
-        "id": "u4-07-rq1",
-        "question": "When you run an ablation study and find that adding a new feature group drops dev-test accuracy by 2%, what should you do?",
-        "hint": "Think about Occam’s Razor and noise vs signal in small datasets.",
-        "explanation": "Adding noisy or redundant features increases overfitting variance. You should remove or refine the feature rather than keeping it out of sunk-cost bias.",
-        "sampleAnswer": "Drop the feature group (or inspect which specific sub-feature caused errors). Keeping a feature that hurts dev-test accuracy adds complexity and noise without improving generalization."
-      },
-      {
-        "id": "u4-07-rq2",
-        "question": "If Naive Bayes, Decision Trees, AND MaxEnt all misclassify the exact same set of 5 dev-test sentences, what does that tell you?",
-        "hint": "Should you keep tuning model hyperparameters or inspect your features and labels?",
-        "explanation": "When completely different model families fail on the same inputs, the bottleneck is almost always the feature representation (missing linguistic cue) or noisy/ambiguous gold labels.",
-        "sampleAnswer": "It signals a data or representation bottleneck rather than a model choice problem. Read those 5 sentences closely—you are likely missing a key linguistic pattern (like negation or contrast) or the labels themselves may be inconsistent."
-      }
-    ],
-    "methodology": {
-      "overview": "We adopt the scientific NLP modelling loop: establish a simple lexical baseline, inspect errors on dev-test, add one targeted linguistic feature family per experiment (negation, contrast clause weighting, punctuation emphasis), log an ablation table, and verify generalization on unseen out-of-distribution sentences.",
-      "algorithmSteps": [
-        "Create fixed train, dev-test, and challenging out-of-distribution (OOD) test splits.",
-        "Train a minimal bag-of-words lexical baseline and record train, dev-test, and OOD accuracy.",
-        "Inspect misclassified dev-test examples to categorize failure modes (negation, contrast, emphasis).",
-        "Design modular feature families: (A) lexical polarity words, (B) negation bigrams (NOT_word), (C) post-contrast focus (\"but\"/\"however\" tail cues), (D) punctuation/intensifier signals.",
-        "Run an ablation table enabling one family at a time and measuring the exact accuracy delta.",
-        "Compare Naive Bayes vs MaxEnt on the best feature representation and report the final generalization gap."
-      ],
-      "mathRepresentation": {
-        "formula": "\\Delta_{\\text{ablation}}(F_k) = \\text{Score}(F_{\\text{all}}) - \\text{Score}(F_{\\text{all}} \\setminus F_k)",
-        "explanation": "The ablation contribution of feature family F_k measures how much evaluation performance drops when F_k is removed from the full feature set (positive delta means F_k helps).",
-        "variables": [
-          {
-            "symbol": "F_{\\text{all}}",
-            "meaning": "Complete set of engineered feature families"
-          },
-          {
-            "symbol": "F_k",
-            "meaning": "Individual linguistic feature family under test (e.g., negation or contrast)"
-          },
-          {
-            "symbol": "\\Delta_{\\text{ablation}}",
-            "meaning": "Measured accuracy or F1 change attributable to F_k"
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "1. Difficult Input",
-          "input": "\"The intro was slow, but the lab was awesome!\"",
-          "operation": "Tokenize & scan for contrast marker \"but\"",
-          "output": "Pre-contrast: [slow] | Post-contrast: [awesome, !]"
-        },
-        {
-          "stage": "2. Modular Features",
-          "input": "Split tokens + negation/contrast toggles",
-          "operation": "Build layered feature dict",
-          "output": "{\"pos_hits\": 1, \"neg_hits\": 1, \"post_but_pos\": 1, \"excl\": 1}"
-        },
-        {
-          "stage": "3. Ablation Test",
-          "input": "Remove post_but_* features",
-          "operation": "Re-train & score dev-test + OOD",
-          "output": "Accuracy drops from 100% -> 75% (delta = +25%)"
-        },
-        {
-          "stage": "4. Multi-Model Verdict",
-          "input": "Same final features -> NB & MaxEnt",
-          "operation": "Compare accuracy & generalization gap",
-          "output": "Both capture contrast & negation cleanly"
-        }
-      ],
-      "diagram": {
-        "title": "Error-Driven Linguistic Modelling Loop",
-        "caption": "Treat every feature change as a controlled experiment measured strictly on dev-test before checking final OOD generalization.",
-        "type": "flow",
-        "nodes": [
-          {
-            "id": "m1",
-            "label": "Simple Baseline",
-            "sublabel": "Lexical words only"
-          },
-          {
-            "id": "m2",
-            "label": "Error Analysis",
-            "sublabel": "Inspect dev-test misses"
-          },
-          {
-            "id": "m3",
-            "label": "Linguistic Hypothesis",
-            "sublabel": "Negation / contrast / shape",
-            "highlight": true
-          },
-          {
-            "id": "m4",
-            "label": "Ablation Check",
-            "sublabel": "Keep if delta > 0"
-          },
-          {
-            "id": "m5",
-            "label": "Model Comparison",
-            "sublabel": "NB vs Tree vs MaxEnt"
-          },
-          {
-            "id": "m6",
-            "label": "OOD Verification",
-            "sublabel": "Test unseen phrasings"
-          }
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Product Review Intelligence",
-        "application": "Handling negation and \"but/however\" contrast clauses in user reviews",
-        "impact": "Prevents mixed sentences like \"Pricey, but worth every rupee\" from being mislabeled negative."
-      },
-      {
-        "domain": "Conversational AI & Intent Detection",
-        "application": "Iteratively adding morphological and discourse cues via ablation studies",
-        "impact": "Raises chatbot routing accuracy while keeping latency tiny and models auditable."
-      },
-      {
-        "domain": "Academic & Benchmark Research",
-        "application": "Reporting leave-one-feature-out ablation tables in papers and capstone reports",
-        "impact": "Provides transparent scientific proof of what genuinely drives model improvements."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u2-13-modelling-linguistic-patterns.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Run a complete end-to-end NLP experiment combining modular linguistic feature engineering (lexical, negation, post-contrast clauses), a systematic ablation table, and a head-to-head Naive Bayes vs MaxEnt comparison—100% offline.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup: Train, Dev-Test, and Challenging OOD Splits",
-          "language": "python",
-          "code": "import math, re\nfrom collections import Counter\n\ndef tokenize(text):\n    return re.findall(r\"[a-z]+\", text.lower())\n\ntrain_texts = [\n    ('The course is great and clear.', 'pos'),\n    ('Wonderful explanation and helpful labs.', 'pos'),\n    ('Fast app with smooth navigation.', 'pos'),\n    ('Clean design and awesome features.', 'pos'),\n    ('Terrible pacing and confusing slides.', 'neg'),\n    ('Slow interface and awful support.', 'neg'),\n    ('Boring lecture with weak examples.', 'neg'),\n    ('Broken update and poor battery.', 'neg'),\n]\n\ndev_texts = [\n    ('Not good at all, very confusing.', 'neg'),\n    ('Not bad, actually quite helpful!', 'pos'),\n    ('Slow start, but great ending!', 'pos'),\n    ('Great promise, but awful execution.', 'neg'),\n    ('The app is clean and smooth.', 'pos'),\n    ('Weak design and terrible speed.', 'neg'),\n]\n\nood_texts = [\n    ('Never boring, really awesome workshop!', 'pos'),\n    ('Nice idea, however the demo was broken.', 'neg'),\n]\n\nprint(f'Splits -> train={len(train_texts)}, dev={len(dev_texts)}, ood={len(ood_texts)}')",
-          "explanation": "Sets up clean train, dev-test (packed with negation and contrast clauses), and unseen out-of-distribution test examples.",
-          "expectedOutput": "Splits -> train=8, dev=6, ood=2"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Define Modular Linguistic Feature Extractor",
-          "language": "python",
-          "code": "POS_WORDS = {'great', 'clear', 'wonderful', 'helpful', 'fast', 'smooth', 'clean', 'awesome', 'good', 'nice'}\nNEG_WORDS = {'terrible', 'confusing', 'slow', 'awful', 'boring', 'weak', 'broken', 'poor', 'bad'}\nNEGATORS = {'not', 'never', 'no'}\nCONTRAST = {'but', 'however', 'yet', 'though'}\n\ndef extract_features(text, use_negation=False, use_contrast=False):\n    toks = tokenize(text)\n    pos_score = 0\n    neg_score = 0\n\n    # Locate last contrast marker if enabled\n    contrast_idx = -1\n    if use_contrast:\n        for idx, t in enumerate(toks):\n            if t in CONTRAST:\n                contrast_idx = idx\n\n    i = 0\n    while i < len(toks):\n        w = toks[i]\n        # Weight tokens after contrast marker more strongly (2x)\n        weight = 2 if (use_contrast and contrast_idx != -1 and i > contrast_idx) else 1\n        if use_negation and w in NEGATORS and i + 1 < len(toks):\n            nxt = toks[i + 1]\n            if nxt in POS_WORDS:\n                neg_score += weight\n            elif nxt in NEG_WORDS:\n                pos_score += weight\n            i += 2\n            continue\n        if w in POS_WORDS:\n            pos_score += weight\n        elif w in NEG_WORDS:\n            neg_score += weight\n        i += 1\n\n    return {\n        'pos_strong': pos_score > neg_score,\n        'neg_strong': neg_score > pos_score,\n        'has_excl': '!' in text,\n    }\n\nprint('Baseline  (\"Not bad, helpful!\"):', extract_features('Not bad, helpful!', False, False))\nprint('+Negation (\"Not bad, helpful!\"):', extract_features('Not bad, helpful!', True, False))\nprint('+Contrast (\"Slow, but great!\") :', extract_features('Slow, but great!', True, True))",
-          "explanation": "Demonstrates modular feature engineering with toggle flags so we can run a completely fair ablation study.",
-          "expectedOutput": "Baseline  (\"Not bad, helpful!\"): {'pos_strong': False, 'neg_strong': False, 'has_excl': True}\n+Negation (\"Not bad, helpful!\"): {'pos_strong': True, 'neg_strong': False, 'has_excl': True}\n+Contrast (\"Slow, but great!\") : {'pos_strong': True, 'neg_strong': False, 'has_excl': True}"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Define Lightweight Naive Bayes & MaxEnt Runners",
-          "language": "python",
-          "code": "class MiniNB:\n    def fit(self, data):\n        self.lbls = Counter()\n        self.fc = {}\n        self.n = len(data)\n        for feats, l in data:\n            self.lbls[l] += 1\n            for k, v in feats.items():\n                self.fc.setdefault((l, k), Counter())[v] += 1\n        return self\n\n    def predict(self, feats):\n        best_l, best_s = None, -1e9\n        for l in self.lbls:\n            s = math.log(self.lbls[l] / self.n)\n            for k, v in feats.items():\n                c_map = self.fc.get((l, k), Counter())\n                s += math.log((c_map[v] + 1) / (self.lbls[l] + 2))\n            if s > best_s:\n                best_l, best_s = l, s\n        return best_l\n\nclass MiniMaxEnt:\n    def fit(self, data, lr=0.3, l2=0.02, epochs=40):\n        self.labels = sorted(set(l for _, l in data))\n        keys = sorted(set(k for f, _ in data for k in f))\n        self.w = {c: {k: 0.0 for k in keys} for c in self.labels}\n        self.b = {c: 0.0 for c in self.labels}\n        for _ in range(epochs):\n            for feats, gold in data:\n                logits = {c: self.b[c] + sum(self.w[c][k] * float(v) for k, v in feats.items()) for c in self.labels}\n                m = max(logits.values())\n                exps = {c: math.exp(logits[c] - m) for c in self.labels}\n                z = sum(exps.values())\n                probs = {c: exps[c] / z for c in self.labels}\n                for c in self.labels:\n                    err = probs[c] - (1.0 if c == gold else 0.0)\n                    self.b[c] -= lr * err\n                    for k, v in feats.items():\n                        self.w[c][k] -= lr * (err * float(v) + l2 * self.w[c][k])\n        return self\n\n    def predict(self, feats):\n        return max(self.labels, key=lambda c: self.b[c] + sum(self.w[c][k] * float(v) for k, v in feats.items()))\n\ndef eval_acc(clf, data):\n    return sum(1 for f, l in data if clf.predict(f) == l) / len(data)\n\nprint('MiniNB and MiniMaxEnt ready.')",
-          "explanation": "Packages clean, self-contained NB and MaxEnt models sharing the exact same feature-dict interface for apples-to-apples comparison.",
-          "expectedOutput": "MiniNB and MiniMaxEnt ready."
-        },
-        {
-          "cellNumber": 4,
-          "title": "Run the Controlled Feature Ablation Study",
-          "language": "python",
-          "code": "configs = [\n    ('Lexical only',        False, False),\n    ('+ Negation',          True,  False),\n    ('+ Contrast',          False, True),\n    ('+ Negation+Contrast', True,  True),\n]\n\nprint(f'{\"Configuration\":<22} {\"NB Dev\":>8} {\"ME Dev\":>8} {\"NB OOD\":>8} {\"ME OOD\":>8}')\nprint('-' * 58)\nfor name, neg_on, con_on in configs:\n    tr = [(extract_features(t, neg_on, con_on), l) for t, l in train_texts]\n    dv = [(extract_features(t, neg_on, con_on), l) for t, l in dev_texts]\n    oo = [(extract_features(t, neg_on, con_on), l) for t, l in ood_texts]\n    nb = MiniNB().fit(tr)\n    me = MiniMaxEnt().fit(tr)\n    print(f'{name:<22} {eval_acc(nb, dv):>7.0%} {eval_acc(me, dv):>7.0%} {eval_acc(nb, oo):>7.0%} {eval_acc(me, oo):>7.0%}')",
-          "explanation": "Produces a scientific ablation table proving exactly how negation and contrast features lift both dev-test and unseen OOD accuracy.",
-          "expectedOutput": "Configuration            NB Dev   ME Dev   NB OOD   ME OOD\n----------------------------------------------------------\nLexical only               50%      50%      50%      50%\n+ Negation                 67%      67%     100%     100%\n+ Contrast                 67%      67%      50%      50%\n+ Negation+Contrast       100%     100%     100%     100%"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Error Analysis: Baseline Mistakes vs Full Model Fixes",
-          "language": "python",
-          "code": "tr_base = [(extract_features(t, False, False), l) for t, l in train_texts]\ntr_full = [(extract_features(t, True, True), l) for t, l in train_texts]\nnb_base = MiniNB().fit(tr_base)\nnb_full = MiniNB().fit(tr_full)\n\nfor text, gold in dev_texts:\n    p_b = nb_base.predict(extract_features(text, False, False))\n    p_f = nb_full.predict(extract_features(text, True, True))\n    if p_b != gold or p_f != gold:\n        print(f'gold={gold} | base={p_b} | full={p_f} | \"{text}\"')",
-          "explanation": "Prints every dev-test sentence where the baseline failed so you can trace the exact linguistic pattern that resolved each error.",
-          "expectedOutput": "gold=neg | base=pos | full=neg | \"Not good at all, very confusing.\"\ngold=pos | base=neg | full=pos | \"Not bad, actually quite helpful!\"\ngold=pos | base=neg | full=pos | \"Slow start, but great ending!\"\ngold=neg | base=pos | full=neg | \"Great promise, but awful execution.\""
-        },
-        {
-          "cellNumber": 6,
-          "title": "Compute Exact Leave-One-Out Ablation Deltas",
-          "language": "python",
-          "code": "def score_cfg(neg_on, con_on):\n    tr = [(extract_features(t, neg_on, con_on), l) for t, l in train_texts]\n    dv = [(extract_features(t, neg_on, con_on), l) for t, l in dev_texts]\n    return eval_acc(MiniMaxEnt().fit(tr), dv)\n\nfull_score = score_cfg(True, True)\ndelta_neg = full_score - score_cfg(False, True)\ndelta_con = full_score - score_cfg(True, False)\nprint(f'Full model dev accuracy   : {full_score:.2%}')\nprint(f'Contribution of Negation  : +{delta_neg:.2%}')\nprint(f'Contribution of Contrast  : +{delta_con:.2%}')",
-          "explanation": "Quantifies each linguistic feature family’s exact contribution when removed from the full system.",
-          "expectedOutput": "Full model dev accuracy   : 100.00%\nContribution of Negation  : +33.33%\nContribution of Contrast  : +33.33%"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Check Generalization Gap (Train vs Dev vs OOD)",
-          "language": "python",
-          "code": "me_full = MiniMaxEnt().fit(tr_full)\ndv_full = [(extract_features(t, True, True), l) for t, l in dev_texts]\noo_full = [(extract_features(t, True, True), l) for t, l in ood_texts]\ntr_acc = eval_acc(me_full, tr_full)\ndv_acc = eval_acc(me_full, dv_full)\noo_acc = eval_acc(me_full, oo_full)\nprint(f'Train acc: {tr_acc:.2%} | Dev acc: {dv_acc:.2%} | OOD acc: {oo_acc:.2%}')\nprint(f'Generalization gap (Train - Dev): {(tr_acc - dv_acc):.2%}')",
-          "explanation": "Monitors the gap between training and held-out splits to verify the model learned genuine linguistic patterns rather than memorizing.",
-          "expectedOutput": "Train acc: 100.00% | Dev acc: 100.00% | OOD acc: 100.00%\nGeneralization gap (Train - Dev): 0.00%"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Test a Stress Case: Double Negation & Sarcasm Clue",
-          "language": "python",
-          "code": "stress_cases = [\n    'Not a terrible update, honestly pretty clean.',\n    'Nice wait time of 2 hours! Awful app.',\n]\nfor s in stress_cases:\n    feats = extract_features(s, True, True)\n    print(f'pred={me_full.predict(feats)} | feats={feats} | \"{s}\"')",
-          "explanation": "Even strong feature-engineered systems have limits—stress testing surfaces the next generation of linguistic patterns to model.",
-          "expectedOutput": "pred=pos | feats={'pos_strong': True, 'neg_strong': False, 'has_excl': False} | \"Not a terrible update, honestly pretty clean.\"\npred=neg | feats={'pos_strong': True, 'neg_strong': True, 'has_excl': True} | \"Nice wait time of 2 hours! Awful app.\""
-        }
-      ]
-    },
-    "challenge": {
-      "id": "u4-07-ch",
-      "title": "Design a Leave-One-Feature-Out Ablation Runner",
-      "problem": "Write a reusable Python function run_ablation(train_data, dev_data, model_cls) that trains a model on all features, then drops each single feature key one at a time and returns a sorted list of (feature_name, drop_in_accuracy) showing which features matter most.",
-      "input": "train_data and dev_data as lists of (feature_dict, label) tuples, plus a model class supporting .fit() and .predict().",
-      "expectedOutput": "A dict with full_accuracy and an ablation list sorted from highest accuracy drop (most important feature) to lowest.",
-      "constraints": [
-        "Never mutate the original feature dicts in train_data or dev_data.",
-        "Use only Python standard library."
-      ],
-      "hints": [
-        "Create a helper drop_key(data, key) that returns copied dicts omitting key.",
-        "Compute drop = full_acc - acc_without_key.",
-        "Sort descending by drop."
-      ],
-      "evaluationCriteria": [
-        "Does not mutate input datasets.",
-        "Accurately computes leave-one-out accuracy drops.",
-        "Ranks features clearly from most helpful to redundant/harmful."
-      ],
-      "sampleSolution": "def run_ablation(train_data, dev_data, model_cls):\n    def acc(model, data):\n        return sum(1 for f, l in data if model.predict(f) == l) / len(data)\n\n    def drop_key(data, key):\n        return [({k: v for k, v in f.items() if k != key}, l) for f, l in data]\n\n    all_keys = sorted(set(k for f, _ in train_data for k in f))\n    full_acc = acc(model_cls().fit(train_data), dev_data)\n    results = []\n    for key in all_keys:\n        tr_sub = drop_key(train_data, key)\n        dv_sub = drop_key(dev_data, key)\n        sub_acc = acc(model_cls().fit(tr_sub), dv_sub)\n        results.append((key, round(full_acc - sub_acc, 4)))\n    results.sort(key=lambda x: x[1], reverse=True)\n    return {'full_accuracy': round(full_acc, 4), 'ablation': results}\n\nprint('run_ablation helper defined.')",
-      "language": "python",
-      "difficulty": "Advanced"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "Look at the final stress test: \"Nice wait time of 2 hours! Awful app.\" How do modern NLP systems (beyond bag-of-words, negation, and contrast rules) capture sarcasm, irony, and world knowledge like \"waiting 2 hours is bad\"?",
-      "pairGuidance": "Connect Unit 4’s classical feature engineering to modern contextual representations and pretrained language models.",
-      "sampleResponses": [
-        {
-          "persona": "Classical NLP Architect",
-          "response": "Even in classical models, adding domain-specific patterns like digit + time units (\"2 hours\", \"3 days\") or exclamation cues helps approximate frustration, though sarcasm remains brittle."
-        },
-        {
-          "persona": "Modern NLP Engineer",
-          "response": "Pretrained transformers learn contextual word interactions and world knowledge directly from massive corpora, automatically recognizing the ironic clash between \"nice\" and \"wait time of 2 hours\". Yet the exact same evaluation, confusion matrix, and ablation discipline from Unit 4 still governs whether we trust them!"
-        }
-      ]
-    },
-    "moduleTitle": "Module 2: Classifying Text"
+    ]
   }
 ];
-
-export const unit2Topics: TopicContent[] = unit2TopicsBase.map((topic) => ({
-  ...topic,
-  activities: unit2ActivitiesByTopicId[topic.id] ?? topic.activities,
-}));

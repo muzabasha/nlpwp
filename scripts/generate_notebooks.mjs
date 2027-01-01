@@ -249,8 +249,7 @@ for (const [rel, expName] of dualSources) {
 const topicSources = [
   ["content/theory/unit-1.ts", "unit1Topics"],
   ["content/theory/unit-2.ts", "unit2Topics"],
-  ["content/theory/unit-3-m1.ts", "unit3Module1Topics"],
-  ["content/theory/unit-3-m2.ts", "unit3Module2Topics"],
+  ["content/theory/unit-3.ts", "unit3Topics"],
   ["content/theory/unit-4.ts", "unit4Topics"],
 ];
 

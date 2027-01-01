@@ -2,534 +2,997 @@ import type { PracticalExperiment } from "@/types/nlp";
 
 export const experimentsPart2: PracticalExperiment[] = [
   {
-    id: "experiment-07",
-    number: 7,
-    slug: "experiment-07",
-    title: "Hidden Markov Model (HMM) for POS Tagging",
-    shortTitle: "Exp 07: Hidden Markov Model",
-    coMapping: ["CO3", "CO4"],
-    bloomLevel: "Analyze",
-    unitRefs: ["unit-2"],
-    theoryRefs: [
-      { unitId: "unit-2", slug: "n-gram-tagging", title: "N-gram Tagging" },
-      { unitId: "unit-2", slug: "how-to-determine-the-category-of-a-word", title: "How to Determine the Category of a Word" },
+    "id": "experiment-06",
+    "number": 6,
+    "slug": "experiment-06",
+    "title": "Named Entity Recognition",
+    "shortTitle": "Rule-Based NER",
+    "coMapping": [
+      "CO5"
     ],
-    difficulty: "Intermediate",
-    estimatedMinutes: 50,
-    tools: ["Python", "NumPy", "NLTK"],
-    offlineNote: "Includes a complete worked numerical Viterbi decoding example from scratch with NumPy.",
-    notebookFilename: "experiment-07.ipynb",
-    aim: "Write a Python program to demonstrate Hidden Markov Model (HMM) basics with a simple POS tagging example and Viterbi decoding.",
-    background: "In POS tagging, words are observed (visible), while POS tags are hidden states. A Hidden Markov Model models two probabilities: Transition P(tag_i | tag_{i-1}) and Emission P(word_i | tag_i). The Viterbi algorithm finds the most probable hidden tag sequence in O(T * S^2) time.",
-    motivation: "HMMs were the foundational sequence models in speech recognition, POS tagging, and bioinformatics before neural sequence models.",
-    problemStatement: "Given a 2-state HMM (NOUN, VERB) with explicit transition and emission matrices, compute the most likely POS tag sequence for 'fish sleep' and 'cats chase fish' using Viterbi.",
-    learningOutcomes: [
-      "Distinguish hidden states (POS tags) from observations (words).",
-      "Compute transition and emission probabilities from a tiny tagged corpus.",
-      "Trace and implement Viterbi dynamic programming in NumPy.",
+    "bloomLevel": "Apply",
+    "unitRefs": [
+      "unit-4"
     ],
-    algorithm: [
-      "Define hidden states S = ['NOUN', 'VERB'] and start probabilities π.",
-      "Define transition matrix A[prev_tag, curr_tag] and emission matrix B[tag, word].",
-      "Initialize Viterbi table V[0, s] = π[s] * B[s, w_0].",
-      "For each subsequent word t, compute V[t, s] = max_prev(V[t-1, prev] * A[prev, s]) * B[s, w_t] and store backpointers.",
-      "Backtrack from argmax(V[T-1]) to recover the optimal tag sequence.",
+    "theoryRefs": [
+      {
+        "unitId": "unit-4",
+        "slug": "named-entity-recognition",
+        "title": "Named Entity Recognition"
+      }
     ],
-    flowchart: {
-      title: "Experiment 7: HMM Viterbi Decoding",
-      caption: "Combining Transition (A) and Emission (B) probabilities to decode hidden POS tags.",
-      type: "flow",
-      nodes: [
-        { id: "obs", label: "Observed Words", sublabel: "e.g., 'cats chase fish'" },
-        { id: "ab", label: "Transition A & Emission B", sublabel: "P(t2|t1), P(w|t)" },
-        { id: "vit", label: "Viterbi DP Table", sublabel: "Max path + backpointer", highlight: true },
-        { id: "out", label: "Best Tag Sequence", sublabel: "NOUN VERB NOUN", highlight: true },
-      ],
-    },
-    cells: [
-      { cellNumber: 1, title: "Define HMM States, Start, Transition & Emission", language: "python", code: "import numpy as np\n\nstates = ['NOUN', 'VERB']\npi = {'NOUN': 0.8, 'VERB': 0.2}\nA = {\n    'NOUN': {'NOUN': 0.2, 'VERB': 0.8},\n    'VERB': {'NOUN': 0.7, 'VERB': 0.3}\n}\nB = {\n    'NOUN': {'cats': 0.4, 'fish': 0.4, 'sleep': 0.1, 'chase': 0.1},\n    'VERB': {'cats': 0.05, 'fish': 0.15, 'sleep': 0.4, 'chase': 0.4}\n}\nprint('HMM parameters initialized!')", explanation: "Set up an intuitive worked-example HMM for NOUN/VERB.", expectedOutput: "HMM parameters initialized!" },
-      { cellNumber: 2, title: "Worked Numerical Trace for 'fish sleep'", language: "python", code: "# Step t=0 ('fish'):\nv0_n = pi['NOUN'] * B['NOUN']['fish']   # 0.8 * 0.4 = 0.32\nv0_v = pi['VERB'] * B['VERB']['fish']   # 0.2 * 0.15 = 0.03\n# Step t=1 ('sleep'):\n# To NOUN: max(0.32*0.2, 0.03*0.7) * 0.1 = 0.064 * 0.1 = 0.0064\n# To VERB: max(0.32*0.8, 0.03*0.3) * 0.4 = 0.256 * 0.4 = 0.1024\nprint(f't=0: NOUN={v0_n:.4f}, VERB={v0_v:.4f}')\nprint('t=1: NOUN=0.0064, VERB=0.1024 -> Best: NOUN -> VERB')", explanation: "Hand-checkable numerical calculation showing 'fish sleep' = NOUN VERB.", expectedOutput: "t=0 and t=1 Viterbi scores" },
-      { cellNumber: 3, title: "Implement General Viterbi Decoder", language: "python", code: "def viterbi(words):\n    V = [{}]\n    path = {}\n    for s in states:\n        V[0][s] = pi[s] * B[s].get(words[0], 1e-4)\n        path[s] = [s]\n    for t in range(1, len(words)):\n        V.append({})\n        new_path = {}\n        for s in states:\n            prob, best_prev = max(\n                (V[t-1][prev] * A[prev][s] * B[s].get(words[t], 1e-4), prev)\n                for prev in states\n            )\n            V[t][s] = prob\n            new_path[s] = path[best_prev] + [s]\n        path = new_path\n    best_last = max(states, key=lambda s: V[-1][s])\n    return path[best_last], V[-1][best_last], V\n\ntags, prob, table = viterbi(['fish', 'sleep'])\nprint('Decoded:', list(zip(['fish', 'sleep'], tags)), 'Prob:', round(prob, 5))", explanation: "Implement the full Viterbi dynamic programming algorithm.", expectedOutput: "[('fish', 'NOUN'), ('sleep', 'VERB')] Prob: 0.1024" },
-      { cellNumber: 4, title: "Decode 'cats chase fish'", language: "python", code: "sent = ['cats', 'chase', 'fish']\ntags2, prob2, _ = viterbi(sent)\nprint('Decoded:', list(zip(sent, tags2)), 'Prob:', round(prob2, 6))", explanation: "Verify 'fish' at the end is tagged NOUN after VERB 'chase'.", expectedOutput: "[('cats', 'NOUN'), ('chase', 'VERB'), ('fish', 'NOUN')]" },
-      { cellNumber: 5, title: "Print Full Viterbi Probability Table", language: "python", code: "for t, row in enumerate(table):\n    print(f'Step {t}:', {k: round(v, 5) for k, v in row.items()})", explanation: "Inspect intermediate dynamic programming probabilities.", expectedOutput: "Step 0 and Step 1 probabilities" },
-      { cellNumber: 6, title: "Estimate A & B from a Mini Tagged Corpus", language: "python", code: "from collections import Counter, defaultdict\ncorpus = [[('cats', 'NOUN'), ('chase', 'VERB'), ('fish', 'NOUN')], [('fish', 'NOUN'), ('sleep', 'VERB')]]\nemis = defaultdict(Counter)\nfor s in corpus:\n    for w, t in s: emis[t][w] += 1\nprint('Emission counts NOUN:', dict(emis['NOUN']))", explanation: "Show how HMM tables are learned by counting a tagged corpus.", expectedOutput: "Emission counts for NOUN" },
-      { cellNumber: 7, title: "NLTK HiddenMarkovModelTagger Demo", language: "python", code: "from nltk.tag import hmm\ntrainer = hmm.HiddenMarkovModelTrainer()\nhmm_tagger = trainer.train_supervised(corpus)\nprint('NLTK HMM tagger:', hmm_tagger.tag(['cats', 'sleep']))", explanation: "Train NLTK's built-in HMM tagger on the tagged corpus.", expectedOutput: "[('cats', 'NOUN'), ('sleep', 'VERB')]" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('HMM POS tagging & Viterbi decoding complete!')", explanation: "Confirmation.", expectedOutput: "Completion message" },
+    "difficulty": "Beginner",
+    "estimatedMinutes": 35,
+    "tools": [
+      "Python",
+      "NLTK",
+      "Regular Expressions"
     ],
-    codeInterpretation: [
-      "Notice how 'fish' is tagged NOUN in both 'fish sleep' (start of sentence) and 'cats chase fish' (after VERB), driven by π(NOUN)=0.8 and A(VERB->NOUN)=0.7.",
-      "Viterbi avoids exponential brute-force O(S^T) by storing only the best path ending at each state at each step.",
-    ],
-    sampleInput: "['cats', 'chase', 'fish']",
-    expectedOutput: "[('cats', 'NOUN'), ('chase', 'VERB'), ('fish', 'NOUN')]",
-    outputInterpretation: "Transition + emission probabilities resolve 'fish' cleanly without hard-coded grammar rules.",
-    realWorldApplication: "Used in POS tagging, speech recognition, DNA gene-finding, and financial regime detection.",
-    vivaQuestions: [
-      { question: "Why are POS tags called 'hidden' states in an HMM?", answer: "We only observe the raw words in text; the underlying grammatical tags are hidden and must be inferred." },
-      { question: "What is the difference between Transition and Emission probabilities?", answer: "Transition P(t_i | t_{i-1}) models tag-to-tag sequences; Emission P(w_i | t_i) models word likelihood given a tag." },
-      { question: "Why do we use the Viterbi algorithm instead of brute force?", answer: "Brute force checks S^T paths; Viterbi uses dynamic programming in O(T * S^2) time." },
-      { question: "What happens if an unseen word has emission probability 0?", answer: "We must apply smoothing (e.g., 1e-4) so the entire path probability does not collapse to zero." },
-    ],
-    challenge: {
-      id: "exp-07-ch",
-      title: "Log-Space Viterbi",
-      problem: "Modify viterbi() to add math.log(prob) instead of multiplying probabilities so long 100-word sentences never underflow.",
-      input: "['cats', 'chase', 'fish']",
-      expectedOutput: "Identical tag sequence with negative log-probability score.",
-      constraints: ["Use math.log."],
-      hints: ["Replace * with + on math.log(...) values."],
-      evaluationCriteria: ["Uses log addition accurately"],
-      sampleSolution: "V[t][s] = max(V[t-1][prev] + math.log(A[prev][s]) + math.log(B[s].get(w, 1e-4)))",
-      language: "python",
-      difficulty: "Intermediate",
-    },
-    result: "Successfully demonstrated HMM transition/emission probabilities and Viterbi POS decoding.",
-    rubric: [
-      { criterion: "HMM Formulation", excellent: "Clear A, B, π and worked numbers", good: "Missing numerical trace", needsImprovement: "Incorrect matrices", marks: 4 },
-      { criterion: "Viterbi Implementation", excellent: "Working Viterbi + NLTK HMM", good: "Only NLTK HMM", needsImprovement: "Fails to decode", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "All answered", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-08",
-    number: 8,
-    slug: "experiment-08",
-    title: "Rule-Based Named Entity Recognition",
-    shortTitle: "Exp 08: Rule-Based NER",
-    coMapping: ["CO5"],
-    bloomLevel: "Apply",
-    unitRefs: ["unit-1", "unit-4"],
-    theoryRefs: [
-      { unitId: "unit-4", slug: "named-entity-recognition", title: "Named Entity Recognition" },
-      { unitId: "unit-1", slug: "useful-applications-of-regular-expressions", title: "Useful Applications of Regular Expressions" },
-    ],
-    difficulty: "Beginner",
-    estimatedMinutes: 35,
-    tools: ["Python", "NLTK", "Regular Expressions", "Rule-based Systems"],
-    offlineNote: "Pure Python + regex + gazetteer + optional NLTK RegexpParser chunking.",
-    notebookFilename: "experiment-08.ipynb",
-    aim: "Develop a rule-based Named Entity Recognition (NER) program to identify person names and locations from text.",
-    background: "Rule-based NER uses curated gazetteers (lists of known cities/countries), title prefixes ('Dr.', 'Mr.', 'Prof.'), and regular expression patterns over capitalized words or POS-tagged chunks to extract PERSON and LOCATION entities.",
-    motivation: "Rule-based NER requires zero training data and works predictably on structured templates like resumes, invoices, and campus notices.",
-    problemStatement: "Build a rule-based NER extractor that identifies PERSON and LOCATION entities in multi-sentence text, and demonstrate its failure modes on ambiguous capitalized words.",
-    learningOutcomes: [
+    "offlineNote": "Pure Python + regex + gazetteer + optional NLTK RegexpParser chunking.",
+    "notebookFilename": "experiment-06.ipynb",
+    "aim": "Develop a rule-based Named Entity Recognition (NER) program to identify person names and locations from text.",
+    "background": "Rule-based NER uses curated gazetteers (lists of known cities/countries), title prefixes ('Dr.', 'Mr.', 'Prof.'), and regular expression patterns over capitalized words or POS-tagged chunks to extract PERSON and LOCATION entities.",
+    "motivation": "Rule-based NER requires zero training data and works predictably on structured templates like resumes, invoices, and campus notices.",
+    "problemStatement": "Build a rule-based NER extractor that identifies PERSON and LOCATION entities in multi-sentence text, and demonstrate its failure modes on ambiguous capitalized words.",
+    "learningOutcomes": [
       "Write regex rules for title-anchored and multi-word PERSON names.",
       "Combine preposition cues ('in/from/at <City>') with a LOCATION gazetteer.",
-      "Explain key limitations of rule-based NER compared to statistical/neural NER.",
+      "Explain key limitations of rule-based NER compared to statistical/neural NER."
     ],
-    algorithm: [
+    "algorithm": [
       "Define a city/country gazetteer set and person title prefixes.",
       "Write regex patterns for PERSON (title + Capitalized Name) and LOCATION (preposition + Capitalized Place or gazetteer match).",
       "Also demonstrate NLTK RegexpParser chunking over POS-tagged tokens.",
-      "Test on clean sentences and tricky edge cases ('Apple', sentence-initial nouns).",
+      "Test on clean sentences and tricky edge cases ('Apple', sentence-initial nouns)."
     ],
-    flowchart: {
-      title: "Experiment 8: Rule-Based NER",
-      caption: "Pattern matching and gazetteer lookup for PERSON and LOCATION.",
-      type: "flow",
-      nodes: [
-        { id: "in", label: "Input Text", sublabel: "Raw sentences" },
-        { id: "per", label: "Person Rules", sublabel: "Titles + Cap pairs", highlight: true },
-        { id: "loc", label: "Location Rules", sublabel: "Gazetteer + Prep cues", highlight: true },
-        { id: "lim", label: "Edge-Case Audit", sublabel: "False positives" },
-      ],
+    "flowchart": {
+      "title": "Experiment 8: Rule-Based NER",
+      "caption": "Pattern matching and gazetteer lookup for PERSON and LOCATION.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "in",
+          "label": "Input Text",
+          "sublabel": "Raw sentences"
+        },
+        {
+          "id": "per",
+          "label": "Person Rules",
+          "sublabel": "Titles + Cap pairs",
+          "highlight": true
+        },
+        {
+          "id": "loc",
+          "label": "Location Rules",
+          "sublabel": "Gazetteer + Prep cues",
+          "highlight": true
+        },
+        {
+          "id": "lim",
+          "label": "Edge-Case Audit",
+          "sublabel": "False positives"
+        }
+      ]
     },
-    cells: [
-      { cellNumber: 1, title: "Define Input Text & Gazetteers", language: "python", code: "import re\n\ntext = (\n    'Dr. Priya Nair travelled from Bengaluru to Mumbai yesterday. '\n    'She met Mr. Arjun Mehta and Prof. Kavita Rao in Hyderabad.'\n)\nLOC_GAZETTEER = {'Bengaluru', 'Mumbai', 'Hyderabad', 'Delhi', 'Chennai', 'London'}\nprint('Text loaded!')", explanation: "Set up sample text and a location gazetteer.", expectedOutput: "Text loaded!" },
-      { cellNumber: 2, title: "Extract PERSON Entities via Regex", language: "python", code: "person_pattern = r'\\b(?:Dr|Mr|Ms|Mrs|Prof)\\.\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?'\npersons = re.findall(person_pattern, text)\nprint('PERSON:', persons)", explanation: "Match honorific titles followed by capitalized first/last names.", expectedOutput: "['Dr. Priya Nair', 'Mr. Arjun Mehta', 'Prof. Kavita Rao']" },
-      { cellNumber: 3, title: "Extract LOCATION Entities (Gazetteer + Context)", language: "python", code: "gaz_locs = [w for w in re.findall(r'\\b[A-Z][a-z]+\\b', text) if w in LOC_GAZETTEER]\nprep_locs = re.findall(r'\\b(?:in|from|to|at)\\s+([A-Z][a-z]+)\\b', text)\nlocations = sorted(set(gaz_locs) | set(prep_locs))\nprint('LOCATION:', locations)", explanation: "Combine gazetteer hits with preposition-context patterns.", expectedOutput: "['Bengaluru', 'Hyderabad', 'Mumbai']" },
-      { cellNumber: 4, title: "NLTK RegexpParser Noun-Phrase NER", language: "python", code: "import nltk\nfor res in ['punkt', 'punkt_tab', 'averaged_perceptron_tagger', 'averaged_perceptron_tagger_eng']:\n    try: nltk.download(res, quiet=True)\n    except Exception: pass\ntagged = nltk.pos_tag(nltk.word_tokenize(text))\nchunker = nltk.RegexpParser('ENTITY: {<NNP>+}')\ntree = chunker.parse(tagged)\nentities = [' '.join(w for w, _ in sub.leaves()) for sub in tree if hasattr(sub, 'label')]\nprint('Proper-noun chunks:', entities)", explanation: "Use NLTK RegexpParser to group consecutive NNP (Proper Noun) tokens.", expectedOutput: "Grouped proper-noun entities" },
-      { cellNumber: 5, title: "Demonstrate Rule-Based Limitations", language: "python", code: "tricky = 'Monday morning, Apple fell in Paris while Rohan visited New York.'\nnaive_caps = re.findall(r'\\b[A-Z][a-z]+\\b', tricky)\nprint('Naive capitalized words:', naive_caps)\nprint('Notice \"Monday\" and \"Apple\" are false positives for PERSON!')", explanation: "Highlight why naive capitalization fails on days of week, fruits, and multi-word cities.", expectedOutput: "False positives demonstrated" },
-      { cellNumber: 6, title: "Multi-Word Location Rule", language: "python", code: "multi_locs = re.findall(r'\\b(?:in|visited|near)\\s+([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?)', tricky)\nprint('Multi-word locations:', multi_locs)", explanation: "Extend regex to capture two-word places like 'New York'.", expectedOutput: "['Paris', 'New York']" },
-      { cellNumber: 7, title: "Structured JSON Output", language: "python", code: "output = {'PERSON': persons, 'LOCATION': locations}\nprint('Extracted Entities:', output)", explanation: "Package extracted entities cleanly.", expectedOutput: "Dictionary of PERSON and LOCATION" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('Rule-based NER complete!')", explanation: "Confirmation.", expectedOutput: "Completion message" },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Define Input Text & Gazetteers",
+        "language": "python",
+        "code": "import re\n\ntext = (\n    'Dr. Priya Nair travelled from Bengaluru to Mumbai yesterday. '\n    'She met Mr. Arjun Mehta and Prof. Kavita Rao in Hyderabad.'\n)\nLOC_GAZETTEER = {'Bengaluru', 'Mumbai', 'Hyderabad', 'Delhi', 'Chennai', 'London'}\nprint('Text loaded!')",
+        "explanation": "Set up sample text and a location gazetteer.",
+        "expectedOutput": "Text loaded!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Extract PERSON Entities via Regex",
+        "language": "python",
+        "code": "person_pattern = r'\\b(?:Dr|Mr|Ms|Mrs|Prof)\\.\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?'\npersons = re.findall(person_pattern, text)\nprint('PERSON:', persons)",
+        "explanation": "Match honorific titles followed by capitalized first/last names.",
+        "expectedOutput": "['Dr. Priya Nair', 'Mr. Arjun Mehta', 'Prof. Kavita Rao']"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Extract LOCATION Entities (Gazetteer + Context)",
+        "language": "python",
+        "code": "gaz_locs = [w for w in re.findall(r'\\b[A-Z][a-z]+\\b', text) if w in LOC_GAZETTEER]\nprep_locs = re.findall(r'\\b(?:in|from|to|at)\\s+([A-Z][a-z]+)\\b', text)\nlocations = sorted(set(gaz_locs) | set(prep_locs))\nprint('LOCATION:', locations)",
+        "explanation": "Combine gazetteer hits with preposition-context patterns.",
+        "expectedOutput": "['Bengaluru', 'Hyderabad', 'Mumbai']"
+      },
+      {
+        "cellNumber": 4,
+        "title": "NLTK RegexpParser Noun-Phrase NER",
+        "language": "python",
+        "code": "import nltk\nfor res in ['punkt', 'punkt_tab', 'averaged_perceptron_tagger', 'averaged_perceptron_tagger_eng']:\n    try: nltk.download(res, quiet=True)\n    except Exception: pass\ntagged = nltk.pos_tag(nltk.word_tokenize(text))\nchunker = nltk.RegexpParser('ENTITY: {<NNP>+}')\ntree = chunker.parse(tagged)\nentities = [' '.join(w for w, _ in sub.leaves()) for sub in tree if hasattr(sub, 'label')]\nprint('Proper-noun chunks:', entities)",
+        "explanation": "Use NLTK RegexpParser to group consecutive NNP (Proper Noun) tokens.",
+        "expectedOutput": "Grouped proper-noun entities"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Demonstrate Rule-Based Limitations",
+        "language": "python",
+        "code": "tricky = 'Monday morning, Apple fell in Paris while Rohan visited New York.'\nnaive_caps = re.findall(r'\\b[A-Z][a-z]+\\b', tricky)\nprint('Naive capitalized words:', naive_caps)\nprint('Notice \"Monday\" and \"Apple\" are false positives for PERSON!')",
+        "explanation": "Highlight why naive capitalization fails on days of week, fruits, and multi-word cities.",
+        "expectedOutput": "False positives demonstrated"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Multi-Word Location Rule",
+        "language": "python",
+        "code": "multi_locs = re.findall(r'\\b(?:in|visited|near)\\s+([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?)', tricky)\nprint('Multi-word locations:', multi_locs)",
+        "explanation": "Extend regex to capture two-word places like 'New York'.",
+        "expectedOutput": "['Paris', 'New York']"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Structured JSON Output",
+        "language": "python",
+        "code": "output = {'PERSON': persons, 'LOCATION': locations}\nprint('Extracted Entities:', output)",
+        "explanation": "Package extracted entities cleanly.",
+        "expectedOutput": "Dictionary of PERSON and LOCATION"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Summary",
+        "language": "python",
+        "code": "print('Rule-based NER complete!')",
+        "explanation": "Confirmation.",
+        "expectedOutput": "Completion message"
+      }
     ],
-    codeInterpretation: [
+    "codeInterpretation": [
       "Combining title-anchored regex with preposition cues ('in/from/to <Place>') gives high precision on structured prose.",
-      "Rule-based NER cannot easily handle lowercase social-media text or distinguish 'Apple' (fruit) from 'Apple' (company).",
+      "Rule-based NER cannot easily handle lowercase social-media text or distinguish 'Apple' (fruit) from 'Apple' (company)."
     ],
-    sampleInput: "\"Dr. Priya Nair travelled from Bengaluru to Mumbai yesterday.\"",
-    expectedOutput: "PERSON: ['Dr. Priya Nair'], LOCATION: ['Bengaluru', 'Mumbai']",
-    outputInterpretation: "Both person names and cities are extracted cleanly, while the tricky test illustrates false positives on 'Monday'.",
-    realWorldApplication: "Used for fast PII redaction (names/addresses), resume parsing, and compliance document screening.",
-    vivaQuestions: [
-      { question: "What is a gazetteer in NER?", answer: "A predefined list of known entity names (e.g., cities, countries, organizations)." },
-      { question: "Give two limitations of rule-based NER.", answer: "1) Fails on uncapitalized/noisy text; 2) Cannot resolve ambiguous names like 'Apple' or 'Washington' (person vs place)." },
-      { question: "How does NLTK RegexpParser help in entity extraction?", answer: "It groups consecutive POS tags like <NNP>+ into multi-word proper noun chunks." },
-      { question: "When is rule-based NER preferred over deep learning?", answer: "When labeled data is unavailable and patterns follow strict templates (IDs, dates, titles)." },
+    "sampleInput": "\"Dr. Priya Nair travelled from Bengaluru to Mumbai yesterday.\"",
+    "expectedOutput": "PERSON: ['Dr. Priya Nair'], LOCATION: ['Bengaluru', 'Mumbai']",
+    "outputInterpretation": "Both person names and cities are extracted cleanly, while the tricky test illustrates false positives on 'Monday'.",
+    "realWorldApplication": "Used for fast PII redaction (names/addresses), resume parsing, and compliance document screening.",
+    "vivaQuestions": [
+      {
+        "question": "What is a gazetteer in NER?",
+        "answer": "A predefined list of known entity names (e.g., cities, countries, organizations)."
+      },
+      {
+        "question": "Give two limitations of rule-based NER.",
+        "answer": "1) Fails on uncapitalized/noisy text; 2) Cannot resolve ambiguous names like 'Apple' or 'Washington' (person vs place)."
+      },
+      {
+        "question": "How does NLTK RegexpParser help in entity extraction?",
+        "answer": "It groups consecutive POS tags like <NNP>+ into multi-word proper noun chunks."
+      },
+      {
+        "question": "When is rule-based NER preferred over deep learning?",
+        "answer": "When labeled data is unavailable and patterns follow strict templates (IDs, dates, titles)."
+      }
     ],
-    challenge: {
-      id: "exp-08-ch",
-      title: "Add DATE & EMAIL Rules",
-      problem: "Extend the rule-based NER function to also extract DATE (e.g. '15-08-2026') and EMAIL entities.",
-      input: "\"Contact Dr. Rao in Bengaluru on 15-08-2026 at rao@example.edu.\"",
-      expectedOutput: "PERSON, LOCATION, DATE, EMAIL extracted.",
-      constraints: ["Use re.findall."],
-      hints: ["Email: r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+'."],
-      evaluationCriteria: ["Extracts all 4 entity types"],
-      sampleSolution: "dates = re.findall(r'\\b\\d{2}-\\d{2}-\\d{4}\\b', s); emails = re.findall(r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', s)",
-      language: "python",
-      difficulty: "Beginner",
-    },
-    result: "Successfully developed and evaluated a rule-based NER system for PERSON and LOCATION entities.",
-    rubric: [
-      { criterion: "Regex & Gazetteer Rules", excellent: "Accurate PERSON & LOCATION extraction", good: "Only one entity type", needsImprovement: "Broken regex", marks: 4 },
-      { criterion: "Limitation Analysis", excellent: "Demonstrates & explains false positives", good: "Brief note", needsImprovement: "No analysis", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Complete", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-09",
-    number: 9,
-    slug: "experiment-09",
-    title: "Subject, Verb and Object (SVO) Identification",
-    shortTitle: "Exp 09: SVO Identification",
-    coMapping: ["CO3", "CO5"],
-    bloomLevel: "Apply",
-    unitRefs: ["unit-2", "unit-4"],
-    theoryRefs: [
-      { unitId: "unit-2", slug: "using-a-tagger", title: "Using a Tagger" },
-      { unitId: "unit-4", slug: "analysing-semantic-representation", title: "Analysing Semantic Representation" },
-    ],
-    difficulty: "Intermediate",
-    estimatedMinutes: 40,
-    tools: ["Python", "NLTK Parser", "Grammar Rules"],
-    offlineNote: "Uses NLTK CFG / ChartParser and RegexpParser with self-contained grammar rules.",
-    notebookFilename: "experiment-09.ipynb",
-    aim: "Create a Python program using NLTK grammar rules and parser to identify Subject, Verb, and Object (SVO) in simple English sentences.",
-    background: "Understanding 'who did what to whom' requires syntactic parsing. In English declarative sentences (SVO order), a Context-Free Grammar (CFG) defines S -> NP VP and VP -> V NP, where the leading NP is the Subject, V is the Verb, and the NP inside VP is the Object.",
-    motivation: "SVO triples power knowledge graph construction, relation extraction, and semantic role labelling.",
-    problemStatement: "Define a Context-Free Grammar in NLTK, parse simple English sentences into syntax trees, and extract (Subject, Verb, Object) triples.",
-    learningOutcomes: [
-      "Write a Context-Free Grammar (CFG) using nltk.CFG.fromstring.",
-      "Parse sentences with nltk.ChartParser.",
-      "Traverse syntax trees to extract Subject, Verb, and Object.",
-    ],
-    algorithm: [
-      "Define CFG rules: S -> NP VP, VP -> V NP, NP -> Det N | N.",
-      "Parse tokenized sentences with ChartParser.",
-      "Extract left child NP of S as Subject, V of VP as Verb, and NP of VP as Object.",
-      "Also demonstrate a POS-based RegexpParser fallback for arbitrary open-vocabulary sentences.",
-    ],
-    flowchart: {
-      title: "Experiment 9: SVO Syntactic Parsing",
-      caption: "From sentence tokens to CFG parse tree and (Subject, Verb, Object) triple.",
-      type: "flow",
-      nodes: [
-        { id: "s", label: "Simple Sentence", sublabel: "The dog chased the cat" },
-        { id: "cfg", label: "NLTK CFG + Parser", sublabel: "S -> NP VP; VP -> V NP", highlight: true },
-        { id: "tr", label: "Parse Tree", sublabel: "NP(Subject), V, NP(Object)" },
-        { id: "svo", label: "SVO Triple", sublabel: "(the dog, chased, the cat)", highlight: true },
+    "challenge": {
+      "id": "exp-08-ch",
+      "title": "Add DATE & EMAIL Rules",
+      "problem": "Extend the rule-based NER function to also extract DATE (e.g. '15-08-2026') and EMAIL entities.",
+      "input": "\"Contact Dr. Rao in Bengaluru on 15-08-2026 at rao@example.edu.\"",
+      "expectedOutput": "PERSON, LOCATION, DATE, EMAIL extracted.",
+      "constraints": [
+        "Use re.findall."
       ],
-    },
-    cells: [
-      { cellNumber: 1, title: "Define NLTK Context-Free Grammar", language: "python", code: "import nltk\ngrammar = nltk.CFG.fromstring(\"\"\"\n  S -> NP VP\n  VP -> V NP\n  NP -> Det N | N\n  Det -> 'the' | 'a'\n  N -> 'student' | 'program' | 'dog' | 'cat' | 'teacher' | 'book'\n  V -> 'wrote' | 'chased' | 'read'\n\"\"\")\nparser = nltk.ChartParser(grammar)\nprint('CFG & ChartParser ready!')", explanation: "Define a clean CFG for English SVO sentences.", expectedOutput: "CFG & ChartParser ready!" },
-      { cellNumber: 2, title: "Parse Sentences & Print Trees", language: "python", code: "sentences = [\n    'the student wrote a program',\n    'the dog chased the cat',\n    'the teacher read a book'\n]\nfor sent in sentences:\n    print('Sentence:', sent)\n    for tree in parser.parse(sent.split()):\n        print(tree)", explanation: "Generate syntactic parse trees for all 3 sentences.", expectedOutput: "Bracketed CFG parse trees" },
-      { cellNumber: 3, title: "Extract SVO Triples from Parse Tree", language: "python", code: "def extract_svo(tree):\n    subj = ' '.join(tree[0].leaves())\n    vp = tree[1]\n    verb = ' '.join(vp[0].leaves())\n    obj = ' '.join(vp[1].leaves())\n    return subj, verb, obj\n\nfor sent in sentences:\n    for tree in parser.parse(sent.split()):\n        print(sent, '->', extract_svo(tree))", explanation: "Walk S -> [NP, VP] and VP -> [V, NP] to extract SVO.", expectedOutput: "3 (Subject, Verb, Object) tuples" },
-      { cellNumber: 4, title: "Open-Vocabulary Fallback with POS Chunking", language: "python", code: "for res in ['punkt', 'punkt_tab', 'averaged_perceptron_tagger', 'averaged_perceptron_tagger_eng']:\n    try: nltk.download(res, quiet=True)\n    except Exception: pass\n\ndef pos_svo(sentence):\n    tagged = nltk.pos_tag(nltk.word_tokenize(sentence))\n    chunker = nltk.RegexpParser('NP: {<DT>?<JJ>*<NN.*>+}')\n    tree = chunker.parse(tagged)\n    nps = [' '.join(w for w, _ in sub.leaves()) for sub in tree if hasattr(sub, 'label') and sub.label()=='NP']\n    verbs = [w for w, t in tagged if t.startswith('VB')]\n    return (nps[0] if len(nps)>0 else '', verbs[0] if verbs else '', nps[1] if len(nps)>1 else '')\n\nprint('Open vocab SVO:', pos_svo('A brilliant engineer built a fast compiler.'))", explanation: "Handle any unseen vocabulary using POS chunking.", expectedOutput: "('A brilliant engineer', 'built', 'a fast compiler')" },
-      { cellNumber: 5, title: "Test Grammar Rejection on Invalid Order", language: "python", code: "bad = 'wrote the student program a'.split()\ntrees = list(parser.parse(bad))\nprint('Valid parses for scrambled sentence:', len(trees))", explanation: "Show that CFG enforces valid English word order.", expectedOutput: "0 valid parses" },
-      { cellNumber: 6, title: "Display Pretty Tree Structure", language: "python", code: "for tree in parser.parse('the dog chased the cat'.split()):\n    tree.pretty_print()", explanation: "Print ASCII syntax tree.", expectedOutput: "ASCII parse tree" },
-      { cellNumber: 7, title: "Store Extracted Triples", language: "python", code: "kb = [extract_svo(next(parser.parse(s.split()))) for s in sentences]\nprint('Knowledge Base Triples:', kb)", explanation: "Collect all SVO triples.", expectedOutput: "List of 3 triples" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('SVO identification complete!')", explanation: "Confirmation.", expectedOutput: "Completion message" },
-    ],
-    codeInterpretation: [
-      "CFG ChartParser guarantees exact syntactic structure for in-grammar sentences, while POS-chunking generalizes to arbitrary English words.",
-    ],
-    sampleInput: "\"the student wrote a program\"",
-    expectedOutput: "('the student', 'wrote', 'a program')",
-    outputInterpretation: "Subject is the left NP, Verb is the head of VP, and Object is the right NP.",
-    realWorldApplication: "Relation extraction for Knowledge Graphs and grammatical error detection.",
-    vivaQuestions: [
-      { question: "What does S -> NP VP mean in a CFG?", answer: "A Sentence consists of a Noun Phrase followed by a Verb Phrase." },
-      { question: "Why does a pure CFG fail on unseen words?", answer: "Every terminal word must be listed in the grammar's lexicon rules." },
-      { question: "How do we scale SVO extraction to unseen vocabulary?", answer: "Use POS tagging + RegexpParser NP chunking or dependency parsing." },
-      { question: "Does 'The ball was kicked by Leo' have 'The ball' as semantic Agent?", answer: "No, it is the syntactic subject but semantic Patient (passive voice)." },
-    ],
-    challenge: {
-      id: "exp-09-ch",
-      title: "Support Adjectives in CFG",
-      problem: "Extend the CFG with Adj -> 'big' | 'smart' and NP -> Det Adj N | Det N | N, and parse 'the smart student wrote a big program'.",
-      input: "\"the smart student wrote a big program\"",
-      expectedOutput: "('the smart student', 'wrote', 'a big program')",
-      constraints: ["Update nltk.CFG.fromstring."],
-      hints: ["Add Adj non-terminal to NP rules."],
-      evaluationCriteria: ["Parses adjective-modified NPs cleanly"],
-      sampleSolution: "NP -> Det Adj N | Det N | N\nAdj -> 'big' | 'smart'",
-      language: "python",
-      difficulty: "Beginner",
-    },
-    result: "Successfully identified Subject, Verb, and Object using NLTK CFG and POS chunking.",
-    rubric: [
-      { criterion: "CFG & Parser", excellent: "CFG + ChartParser + SVO extraction", good: "Missing extraction helper", needsImprovement: "Grammar fails", marks: 4 },
-      { criterion: "Open-Vocab Fallback", excellent: "Working POS-chunker fallback", good: "Partial", needsImprovement: "Missing", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Complete", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-10",
-    number: 10,
-    slug: "experiment-10",
-    title: "English-Hindi Word-Level Alignment",
-    shortTitle: "Exp 10: EN-HI Word Alignment",
-    coMapping: ["CO5", "CO6"],
-    bloomLevel: "Analyze",
-    unitRefs: ["unit-1", "unit-3"],
-    theoryRefs: [
-      { unitId: "unit-1", slug: "text-processing-with-unicode", title: "Text Processing with Unicode" },
-      { unitId: "unit-3", slug: "text-similarity", title: "Text Similarity" },
-    ],
-    difficulty: "Intermediate",
-    estimatedMinutes: 45,
-    tools: ["Python", "NumPy", "NLTK"],
-    offlineNote: "Uses a self-contained synthetic English-Hindi parallel corpus (Unicode Devanagari) and IBM Model 1 EM alignment.",
-    notebookFilename: "experiment-10.ipynb",
-    aim: "Write a Python program to implement word-level alignment between English and Hindi sentences using a synthetic bilingual dataset.",
-    background: "English follows SVO word order ('I eat apples'), whereas Hindi follows SOV word order ('मैं सेब खाता हूँ'). Word alignment discovers which source word corresponds to which target word across parallel sentences—a core step in statistical machine translation (IBM Model 1).",
-    motivation: "Cross-lingual word alignment teaches how translation systems handle reordering, 1-to-many fertility, and Unicode scripts.",
-    problemStatement: "Given a synthetic parallel corpus of English-Hindi sentence pairs, run iterative IBM Model 1 Expectation-Maximization (EM) to learn translation probabilities t(hi | en) and print word alignments.",
-    learningOutcomes: [
-      "Process bilingual Unicode (English + Devanagari) text in Python.",
-      "Implement IBM Model 1 EM alignment updates in NumPy/Python.",
-      "Identify alignment limitations (word-order shifts, 1-to-many mappings, small-corpus ties).",
-    ],
-    algorithm: [
-      "Create a synthetic parallel corpus of 6 English-Hindi sentence pairs.",
-      "Initialize uniform translation probabilities t(h | e) = 1 / |V_hi|.",
-      "Run 10 iterations of EM: compute fractional alignment counts and normalize.",
-      "For each sentence pair, align each Hindi word to the English word maximizing t(h | e).",
-      "Analyze alignment errors and fertility limitations.",
-    ],
-    flowchart: {
-      title: "Experiment 10: IBM Model 1 Word Alignment",
-      caption: "Expectation-Maximization over parallel English-Hindi sentences.",
-      type: "flow",
-      nodes: [
-        { id: "par", label: "Parallel Corpus", sublabel: "EN (SVO) ↔ HI (SOV)" },
-        { id: "init", label: "Uniform t(h | e)", sublabel: "Initial table" },
-        { id: "em", label: "EM Iterations", sublabel: "E-step & M-step", highlight: true },
-        { id: "aln", label: "Viterbi Alignment", sublabel: "Word-to-word links", highlight: true },
+      "hints": [
+        "Email: r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+'."
       ],
+      "evaluationCriteria": [
+        "Extracts all 4 entity types"
+      ],
+      "sampleSolution": "dates = re.findall(r'\\b\\d{2}-\\d{2}-\\d{4}\\b', s); emails = re.findall(r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', s)",
+      "language": "python",
+      "difficulty": "Beginner"
     },
-    cells: [
-      { cellNumber: 1, title: "Create Synthetic English-Hindi Parallel Corpus", language: "python", code: "parallel = [\n    ('i read books', 'मैं किताबें पढ़ता हूँ'),\n    ('i like books', 'मुझे किताबें पसंद हैं'),\n    ('you read newspapers', 'तुम अखबार पढ़ते हो'),\n    ('we like python', 'हमें पायथन पसंद है'),\n    ('students read python books', 'छात्र पायथन किताबें पढ़ते हैं'),\n    ('we read newspapers', 'हम अखबार पढ़ते हैं')\n]\nprint('Parallel pairs:', len(parallel))", explanation: "Define 6 Unicode English-Hindi pairs with overlapping vocabulary.", expectedOutput: "Parallel pairs: 6" },
-      { cellNumber: 2, title: "Extract Vocabularies", language: "python", code: "en_vocab = sorted({w for en, _ in parallel for w in ['NULL'] + en.split()})\nhi_vocab = sorted({w for _, hi in parallel for w in hi.split()})\nprint('EN vocab:', len(en_vocab), 'HI vocab:', len(hi_vocab))", explanation: "Build source and target vocabularies including NULL.", expectedOutput: "Vocabulary sizes" },
-      { cellNumber: 3, title: "Initialize Uniform Translation Table", language: "python", code: "from collections import defaultdict\nt = defaultdict(lambda: 1.0 / len(hi_vocab))\nprint('Initial t(किताबें | books):', round(t[('किताबें', 'books')], 4))", explanation: "Start with uniform probability over all Hindi words.", expectedOutput: "Initial uniform probability" },
-      { cellNumber: 4, title: "Run 15 Iterations of IBM Model 1 EM", language: "python", code: "for _ in range(15):\n    count = defaultdict(float)\n    total_e = defaultdict(float)\n    for en_s, hi_s in parallel:\n        en_words = ['NULL'] + en_s.split()\n        hi_words = hi_s.split()\n        for h in hi_words:\n            z = sum(t[(h, e)] for e in en_words)\n            for e in en_words:\n                delta = t[(h, e)] / z\n                count[(h, e)] += delta\n                total_e[e] += delta\n    for (h, e), val in count.items():\n        t[(h, e)] = val / total_e[e]\nprint('EM training complete!')", explanation: "Update translation probabilities via Expectation-Maximization.", expectedOutput: "EM training complete!" },
-      { cellNumber: 5, title: "Inspect Learned Word Translations", language: "python", code: "for en_w in ['books', 'python', 'newspapers', 'read']:\n    best_hi = max(hi_vocab, key=lambda h: t[(h, en_w)])\n    print(f'{en_w:12s} -> {best_hi} (p={t[(best_hi, en_w)]:.2f})')", explanation: "Verify high-probability English-to-Hindi lexical correspondences.", expectedOutput: "books->किताबें, python->पायथन, newspapers->अखबार" },
-      { cellNumber: 6, title: "Align a Sentence Pair", language: "python", code: "en_s, hi_s = parallel[4]\nen_words = ['NULL'] + en_s.split()\nfor h in hi_s.split():\n    best_e = max(en_words, key=lambda e: t[(h, e)])\n    print(f'{h:12s} <-- {best_e}')", explanation: "Show cross-order SOV/SVO alignment on sentence 5.", expectedOutput: "Word-level alignment links" },
-      { cellNumber: 7, title: "Co-Occurrence Matrix with NumPy", language: "python", code: "import numpy as np\nmat = np.array([[t[(h, e)] for e in en_vocab[:5]] for h in hi_vocab[:5]])\nprint('Sample alignment prob submatrix shape:', mat.shape)", explanation: "Represent translation probabilities as a NumPy matrix.", expectedOutput: "(5, 5) matrix" },
-      { cellNumber: 8, title: "Alignment Limitations Note", language: "python", code: "print('Note: IBM Model 1 ignores word order (SVO vs SOV) and struggles with 1-to-many idioms on tiny corpora.')", explanation: "Highlight model limitations.", expectedOutput: "Limitation note" },
-    ],
-    codeInterpretation: [
-      "Because 'books' and 'किताबें' co-occur in 3 distinct sentences, EM concentrates probability mass on ('किताबें', 'books').",
-      "IBM Model 1 treats each sentence as a bag of words, so it does not penalize long-distance reordering between SVO and SOV.",
-    ],
-    sampleInput: "6 English-Hindi parallel sentences.",
-    expectedOutput: "books -> किताबें, python -> पायथन, newspapers -> अखबार.",
-    outputInterpretation: "EM discovers accurate lexical alignments without any bilingual dictionary.",
-    realWorldApplication: "Cross-lingual terminology extraction, subtitle synchronization, and bilingual dictionary induction.",
-    vivaQuestions: [
-      { question: "How do English and Hindi differ in basic word order?", answer: "English is Subject-Verb-Object (SVO), whereas Hindi is Subject-Object-Verb (SOV)." },
-      { question: "What does IBM Model 1 assume about word positions?", answer: "It assumes all alignment positions are equally likely (bag-of-words alignment)." },
-      { question: "Why is a NULL token added to the English source sentence?", answer: "To absorb Hindi function words or particles (like 'हूँ', 'हैं') that have no direct 1-to-1 English token." },
-      { question: "What is a major limitation of word-level alignment?", answer: "It struggles with multi-word idioms and 1-to-many or many-to-1 phrase translations." },
-    ],
-    challenge: {
-      id: "exp-10-ch",
-      title: "Bidirectional Alignment Intersection",
-      problem: "Run EM in reverse (Hindi -> English) and keep only pairs (e, h) that agree in both directions.",
-      input: "6 parallel sentences.",
-      expectedOutput: "High-precision intersection alignments.",
-      constraints: ["Run reverse EM loop."],
-      hints: ["Swap en_s and hi_s in the EM loop."],
-      evaluationCriteria: ["Computes intersection of forward and reverse links"],
-      sampleSolution: "intersection = forward_links & reverse_links",
-      language: "python",
-      difficulty: "Advanced",
-    },
-    result: "Successfully implemented English-Hindi word-level alignment using IBM Model 1 EM.",
-    rubric: [
-      { criterion: "Unicode Parallel Data", excellent: "Clean EN-HI corpus & vocab", good: "Minor encoding issue", needsImprovement: "Fails on Unicode", marks: 3 },
-      { criterion: "EM Alignment", excellent: "Converges to accurate EN-HI links", good: "Partial convergence", needsImprovement: "Broken EM", marks: 4 },
-      { criterion: "Limitation & Viva", excellent: "Explains SVO/SOV & NULL token", good: "Basic notes", needsImprovement: "No analysis", marks: 3 },
-    ],
+    "result": "Successfully developed and evaluated a rule-based NER system for PERSON and LOCATION entities.",
+    "rubric": [
+      {
+        "criterion": "Regex & Gazetteer Rules",
+        "excellent": "Accurate PERSON & LOCATION extraction",
+        "good": "Only one entity type",
+        "needsImprovement": "Broken regex",
+        "marks": 4
+      },
+      {
+        "criterion": "Limitation Analysis",
+        "excellent": "Demonstrates & explains false positives",
+        "good": "Brief note",
+        "needsImprovement": "No analysis",
+        "marks": 3
+      },
+      {
+        "criterion": "Viva & Challenge",
+        "excellent": "Complete",
+        "good": "Partial",
+        "needsImprovement": "Missing",
+        "marks": 3
+      }
+    ]
   },
   {
-    id: "experiment-11",
-    number: 11,
-    slug: "experiment-11",
-    title: "Sentiment Analysis Using VADER",
-    shortTitle: "Exp 11: VADER Sentiment",
-    coMapping: ["CO4", "CO5", "CO6"],
-    bloomLevel: "Evaluate",
-    unitRefs: ["unit-2", "unit-4"],
-    theoryRefs: [
-      { unitId: "unit-4", slug: "sentiment-analysis", title: "Sentiment Analysis" },
-      { unitId: "unit-2", slug: "evaluation", title: "Evaluation" },
+    "id": "experiment-07",
+    "number": 7,
+    "slug": "experiment-07",
+    "title": "Document Similarity",
+    "shortTitle": "Document Similarity",
+    "coMapping": [
+      "CO4",
+      "CO5"
     ],
-    difficulty: "Beginner",
-    estimatedMinutes: 40,
-    tools: ["NLTK VADER", "Python", "Text Classification"],
-    offlineNote: "Auto-downloads vader_lexicon and evaluates on a self-contained movie review dataset.",
-    notebookFilename: "experiment-11.ipynb",
-    aim: "Implement a sentiment analyser using NLTK's VADER for movie reviews, interpret compound scores, and evaluate classification accuracy.",
-    background: "VADER (Valence Aware Dictionary and sEntiment Reasoner) is a lexicon and rule-based sentiment analysis tool specifically attuned to social media and movie reviews. It outputs neg, neu, pos proportions and a normalized compound score in [-1, +1].",
-    motivation: "Studios, streaming platforms, and brands need fast sentiment polarity tracking without training massive models from scratch.",
-    problemStatement: "Classify 10 labeled movie reviews into Positive, Neutral, and Negative using VADER compound thresholds, and compute accuracy and confusion counts.",
-    learningOutcomes: [
+    "bloomLevel": "Analyze",
+    "unitRefs": [
+      "unit-3"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-3",
+        "slug": "analysing-document-similarity",
+        "title": "Analysing Document Similarity"
+      },
+      {
+        "unitId": "unit-3",
+        "slug": "cosine-similarity",
+        "title": "Cosine Similarity"
+      }
+    ],
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 45,
+    "tools": [
+      "Python",
+      "scikit-learn"
+    ],
+    "offlineNote": "Runs completely offline using scikit-learn and NumPy.",
+    "notebookFilename": "experiment-07.ipynb",
+    "aim": "Implement document similarity using TF-IDF vector representation and Cosine Similarity to measure, rank, and interpret topical similarity across text documents.",
+    "background": "Comparing documents numerically requires mapping text into a vector space. TF-IDF weights down common words while amplifying distinctive terms, and Cosine Similarity measures the angle between document vectors independent of length.",
+    "motivation": "Powers search engines, duplicate detection, RAG retrieval, and campus library book recommendation.",
+    "problemStatement": "Given a student query and a collection of candidate book descriptions, construct TF-IDF vectors, calculate pairwise cosine similarity scores, and interpret the ranked results.",
+    "learningOutcomes": [
+      "Construct TF-IDF document-term matrices using scikit-learn.",
+      "Compute pairwise and query-to-document cosine similarity scores.",
+      "Interpret similarity scores and identify vocabulary-mismatch limitations."
+    ],
+    "algorithm": [
+      "Load the student query and candidate documents.",
+      "Vectorize text with TfidfVectorizer (removing stopwords).",
+      "Compute the cosine similarity matrix.",
+      "Rank documents descending against the query vector.",
+      "Interpret high vs low/zero similarity pairs."
+    ],
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Import Libraries",
+        "language": "python",
+        "code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\nprint('scikit-learn ready!')",
+        "explanation": "Import TF-IDF, cosine similarity, NumPy, and Matplotlib.",
+        "expectedOutput": "scikit-learn ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Define Query & Library Documents",
+        "language": "python",
+        "code": "query = 'Find me books about AI and NLP, please!'\ndocs = [\n    'Practical guide to AI, NLP, and Python text mining books.',\n    'Deep learning and artificial intelligence neural networks.',\n    'Modern natural language processing with NLTK and transformers.',\n    'Introduction to organic chemistry and laboratory reactions.'\n]\nlabels = ['Query'] + [f'Doc {i+1}' for i in range(len(docs))]\nprint('Total items:', len(labels))",
+        "explanation": "Create our continuous story query and 4 candidate book abstracts.",
+        "expectedOutput": "Total items: 5"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Build TF-IDF Matrix",
+        "language": "python",
+        "code": "vectorizer = TfidfVectorizer(stop_words='english')\nX = vectorizer.fit_transform([query] + docs)\nprint('TF-IDF shape:', X.shape)\nprint('Vocabulary sample:', vectorizer.get_feature_names_out()[:12])",
+        "explanation": "Transform text into L2-normalized TF-IDF vectors.",
+        "expectedOutput": "Shape (5, V) and sample terms"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Compute Cosine Similarity Matrix",
+        "language": "python",
+        "code": "sim_matrix = cosine_similarity(X)\nprint(np.round(sim_matrix, 3))",
+        "explanation": "Calculate pairwise cosine similarity across all documents.",
+        "expectedOutput": "5×5 symmetric matrix"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Rank Documents Against Query",
+        "language": "python",
+        "code": "q_scores = sim_matrix[0, 1:]\nfor idx in np.argsort(q_scores)[::-1]:\n    print(f'Doc {idx+1} | score={q_scores[idx]:.4f} | {docs[idx]}')",
+        "explanation": "Sort candidate books from most similar to least similar.",
+        "expectedOutput": "Doc 1 highest, Doc 4 lowest (0.0)"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Interpret Top Terms Driving Match",
+        "language": "python",
+        "code": "terms = vectorizer.get_feature_names_out()\nq_arr = X[0].toarray()[0]\nd1_arr = X[1].toarray()[0]\nshared = [(terms[i], round(q_arr[i]*d1_arr[i], 3)) for i in range(len(terms)) if q_arr[i]*d1_arr[i] > 0]\nprint('Shared weighted terms (Query vs Doc 1):', sorted(shared, key=lambda x: x[1], reverse=True))",
+        "explanation": "Explain exactly which terms contributed to the top similarity score.",
+        "expectedOutput": "List of shared terms with product weights"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Visualize Similarity Heatmap",
+        "language": "python",
+        "code": "plt.figure(figsize=(5.5, 4.5))\nplt.imshow(sim_matrix, cmap='Blues', vmin=0, vmax=1)\nplt.colorbar(label='Cosine Similarity')\nplt.xticks(range(len(labels)), labels)\nplt.yticks(range(len(labels)), labels)\nplt.title('Document Cosine Similarity Heatmap')\nplt.tight_layout()\nplt.show()",
+        "explanation": "Plot pairwise similarity scores as a heatmap.",
+        "expectedOutput": "5×5 blue heatmap"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Check Vocabulary Mismatch Edge Case",
+        "language": "python",
+        "code": "print('Notice Doc 2 mentions \"artificial intelligence\" instead of \"AI\", so exact TF-IDF under-scores it!')",
+        "explanation": "Highlight why semantic methods (LSI/WordNet/embeddings) complement TF-IDF.",
+        "expectedOutput": "Interpretation note"
+      }
+    ],
+    "codeInterpretation": [
+      "TfidfVectorizer automatically applies L2 normalization, so dot products equal cosine similarity.",
+      "Doc 1 matches 'ai', 'nlp', and 'books' directly; Doc 4 (chemistry) shares zero terms and scores 0.0."
+    ],
+    "sampleInput": "Query: 'Find me books about AI and NLP, please!' + 4 book blurbs.",
+    "expectedOutput": "Pairwise cosine similarity matrix, ranked recommendations, and heatmap.",
+    "outputInterpretation": "Scores close to 1.0 indicate strong topical overlap; 0.0 indicates orthogonal vocabularies.",
+    "realWorldApplication": "Information retrieval, plagiarism checks, duplicate support-ticket detection, and RAG chunk ranking.",
+    "vivaQuestions": [
+      {
+        "question": "Why use cosine similarity instead of Euclidean distance for text?",
+        "answer": "Cosine measures angle (topic mix) rather than magnitude (document length)."
+      },
+      {
+        "question": "What is the range of cosine similarity for TF-IDF vectors?",
+        "answer": "[0, 1] because TF-IDF entries are non-negative."
+      },
+      {
+        "question": "What does IDF do to a word appearing in every document?",
+        "answer": "IDF shrinks its weight close to 0 so uninformative words don't dominate similarity."
+      },
+      {
+        "question": "How can two synonymous sentences score 0 in TF-IDF cosine similarity?",
+        "answer": "If they share zero exact word tokens (vocabulary mismatch)."
+      }
+    ],
+    "challenge": {
+      "id": "exp-07-ch1",
+      "title": "Add Bigrams to TF-IDF",
+      "problem": "Re-run TfidfVectorizer with ngram_range=(1, 2) and check how similarity scores change.",
+      "input": "Same query and 4 library documents.",
+      "expectedOutput": "Updated similarity scores reflecting phrase matches.",
+      "constraints": [
+        "Keep stop_words='english'."
+      ],
+      "hints": [
+        "Pass `ngram_range=(1, 2)` to TfidfVectorizer."
+      ],
+      "evaluationCriteria": [
+        "Correct ngram_range usage",
+        "Interpretation of phrase effect"
+      ],
+      "sampleSolution": "v2 = TfidfVectorizer(stop_words='english', ngram_range=(1, 2))\nX2 = v2.fit_transform([query] + docs)\nprint(np.round(cosine_similarity(X2[0:1], X2[1:])[0], 3))",
+      "language": "python",
+      "difficulty": "Beginner"
+    },
+    "result": "Successfully built TF-IDF vectors, computed cosine similarity scores, ranked matching documents, and visualized the similarity matrix.",
+    "rubric": [
+      {
+        "criterion": "Algorithm & Setup",
+        "excellent": "Clean Colab setup, handles missing resources & imports gracefully.",
+        "good": "Runs with minor manual steps.",
+        "needsImprovement": "Missing dependencies or broken setup.",
+        "marks": 5
+      },
+      {
+        "criterion": "Implementation Correctness",
+        "excellent": "Complete working code producing accurate expected outputs.",
+        "good": "Mostly works with minor edge-case issues.",
+        "needsImprovement": "Incomplete or incorrect logic.",
+        "marks": 10
+      },
+      {
+        "criterion": "Interpretation & Viva",
+        "excellent": "Insightful output analysis, math intuition, and confident viva answers.",
+        "good": "Basic explanation of results.",
+        "needsImprovement": "Unable to explain output.",
+        "marks": 5
+      }
+    ]
+  },
+  {
+    "id": "experiment-08",
+    "number": 8,
+    "slug": "experiment-08",
+    "title": "Topic Modelling Using LDA",
+    "shortTitle": "LDA Topic Modelling",
+    "coMapping": [
+      "CO4",
+      "CO5",
+      "CO6"
+    ],
+    "bloomLevel": "Analyze",
+    "unitRefs": [
+      "unit-3"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-3",
+        "slug": "topic-modelling",
+        "title": "Topic Modelling"
+      },
+      {
+        "unitId": "unit-3",
+        "slug": "latent-dirichlet-allocation-lda",
+        "title": "Latent Dirichlet Allocation (LDA)"
+      }
+    ],
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 50,
+    "tools": [
+      "Python",
+      "Gensim",
+      "NLTK"
+    ],
+    "offlineNote": "Uses Gensim in Google Colab (`!pip install -q gensim`).",
+    "notebookFilename": "experiment-08.ipynb",
+    "aim": "Implement topic modelling on a collection of text documents using Latent Dirichlet Allocation (LDA) with Gensim.",
+    "background": "LDA discovers hidden thematic mixtures across unlabeled document collections by modelling each document as a probability distribution over topics and each topic as a distribution over words.",
+    "motivation": "Automates tagging, browsing, and insight discovery over large collections of research papers, reviews, and library catalogs.",
+    "problemStatement": "Follow the mandatory 6-step Gensim LDA workflow: preprocess text, construct a dictionary, generate a Bag-of-Words corpus, train an LDA model, display dominant topics, and interpret extracted themes.",
+    "learningOutcomes": [
+      "Preprocess multi-document corpora for topic modelling.",
+      "Construct a Gensim Dictionary and doc2bow corpus.",
+      "Train and interpret an LDA model's dominant topics."
+    ],
+    "algorithm": [
+      "1. Preprocess input text (lowercase, strip punctuation, remove stopwords).",
+      "2. Construct a word-to-ID Dictionary.",
+      "3. Generate Bag-of-Words corpus using doc2bow.",
+      "4. Train an LDA model using Gensim LdaModel.",
+      "5. Display top keywords and dominant topic per document.",
+      "6. Interpret the extracted themes in human terms."
+    ],
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Install & Import Gensim",
+        "language": "python",
+        "code": "# Uncomment in Google Colab if gensim is not installed:\n# !pip install -q gensim\nimport re\nfrom gensim import corpora\nfrom gensim.models import LdaModel\nprint('Gensim LDA ready!')",
+        "explanation": "Install/import Gensim dictionary and LDA model classes.",
+        "expectedOutput": "Gensim LDA ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Step 1: Input Corpus & Preprocessing",
+        "language": "python",
+        "code": "raw_docs = [\n    'AI machine learning neural networks deep learning models',\n    'NLP natural language processing tokenization text mining',\n    'Find me books about AI and NLP chatbots in the library',\n    'Organic chemistry molecules chemical bonds lab experiments',\n    'Thermodynamics heat entropy energy physics engines',\n    'Classical mechanics motion forces gravity physics'\n]\nstop = {'me', 'about', 'and', 'in', 'the', 'of', 'to', 'a'}\ntokenized = [[w for w in re.findall(r'[a-z]+', d.lower()) if w not in stop and len(w) > 1] for d in raw_docs]\nprint('Tokenized sample:', tokenized[0])",
+        "explanation": "Clean, tokenize, and filter stopwords across all documents.",
+        "expectedOutput": "Clean token list for doc 0"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Step 2: Construct Dictionary",
+        "language": "python",
+        "code": "dictionary = corpora.Dictionary(tokenized)\nprint('Unique terms in dictionary:', len(dictionary))\nprint('Sample mapping:', list(dictionary.token2id.items())[:8])",
+        "explanation": "Map each unique token to an integer ID.",
+        "expectedOutput": "Vocabulary size and sample IDs"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Step 3: Generate Bag-of-Words Corpus",
+        "language": "python",
+        "code": "bow_corpus = [dictionary.doc2bow(doc) for doc in tokenized]\nprint('Doc 0 BoW:', bow_corpus[0])",
+        "explanation": "Represent each document as sparse (word_id, frequency) tuples.",
+        "expectedOutput": "Sparse BoW list"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Step 4: Train Gensim LDA Model",
+        "language": "python",
+        "code": "lda_model = LdaModel(\n    corpus=bow_corpus,\n    id2word=dictionary,\n    num_topics=2,\n    random_state=42,\n    passes=25\n)\nprint('Model trained successfully!')",
+        "explanation": "Fit a 2-topic LDA model with fixed seed for reproducibility.",
+        "expectedOutput": "Model trained successfully!"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Step 5: Display Extracted Topics",
+        "language": "python",
+        "code": "for idx, topic in lda_model.print_topics(num_words=6):\n    print(f'Topic {idx}: {topic}')",
+        "explanation": "Inspect the highest-probability words defining each latent topic.",
+        "expectedOutput": "Weighted keyword strings for Topic 0 and Topic 1"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Step 6: Dominant Topic per Document",
+        "language": "python",
+        "code": "for i, bow in enumerate(bow_corpus, 1):\n    dist = lda_model.get_document_topics(bow)\n    dom_topic, prob = max(dist, key=lambda x: x[1])\n    print(f'Doc {i} -> Dominant Topic {dom_topic} (prob={prob:.2f}) | {raw_docs[i-1][:45]}...')",
+        "explanation": "Assign and interpret each document's strongest topic mixture.",
+        "expectedOutput": "Dominant topic and confidence per doc"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Interpret & Query New Text",
+        "language": "python",
+        "code": "new_q = 'books about ai and nlp'\nnew_bow = dictionary.doc2bow(new_q.split())\nprint('Query topic distribution:', lda_model.get_document_topics(new_bow))",
+        "explanation": "Classify our unseen student library query into learned topics.",
+        "expectedOutput": "Strong probability on AI/NLP topic"
+      }
+    ],
+    "codeInterpretation": [
+      "Dictionary assigns integer IDs required by Gensim's doc2bow format.",
+      "Higher `passes` helps LDA converge cleanly on small corpora."
+    ],
+    "sampleInput": "6 campus library documents spanning AI/NLP and Chemistry/Physics.",
+    "expectedOutput": "2 interpretable topics with word weights and dominant document assignments.",
+    "outputInterpretation": "Documents group cleanly into AI/NLP vs Physical Sciences topics without any manual labels.",
+    "realWorldApplication": "Organizing news archives, customer support logs, and academic literature repositories.",
+    "vivaQuestions": [
+      {
+        "question": "What does doc2bow produce?",
+        "answer": "A list of (token_id, count) tuples representing a document as Bag-of-Words."
+      },
+      {
+        "question": "Why must stopwords be removed before LDA?",
+        "answer": "Otherwise common words like 'the' dominate every topic equally."
+      },
+      {
+        "question": "How does LDA differ from K-Means?",
+        "answer": "LDA gives soft probability mixtures over multiple topics; K-Means assigns one hard cluster."
+      },
+      {
+        "question": "What is the role of the `passes` parameter in Gensim?",
+        "answer": "Number of training epochs through the corpus to improve convergence."
+      }
+    ],
+    "challenge": {
+      "id": "exp-08-ch1",
+      "title": "Experiment With num_topics=3",
+      "problem": "Re-train LdaModel with num_topics=3 and print the top 5 words per topic.",
+      "input": "Same bow_corpus and dictionary.",
+      "expectedOutput": "3 distinct topic descriptions.",
+      "constraints": [
+        "Keep random_state=42."
+      ],
+      "hints": [
+        "Set `num_topics=3` in LdaModel."
+      ],
+      "evaluationCriteria": [
+        "Correct training",
+        "Honest interpretation of whether 2 or 3 topics is cleaner"
+      ],
+      "sampleSolution": "m3 = LdaModel(corpus=bow_corpus, id2word=dictionary, num_topics=3, random_state=42, passes=25)\nfor t in m3.print_topics(num_words=5):\n    print(t)",
+      "language": "python",
+      "difficulty": "Intermediate"
+    },
+    "result": "Successfully executed the 6-step Gensim LDA workflow, displaying and interpreting dominant topics across the corpus.",
+    "rubric": [
+      {
+        "criterion": "Algorithm & Setup",
+        "excellent": "Clean Colab setup, handles missing resources & imports gracefully.",
+        "good": "Runs with minor manual steps.",
+        "needsImprovement": "Missing dependencies or broken setup.",
+        "marks": 5
+      },
+      {
+        "criterion": "Implementation Correctness",
+        "excellent": "Complete working code producing accurate expected outputs.",
+        "good": "Mostly works with minor edge-case issues.",
+        "needsImprovement": "Incomplete or incorrect logic.",
+        "marks": 10
+      },
+      {
+        "criterion": "Interpretation & Viva",
+        "excellent": "Insightful output analysis, math intuition, and confident viva answers.",
+        "good": "Basic explanation of results.",
+        "needsImprovement": "Unable to explain output.",
+        "marks": 5
+      }
+    ]
+  },
+  {
+    "id": "experiment-09",
+    "number": 9,
+    "slug": "experiment-09",
+    "title": "Extractive Text Summarization",
+    "shortTitle": "TextRank Summarization",
+    "coMapping": [
+      "CO4",
+      "CO5",
+      "CO6"
+    ],
+    "bloomLevel": "Analyze",
+    "unitRefs": [
+      "unit-3"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-3",
+        "slug": "automated-document-summarization",
+        "title": "Automated Document Summarization"
+      },
+      {
+        "unitId": "unit-3",
+        "slug": "textrank-algorithm",
+        "title": "TextRank Algorithm"
+      }
+    ],
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 45,
+    "tools": [
+      "Python",
+      "NLTK",
+      "NumPy",
+      "scikit-learn"
+    ],
+    "offlineNote": "Runs cleanly using NLTK, NumPy, and scikit-learn without deprecated Gensim summarize APIs.",
+    "notebookFilename": "experiment-09.ipynb",
+    "aim": "Implement an extractive text summarization system using the graph-based TextRank algorithm.",
+    "background": "TextRank treats sentences as nodes in a graph weighted by similarity. Applying iterative PageRank scoring surfaces the most central, informative sentences verbatim.",
+    "motivation": "Extractive summaries condense long reports, research abstracts, and library blurbs accurately without hallucinating facts.",
+    "problemStatement": "Segment an input document into sentences, vectorize sentences with TF-IDF, build a cosine similarity graph, compute TextRank scores, generate the top-N summary in original reading order, and interpret the output.",
+    "learningOutcomes": [
+      "Segment documents and represent sentences with TF-IDF.",
+      "Construct a similarity graph and compute PageRank/TextRank centrality.",
+      "Generate and interpret extractive summaries in chronological order."
+    ],
+    "algorithm": [
+      "1. Load input document and segment into sentences.",
+      "2. Represent sentences as TF-IDF vectors.",
+      "3. Construct symmetric cosine similarity matrix (zero diagonal).",
+      "4. Normalize rows and iterate PageRank scoring (d = 0.85).",
+      "5. Select top-K sentences and restore original reading order.",
+      "6. Interpret summary coherence and noise rejection."
+    ],
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Setup & Imports",
+        "language": "python",
+        "code": "import numpy as np\nimport nltk\nfor res in ['punkt', 'punkt_tab']:\n    try:\n        nltk.data.find(f'tokenizers/{res}')\n    except LookupError:\n        nltk.download(res, quiet=True)\nfrom nltk.tokenize import sent_tokenize\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\nprint('TextRank ready!')",
+        "explanation": "Import NLTK sentence tokenizer, NumPy, and scikit-learn.",
+        "expectedOutput": "TextRank ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Input Document",
+        "language": "python",
+        "code": "doc = \"\"\"\nNatural Language Processing enables computers to process and understand human language.\nOur intelligent campus library assistant uses NLP and AI to help students find books quickly.\nText preprocessing cleans student queries using tokenization, stemming, and lemmatization.\nWhen a student asks to find books about AI and NLP, the system ranks relevant titles using similarity.\nThe library parking lot closes at nine pm on Sundays.\n\"\"\"\nsentences = sent_tokenize(doc.strip())\nprint(f'Segmented into {len(sentences)} sentences.')",
+        "explanation": "Include 4 core sentences and 1 irrelevant distractor sentence.",
+        "expectedOutput": "Segmented into 5 sentences."
+      },
+      {
+        "cellNumber": 3,
+        "title": "Sentence Vector Representation",
+        "language": "python",
+        "code": "vec = TfidfVectorizer(stop_words='english')\nX = vec.fit_transform(sentences)\nprint('TF-IDF matrix shape:', X.shape)",
+        "explanation": "Map each sentence to a TF-IDF vector.",
+        "expectedOutput": "Shape (5, V)"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Similarity Graph Matrix",
+        "language": "python",
+        "code": "sim = cosine_similarity(X)\nnp.fill_diagonal(sim, 0.0)\nprint(np.round(sim, 2))",
+        "explanation": "Build weighted undirected edges and remove self-loops.",
+        "expectedOutput": "5×5 symmetric matrix"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Normalize Edge Weights",
+        "language": "python",
+        "code": "row_sums = sim.sum(axis=1, keepdims=True)\nP = np.divide(sim, row_sums, out=np.zeros_like(sim), where=row_sums != 0)\nprint('Transition matrix ready:', P.shape)",
+        "explanation": "Convert raw similarities into random-walk transition probabilities.",
+        "expectedOutput": "Transition matrix ready: (5, 5)"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Graph-Based TextRank Scoring",
+        "language": "python",
+        "code": "n = len(sentences)\nd = 0.85\nscores = np.ones(n) / n\nfor _ in range(40):\n    scores = (1 - d) / n + d * P.T.dot(scores)\nfor i, sc in enumerate(scores):\n    print(f'S{i} ({sc:.4f}): {sentences[i]}')",
+        "explanation": "Run 40 PageRank iterations to converge on sentence importance.",
+        "expectedOutput": "Scores per sentence; distractor lowest"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Generate Top-2 Summary",
+        "language": "python",
+        "code": "k = 2\ntop_indices = sorted(np.argsort(scores)[-k:])\nsummary = ' '.join(sentences[i] for i in top_indices)\nprint('=== EXTRACTIVE SUMMARY ===')\nprint(summary)",
+        "explanation": "Pick top-2 sentences and sort by original order for natural flow.",
+        "expectedOutput": "Crisp 2-sentence summary"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Compression & Interpretation",
+        "language": "python",
+        "code": "orig_w = len(doc.split())\nsum_w = len(summary.split())\nprint(f'Compressed from {orig_w} words to {sum_w} words ({sum_w/orig_w:.0%} of original)')\nprint('Lowest-scored (rejected) sentence:', sentences[np.argmin(scores)])",
+        "explanation": "Quantify compression ratio and confirm noise rejection.",
+        "expectedOutput": "Compression % and rejected sentence"
+      }
+    ],
+    "codeInterpretation": [
+      "Zeroing the diagonal prevents a sentence from voting for itself.",
+      "Sorting selected indices preserves original discourse order."
+    ],
+    "sampleInput": "5-sentence campus library assistant description including 1 off-topic sentence.",
+    "expectedOutput": "Sentence scores, 2-sentence summary, and compression statistics.",
+    "outputInterpretation": "Core AI/NLP library sentences receive the highest votes; the parking lot sentence is cleanly discarded.",
+    "realWorldApplication": "Executive briefings, academic abstract previews, and automated news digests.",
+    "vivaQuestions": [
+      {
+        "question": "Why zero the diagonal of the similarity matrix?",
+        "answer": "To prevent self-loops where every sentence gives itself similarity 1.0."
+      },
+      {
+        "question": "What is the standard damping factor d in TextRank?",
+        "answer": "0.85, matching PageRank's random-surfer probability."
+      },
+      {
+        "question": "How does extractive summarization differ from abstractive?",
+        "answer": "Extractive copies original sentences; abstractive generates new paraphrased text."
+      },
+      {
+        "question": "Why restore original sentence order after ranking?",
+        "answer": "To maintain readable logical flow."
+      }
+    ],
+    "challenge": {
+      "id": "exp-09-ch1",
+      "title": "Vary Summary Length K",
+      "problem": "Run the extractor for k=1, 2, and 3 and print the compression ratio for each.",
+      "input": "Same scores array and sentences list.",
+      "expectedOutput": "Three summaries with decreasing compression.",
+      "constraints": [
+        "Keep original sentence order."
+      ],
+      "hints": [
+        "Loop `for k in [1, 2, 3]:`."
+      ],
+      "evaluationCriteria": [
+        "Accurate summaries",
+        "Compression % computed"
+      ],
+      "sampleSolution": "for k in [1, 2, 3]:\n    idx = sorted(np.argsort(scores)[-k:])\n    s = ' '.join(sentences[i] for i in idx)\n    print(f'k={k} ({len(s.split())}/{len(doc.split())} words): {s}')",
+      "language": "python",
+      "difficulty": "Beginner"
+    },
+    "result": "Successfully implemented extractive summarization using TextRank, achieving clear compression and accurate noise rejection.",
+    "rubric": [
+      {
+        "criterion": "Algorithm & Setup",
+        "excellent": "Clean Colab setup, handles missing resources & imports gracefully.",
+        "good": "Runs with minor manual steps.",
+        "needsImprovement": "Missing dependencies or broken setup.",
+        "marks": 5
+      },
+      {
+        "criterion": "Implementation Correctness",
+        "excellent": "Complete working code producing accurate expected outputs.",
+        "good": "Mostly works with minor edge-case issues.",
+        "needsImprovement": "Incomplete or incorrect logic.",
+        "marks": 10
+      },
+      {
+        "criterion": "Interpretation & Viva",
+        "excellent": "Insightful output analysis, math intuition, and confident viva answers.",
+        "good": "Basic explanation of results.",
+        "needsImprovement": "Unable to explain output.",
+        "marks": 5
+      }
+    ]
+  },
+  {
+    "id": "experiment-10",
+    "number": 10,
+    "slug": "experiment-10",
+    "title": "Sentiment Analysis",
+    "shortTitle": "VADER Sentiment (IMDb)",
+    "coMapping": [
+      "CO4",
+      "CO5",
+      "CO6"
+    ],
+    "bloomLevel": "Evaluate",
+    "unitRefs": [
+      "unit-4"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-4",
+        "slug": "sentiment-analysis",
+        "title": "Sentiment Analysis"
+      },
+      {
+        "unitId": "unit-4",
+        "slug": "sentiment-analysis-imdb-movie-reviews",
+        "title": "Sentiment Analysis of IMDb Movie Reviews"
+      }
+    ],
+    "difficulty": "Beginner",
+    "estimatedMinutes": 40,
+    "tools": [
+      "Python",
+      "NLTK",
+      "VADER"
+    ],
+    "offlineNote": "Auto-downloads vader_lexicon and evaluates on a self-contained movie review dataset.",
+    "notebookFilename": "experiment-10.ipynb",
+    "aim": "Implement sentiment analysis of IMDb movie reviews using NLTK VADER to compute positive, negative, neutral, and compound scores and interpret classifications.",
+    "background": "VADER (Valence Aware Dictionary and sEntiment Reasoner) is a lexicon and rule-based sentiment analysis tool specifically attuned to social media and movie reviews. It outputs neg, neu, pos proportions and a normalized compound score in [-1, +1].",
+    "motivation": "Studios, streaming platforms, and brands need fast sentiment polarity tracking without training massive models from scratch.",
+    "problemStatement": "Classify 10 labeled movie reviews into Positive, Neutral, and Negative using VADER compound thresholds, and compute accuracy and confusion counts.",
+    "learningOutcomes": [
       "Use nltk.sentiment.vader.SentimentIntensityAnalyzer.",
       "Interpret neg, neu, pos, and compound scores.",
-      "Evaluate VADER predictions against ground-truth labels and analyze errors.",
+      "Evaluate VADER predictions against ground-truth labels and analyze errors."
     ],
-    algorithm: [
+    "algorithm": [
       "Download vader_lexicon and instantiate SentimentIntensityAnalyzer().",
       "Load 10 labeled movie reviews (Positive, Negative, Neutral).",
       "Compute polarity_scores(review) for each review.",
       "Classify: compound >= 0.05 -> Positive, <= -0.05 -> Negative, else Neutral.",
-      "Compute accuracy and inspect any misclassified sarcastic or subtle reviews.",
+      "Compute accuracy and inspect any misclassified sarcastic or subtle reviews."
     ],
-    flowchart: {
-      title: "Experiment 11: VADER Sentiment Pipeline",
-      caption: "From raw movie review to compound score and polarity classification.",
-      type: "flow",
-      nodes: [
-        { id: "r", label: "Movie Reviews", sublabel: "Labeled test set" },
-        { id: "v", label: "VADER Analyzer", sublabel: "Lexicon + Booster rules", highlight: true },
-        { id: "th", label: "Compound Threshold", sublabel: ">=0.05 / <=-0.05", highlight: true },
-        { id: "ev", label: "Accuracy & Review", sublabel: "Confusion analysis" },
-      ],
+    "flowchart": {
+      "title": "Experiment 11: VADER Sentiment Pipeline",
+      "caption": "From raw movie review to compound score and polarity classification.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "r",
+          "label": "Movie Reviews",
+          "sublabel": "Labeled test set"
+        },
+        {
+          "id": "v",
+          "label": "VADER Analyzer",
+          "sublabel": "Lexicon + Booster rules",
+          "highlight": true
+        },
+        {
+          "id": "th",
+          "label": "Compound Threshold",
+          "sublabel": ">=0.05 / <=-0.05",
+          "highlight": true
+        },
+        {
+          "id": "ev",
+          "label": "Accuracy & Review",
+          "sublabel": "Confusion analysis"
+        }
+      ]
     },
-    cells: [
-      { cellNumber: 1, title: "Setup NLTK VADER", language: "python", code: "import nltk\ntry:\n    nltk.data.find('sentiment/vader_lexicon.zip')\nexcept LookupError:\n    nltk.download('vader_lexicon', quiet=True)\nfrom nltk.sentiment.vader import SentimentIntensityAnalyzer\nsia = SentimentIntensityAnalyzer()\nprint('VADER SentimentIntensityAnalyzer ready!')", explanation: "Download vader_lexicon safely.", expectedOutput: "VADER SentimentIntensityAnalyzer ready!" },
-      { cellNumber: 2, title: "Load Labeled Movie Reviews", language: "python", code: "reviews = [\n    ('An absolute masterpiece with breathtaking visuals and acting!', 'Positive'),\n    ('Loved every minute of this thrilling sci-fi adventure.', 'Positive'),\n    ('Heartwarming story and a brilliant musical score.', 'Positive'),\n    ('Terrible pacing, boring dialogue, and a complete waste of time.', 'Negative'),\n    ('I hated the ending; the plot made zero sense.', 'Negative'),\n    ('Awful cinematography and unconvincing performances.', 'Negative'),\n    ('The movie was released on Friday in three languages.', 'Neutral'),\n    ('It is a two-hour documentary about ocean currents.', 'Neutral'),\n    ('Not bad at all, actually quite enjoyable!', 'Positive'),\n    ('The soundtrack was good, but the story was painfully dull.', 'Negative')\n]\nprint('Total reviews:', len(reviews))", explanation: "Create a balanced 10-review dataset including negation and mixed sentiment.", expectedOutput: "Total reviews: 10" },
-      { cellNumber: 3, title: "Score & Classify Reviews", language: "python", code: "def classify_vader(text):\n    sc = sia.polarity_scores(text)\n    c = sc['compound']\n    lbl = 'Positive' if c >= 0.05 else ('Negative' if c <= -0.05 else 'Neutral')\n    return lbl, sc\n\ncorrect = 0\nfor txt, true_lbl in reviews:\n    pred, sc = classify_vader(txt)\n    correct += int(pred == true_lbl)\n    print(f'True={true_lbl:8s} Pred={pred:8s} comp={sc[\"compound\"]:+.3f} | {txt[:45]}...')", explanation: "Run VADER and print true vs predicted labels with compound scores.", expectedOutput: "10 scored reviews" },
-      { cellNumber: 4, title: "Compute Overall Accuracy", language: "python", code: "print(f'VADER Accuracy: {correct}/{len(reviews)} = {correct/len(reviews):.1%}')", explanation: "Report classification accuracy.", expectedOutput: "Accuracy percentage" },
-      { cellNumber: 5, title: "Inspect Full Score Breakdown", language: "python", code: "sample = 'The soundtrack was good, but the story was painfully dull.'\nprint('Breakdown:', sia.polarity_scores(sample))", explanation: "Examine neg, neu, pos, and compound on a mixed review.", expectedOutput: "{'neg': ..., 'neu': ..., 'pos': ..., 'compound': ...}" },
-      { cellNumber: 6, title: "Punctuation & Capitalization Boosters", language: "python", code: "for s in ['great movie', 'GREAT movie', 'GREAT movie!!!']:\n    print(f'{s:18s} ->', sia.polarity_scores(s)['compound'])", explanation: "Show how VADER amplifies caps and exclamation marks.", expectedOutput: "Increasing compound scores" },
-      { cellNumber: 7, title: "Error Analysis on Sarcasm", language: "python", code: "sarc = 'Yeah right, best 3 hours of staring at a blank screen ever.'\nprint('Sarcasm:', classify_vader(sarc)[0], sia.polarity_scores(sarc)['compound'])", explanation: "Demonstrate why lexicon analyzers struggle with sarcasm.", expectedOutput: "Sarcasm misclassified as Positive" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('VADER Sentiment Analysis experiment complete!')", explanation: "Confirmation.", expectedOutput: "Completion message" },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Setup NLTK VADER",
+        "language": "python",
+        "code": "import nltk\ntry:\n    nltk.data.find('sentiment/vader_lexicon.zip')\nexcept LookupError:\n    nltk.download('vader_lexicon', quiet=True)\nfrom nltk.sentiment.vader import SentimentIntensityAnalyzer\nsia = SentimentIntensityAnalyzer()\nprint('VADER SentimentIntensityAnalyzer ready!')",
+        "explanation": "Download vader_lexicon safely.",
+        "expectedOutput": "VADER SentimentIntensityAnalyzer ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Load Labeled Movie Reviews",
+        "language": "python",
+        "code": "reviews = [\n    ('An absolute masterpiece with breathtaking visuals and acting!', 'Positive'),\n    ('Loved every minute of this thrilling sci-fi adventure.', 'Positive'),\n    ('Heartwarming story and a brilliant musical score.', 'Positive'),\n    ('Terrible pacing, boring dialogue, and a complete waste of time.', 'Negative'),\n    ('I hated the ending; the plot made zero sense.', 'Negative'),\n    ('Awful cinematography and unconvincing performances.', 'Negative'),\n    ('The movie was released on Friday in three languages.', 'Neutral'),\n    ('It is a two-hour documentary about ocean currents.', 'Neutral'),\n    ('Not bad at all, actually quite enjoyable!', 'Positive'),\n    ('The soundtrack was good, but the story was painfully dull.', 'Negative')\n]\nprint('Total reviews:', len(reviews))",
+        "explanation": "Create a balanced 10-review dataset including negation and mixed sentiment.",
+        "expectedOutput": "Total reviews: 10"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Score & Classify Reviews",
+        "language": "python",
+        "code": "def classify_vader(text):\n    sc = sia.polarity_scores(text)\n    c = sc['compound']\n    lbl = 'Positive' if c >= 0.05 else ('Negative' if c <= -0.05 else 'Neutral')\n    return lbl, sc\n\ncorrect = 0\nfor txt, true_lbl in reviews:\n    pred, sc = classify_vader(txt)\n    correct += int(pred == true_lbl)\n    print(f'True={true_lbl:8s} Pred={pred:8s} comp={sc[\"compound\"]:+.3f} | {txt[:45]}...')",
+        "explanation": "Run VADER and print true vs predicted labels with compound scores.",
+        "expectedOutput": "10 scored reviews"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Compute Overall Accuracy",
+        "language": "python",
+        "code": "print(f'VADER Accuracy: {correct}/{len(reviews)} = {correct/len(reviews):.1%}')",
+        "explanation": "Report classification accuracy.",
+        "expectedOutput": "Accuracy percentage"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Inspect Full Score Breakdown",
+        "language": "python",
+        "code": "sample = 'The soundtrack was good, but the story was painfully dull.'\nprint('Breakdown:', sia.polarity_scores(sample))",
+        "explanation": "Examine neg, neu, pos, and compound on a mixed review.",
+        "expectedOutput": "{'neg': ..., 'neu': ..., 'pos': ..., 'compound': ...}"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Punctuation & Capitalization Boosters",
+        "language": "python",
+        "code": "for s in ['great movie', 'GREAT movie', 'GREAT movie!!!']:\n    print(f'{s:18s} ->', sia.polarity_scores(s)['compound'])",
+        "explanation": "Show how VADER amplifies caps and exclamation marks.",
+        "expectedOutput": "Increasing compound scores"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Error Analysis on Sarcasm",
+        "language": "python",
+        "code": "sarc = 'Yeah right, best 3 hours of staring at a blank screen ever.'\nprint('Sarcasm:', classify_vader(sarc)[0], sia.polarity_scores(sarc)['compound'])",
+        "explanation": "Demonstrate why lexicon analyzers struggle with sarcasm.",
+        "expectedOutput": "Sarcasm misclassified as Positive"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Summary",
+        "language": "python",
+        "code": "print('VADER Sentiment Analysis experiment complete!')",
+        "explanation": "Confirmation.",
+        "expectedOutput": "Completion message"
+      }
     ],
-    codeInterpretation: [
+    "codeInterpretation": [
       "VADER uses heuristic rules for 'but' (magnifying post-'but' clauses), negation ('not bad'), and intensity boosters.",
-      "Compound >= 0.05 and <= -0.05 are the standard thresholds recommended by VADER's authors.",
+      "Compound >= 0.05 and <= -0.05 are the standard thresholds recommended by VADER's authors."
     ],
-    sampleInput: "\"Not bad at all, actually quite enjoyable!\"",
-    expectedOutput: "Positive (compound > 0.05)",
-    outputInterpretation: "VADER correctly flips 'not bad' into positive sentiment instead of penalizing 'bad'.",
-    realWorldApplication: "Real-time movie review aggregation, social brand monitoring, and student feedback analysis.",
-    vivaQuestions: [
-      { question: "What is the range of VADER's compound score?", answer: "From -1.0 (most extreme negative) to +1.0 (most extreme positive)." },
-      { question: "What are the standard VADER classification thresholds?", answer: "Positive: compound >= 0.05; Negative: compound <= -0.05; Neutral: between -0.05 and 0.05." },
-      { question: "How does VADER handle 'The movie was good, but the ending was terrible'?", answer: "VADER gives extra weight to the clause after 'but'." },
-      { question: "When should you prefer supervised ML over VADER?", answer: "When domain-specific jargon, sarcasm, or aspect-level sentiment dominates." },
+    "sampleInput": "\"Not bad at all, actually quite enjoyable!\"",
+    "expectedOutput": "Positive (compound > 0.05)",
+    "outputInterpretation": "VADER correctly flips 'not bad' into positive sentiment instead of penalizing 'bad'.",
+    "realWorldApplication": "Real-time movie review aggregation, social brand monitoring, and student feedback analysis.",
+    "vivaQuestions": [
+      {
+        "question": "What is the range of VADER's compound score?",
+        "answer": "From -1.0 (most extreme negative) to +1.0 (most extreme positive)."
+      },
+      {
+        "question": "What are the standard VADER classification thresholds?",
+        "answer": "Positive: compound >= 0.05; Negative: compound <= -0.05; Neutral: between -0.05 and 0.05."
+      },
+      {
+        "question": "How does VADER handle 'The movie was good, but the ending was terrible'?",
+        "answer": "VADER gives extra weight to the clause after 'but'."
+      },
+      {
+        "question": "When should you prefer supervised ML over VADER?",
+        "answer": "When domain-specific jargon, sarcasm, or aspect-level sentiment dominates."
+      }
     ],
-    challenge: {
-      id: "exp-11-ch",
-      title: "Confusion Matrix & Per-Class F1",
-      problem: "Using sklearn.metrics.classification_report, print precision, recall, and F1 for Positive, Negative, and Neutral on the 10-review dataset.",
-      input: "True and predicted label lists.",
-      expectedOutput: "Precision, Recall, F1 table.",
-      constraints: ["Use sklearn.metrics.classification_report."],
-      hints: ["Collect y_true and y_pred in lists during the loop."],
-      evaluationCriteria: ["Displays classification_report cleanly"],
-      sampleSolution: "from sklearn.metrics import classification_report\nprint(classification_report(y_true, y_pred))",
-      language: "python",
-      difficulty: "Beginner",
-    },
-    result: "Successfully implemented VADER sentiment analysis on movie reviews and evaluated compound score classification.",
-    rubric: [
-      { criterion: "VADER Implementation", excellent: "Clean scoring & 3-class thresholding", good: "Missing Neutral class", needsImprovement: "Errors", marks: 4 },
-      { criterion: "Interpretation & Edge Cases", excellent: "Analyzes negation, 'but', and sarcasm", good: "Basic accuracy only", needsImprovement: "No analysis", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Complete", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-12",
-    number: 12,
-    slug: "experiment-12",
-    title: "Pattern-Based Question Answering",
-    shortTitle: "Exp 12: Pattern-Based QA",
-    coMapping: ["CO5", "CO6"],
-    bloomLevel: "Create",
-    unitRefs: ["unit-1", "unit-3", "unit-4"],
-    theoryRefs: [
-      { unitId: "unit-3", slug: "information-retrieval", title: "Information Retrieval" },
-      { unitId: "unit-3", slug: "text-summarization-and-information-extraction", title: "Text Summarization and Information Extraction" },
-      { unitId: "unit-4", slug: "analysing-semantic-representation", title: "Analysing Semantic Representation" },
-    ],
-    difficulty: "Intermediate",
-    estimatedMinutes: 45,
-    tools: ["Python", "NLTK", "Regular Expressions"],
-    offlineNote: "Self-contained knowledge base text with pattern-based 'Who' and 'What' question answering.",
-    notebookFilename: "experiment-12.ipynb",
-    aim: "Develop a pattern-based question-answering (QA) system for 'what' and 'who' questions using Python, NLTK, and Regular Expressions.",
-    background: "Early Question Answering systems classify the question type ('WHO' expects a PERSON/ORG, 'WHAT' expects a definition or object), retrieve the best-matching sentence from a knowledge text, and apply regex/POS patterns to extract the exact answer span.",
-    motivation: "Understanding retrieval + span extraction builds the foundation for modern open-domain QA and RAG pipelines.",
-    problemStatement: "Given a predefined knowledge passage about Python, NLTK, and NLP pioneers, build a QA engine that answers 'Who ...?' and 'What ...?' questions accurately.",
-    learningOutcomes: [
-      "Classify question intent ('who' vs 'what') using regex.",
-      "Retrieve the most relevant sentence from a knowledge base using keyword overlap.",
-      "Extract answer spans using regex patterns and POS/NER cues.",
-    ],
-    algorithm: [
-      "Store and sentence-segment the predefined knowledge text.",
-      "Parse the user question to detect question type ('who' or 'what') and extract content keywords.",
-      "Score each knowledge sentence by keyword overlap with the question.",
-      "Apply 'who' patterns (subject before verb / proper nouns) or 'what' patterns (definition after 'is'/'are'/'refers to') on the top sentence.",
-      "Return both the extracted answer span and supporting evidence sentence.",
-    ],
-    flowchart: {
-      title: "Experiment 12: Pattern-Based QA Workflow",
-      caption: "Question classification, sentence retrieval, and regex span extraction.",
-      type: "flow",
-      nodes: [
-        { id: "q", label: "Question", sublabel: "'Who created Python?'" },
-        { id: "qt", label: "Classify Intent", sublabel: "WHO vs WHAT", highlight: true },
-        { id: "ret", label: "Retrieve Sentence", sublabel: "Max keyword overlap" },
-        { id: "ext", label: "Extract Answer Span", sublabel: "'Guido van Rossum'", highlight: true },
+    "challenge": {
+      "id": "exp-11-ch",
+      "title": "Confusion Matrix & Per-Class F1",
+      "problem": "Using sklearn.metrics.classification_report, print precision, recall, and F1 for Positive, Negative, and Neutral on the 10-review dataset.",
+      "input": "True and predicted label lists.",
+      "expectedOutput": "Precision, Recall, F1 table.",
+      "constraints": [
+        "Use sklearn.metrics.classification_report."
       ],
+      "hints": [
+        "Collect y_true and y_pred in lists during the loop."
+      ],
+      "evaluationCriteria": [
+        "Displays classification_report cleanly"
+      ],
+      "sampleSolution": "from sklearn.metrics import classification_report\nprint(classification_report(y_true, y_pred))",
+      "language": "python",
+      "difficulty": "Beginner"
     },
-    cells: [
-      { cellNumber: 1, title: "Define Knowledge Base Text", language: "python", code: "import re\nimport nltk\nfor res in ['punkt', 'punkt_tab']:\n    try: nltk.download(res, quiet=True)\n    except Exception: pass\n\nkb_text = (\n    'Guido van Rossum created Python in 1991. '\n    'Steven Bird and Edward Loper developed NLTK for teaching NLP. '\n    'Natural Language Processing is the study of computing systems that understand human language. '\n    'WordNet is a large lexical database of English synsets. '\n    'Alan Turing proposed the Turing Test in 1950.'\n)\nkb_sentences = nltk.sent_tokenize(kb_text)\nprint('Knowledge sentences:', len(kb_sentences))", explanation: "Create a clean 5-sentence knowledge base.", expectedOutput: "Knowledge sentences: 5" },
-      { cellNumber: 2, title: "Question Type Classifier", language: "python", code: "def classify_question(q):\n    ql = q.strip().lower()\n    if ql.startswith('who'): return 'WHO'\n    if ql.startswith('what'): return 'WHAT'\n    return 'OTHER'\nprint(classify_question('Who created Python?'))\nprint(classify_question('What is WordNet?'))", explanation: "Identify WHO vs WHAT question types.", expectedOutput: "WHO and WHAT" },
-      { cellNumber: 3, title: "Sentence Retriever (Keyword Overlap)", language: "python", code: "STOP = {'who', 'what', 'is', 'are', 'the', 'a', 'an', 'in', 'of', 'did'}\ndef retrieve_sentence(question):\n    q_words = set(re.findall(r'[a-z0-9]+', question.lower())) - STOP\n    best_s, best_sc = '', -1\n    for s in kb_sentences:\n        s_words = set(re.findall(r'[a-z0-9]+', s.lower())) - STOP\n        sc = len(q_words & s_words)\n        if sc > best_sc:\n            best_s, best_sc = s, sc\n    return best_s, best_sc\nprint(retrieve_sentence('Who created Python?'))", explanation: "Retrieve the sentence sharing the most content words with the question.", expectedOutput: "('Guido van Rossum created Python in 1991.', 2)" },
-      { cellNumber: 4, title: "Pattern-Based Answer Span Extractor", language: "python", code: "def extract_answer(question):\n    qtype = classify_question(question)\n    sent, score = retrieve_sentence(question)\n    if score == 0:\n        return 'Sorry, no matching fact found.', sent\n    if qtype == 'WHO':\n        m = re.match(r'^(.+?)\\s+(?:created|developed|proposed|invented|wrote)\\b', sent)\n        ans = m.group(1) if m else sent\n    elif qtype == 'WHAT':\n        m = re.search(r'\\b(?:is|are)\\s+(.+?)\\.$', sent)\n        ans = m.group(1) if m else sent\n    else:\n        ans = sent\n    return ans, sent\nprint('Q: Who created Python? ->', extract_answer('Who created Python?'))", explanation: "Apply WHO and WHAT regex extraction patterns on the retrieved sentence.", expectedOutput: "('Guido van Rossum', 'Guido van Rossum created Python in 1991.')" },
-      { cellNumber: 5, title: "Test Multiple WHO & WHAT Questions", language: "python", code: "questions = [\n    'Who created Python?',\n    'Who developed NLTK?',\n    'Who proposed the Turing Test?',\n    'What is WordNet?',\n    'What is Natural Language Processing?'\n]\nfor q in questions:\n    ans, ev = extract_answer(q)\n    print(f'Q: {q}\\nA: {ans}\\n   [Evidence: {ev}]\\n')", explanation: "Run the QA system across 5 diverse questions.", expectedOutput: "5 accurate answers with evidence" },
-      { cellNumber: 6, title: "Handle Out-of-Scope Questions", language: "python", code: "print(extract_answer('Who won the World Cup in 2022?'))", explanation: "Verify safe fallback when no knowledge sentence matches.", expectedOutput: "Fallback message" },
-      { cellNumber: 7, title: "TF-IDF Retrieval Upgrade", language: "python", code: "from sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\nvec = TfidfVectorizer(stop_words='english')\nX = vec.fit_transform(kb_sentences)\nqv = vec.transform(['Who invented NLTK?'])\nprint('Top TF-IDF match:', kb_sentences[cosine_similarity(qv, X).argmax()])", explanation: "Show how TF-IDF cosine retrieval scales better than raw set overlap.", expectedOutput: "Steven Bird and Edward Loper sentence" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('Pattern-based Question Answering complete!')", explanation: "Confirmation.", expectedOutput: "Completion message" },
-    ],
-    codeInterpretation: [
-      "Separating Retrieval (finding the right sentence) from Reading Comprehension / Extraction (pulling the exact span) mirrors modern RAG architectures.",
-    ],
-    sampleInput: "\"Who created Python?\" and \"What is WordNet?\"",
-    expectedOutput: "'Guido van Rossum' and 'a large lexical database of English synsets'.",
-    outputInterpretation: "Pattern matching cleanly isolates the subject for WHO questions and the predicate definition for WHAT questions.",
-    realWorldApplication: "FAQ bots, customer support knowledge retrieval, and rule-augmented RAG guardrails.",
-    vivaQuestions: [
-      { question: "What are the two main stages of an open-domain QA pipeline?", answer: "1) Document/Sentence Retrieval and 2) Answer Span Extraction." },
-      { question: "Why do we classify 'WHO' vs 'WHAT' questions first?", answer: "The question word determines the expected answer type (Person/Org vs Definition/Concept)." },
-      { question: "What happens if the question uses a synonym not in the KB ('invented' vs 'created')?", answer: "Keyword overlap misses it unless we add synonyms/WordNet or dense embeddings." },
-      { question: "Why return the evidence sentence alongside the short answer?", answer: "It provides explainability so users can verify the answer." },
-    ],
-    challenge: {
-      id: "exp-12-ch",
-      title: "Add 'WHEN' Question Support",
-      problem: "Extend classify_question and extract_answer to support 'WHEN' questions by extracting 4-digit years with r'\\b(19\\d{2}|20\\d{2})\\b'.",
-      input: "\"When did Alan Turing propose the Turing Test?\"",
-      expectedOutput: "'1950'",
-      constraints: ["Use regex year extraction."],
-      hints: ["Check ql.startswith('when') and search for 4-digit years."],
-      evaluationCriteria: ["Returns '1950' accurately"],
-      sampleSolution: "if qtype == 'WHEN': m = re.search(r'\\b(19|20)\\d{2}\\b', sent); ans = m.group(0) if m else sent",
-      language: "python",
-      difficulty: "Beginner",
-    },
-    result: "Successfully developed a pattern-based Question Answering system for 'what' and 'who' questions.",
-    rubric: [
-      { criterion: "Retrieval & Intent", excellent: "Accurate WHO/WHAT classification & retrieval", good: "Weak retrieval", needsImprovement: "Hardcoded answers", marks: 4 },
-      { criterion: "Pattern Extraction", excellent: "Clean span extraction + evidence", good: "Returns full sentence only", needsImprovement: "Fails to extract", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Complete", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
-  },
+    "result": "Successfully implemented VADER sentiment analysis on movie reviews and evaluated compound score classification.",
+    "rubric": [
+      {
+        "criterion": "VADER Implementation",
+        "excellent": "Clean scoring & 3-class thresholding",
+        "good": "Missing Neutral class",
+        "needsImprovement": "Errors",
+        "marks": 4
+      },
+      {
+        "criterion": "Interpretation & Edge Cases",
+        "excellent": "Analyzes negation, 'but', and sarcasm",
+        "good": "Basic accuracy only",
+        "needsImprovement": "No analysis",
+        "marks": 3
+      },
+      {
+        "criterion": "Viva & Challenge",
+        "excellent": "Complete",
+        "good": "Partial",
+        "needsImprovement": "Missing",
+        "marks": 3
+      }
+    ]
+  }
 ];

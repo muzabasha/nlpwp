@@ -27,14 +27,14 @@ export const PLATFORM_NAME = "NLP Experiential Learning Platform";
 export const STORAGE_KEY = "nlp_b24ea0602_learning_progress_v1";
 
 export const TOTAL_TOPICS_BY_UNIT = {
-  "unit-1": 20,
-  "unit-2": 13,
-  "unit-3": 13,
-  "unit-4": 6,
+  "unit-1": 13,
+  "unit-2": 10,
+  "unit-3": 17,
+  "unit-4": 13,
 } as const;
 
-export const TOTAL_TOPICS = 52;
-export const TOTAL_EXPERIMENTS = 12;
+export const TOTAL_TOPICS = 53;
+export const TOTAL_EXPERIMENTS = 10;
 
 export const BLOOM_BADGE_STYLES: Record<string, string> = {
   Remember: "bg-slate-100 text-slate-700 border-slate-200",

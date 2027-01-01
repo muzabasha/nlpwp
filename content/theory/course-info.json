@@ -158,42 +158,42 @@
   "roadmap": [
     {
       "phase": "Stage 1",
-      "weeks": "Weeks 1–4",
-      "title": "Language Processing, Corpora & Raw Text Engineering",
-      "description": "Compute with language in Python, explore NLTK corpora and WordNet, and clean raw text from web/disk using Unicode, regex, normalization, and tokenization.",
+      "weeks": "Weeks 1–3",
+      "title": "Language Processing and Python",
+      "description": "Compute with language in Python, explore NLTK corpora and WordNet, and clean raw text using strings, regular expressions, normalization, and regex tokenization.",
       "unitId": "unit-1",
-      "focus": "20 topics • Lab Experiments 1, 2 & 4"
+      "focus": "13 topics • Lab Experiments 1 & 3"
     },
     {
       "phase": "Stage 2",
-      "weeks": "Weeks 5–7",
-      "title": "Categorizing, Tagging & Supervised Classification",
-      "description": "Build POS taggers with dictionaries, N-grams, and Brill rules. Train and evaluate Decision Trees, Naive Bayes, and Maximum Entropy text classifiers.",
+      "weeks": "Weeks 4–6",
+      "title": "Categorizing and Tagging Words",
+      "description": "Build POS taggers with Python dictionaries, automatic taggers, and N-gram models. Train and evaluate Decision Trees and Naive Bayes text classifiers.",
       "unitId": "unit-2",
-      "focus": "13 topics • Lab Experiments 3, 5, 7 & 9"
+      "focus": "10 topics • Lab Experiments 2, 3 & 5"
     },
     {
       "phase": "Stage 3",
-      "weeks": "Weeks 8–10",
+      "weeks": "Weeks 7–10",
       "title": "Summarization, Information Extraction, Similarity & Clustering",
-      "description": "Construct document-term matrices, apply SVD/LSA, extract keyphrases, model topics with LDA, compute text similarity, and cluster Greatest Movies of All Time.",
+      "description": "Normalize text, extract keyphrases, model topics with LSI and LDA, summarize with TextRank, compute cosine similarity, and apply K-Means and Ward's clustering.",
       "unitId": "unit-3",
-      "focus": "13 topics • Lab Experiments 2, 10 & 12"
+      "focus": "17 topics • Lab Experiments 7, 8 & 9"
     },
     {
       "phase": "Stage 4",
       "weeks": "Weeks 11–13",
-      "title": "Semantic Analysis & Sentiment Mining",
-      "description": "Explore WordNet synsets, disambiguate word senses with Lesk, extract Named Entities, represent semantics, and build VADER/ML sentiment analyzers.",
+      "title": "Semantic and Sentiment Analysis",
+      "description": "Explore WordNet synsets and lexical relations (homonyms, homographs, synonyms, antonyms, hyponyms, hypernyms, holonyms, meronyms), WSD, NER, and IMDb sentiment analysis.",
       "unitId": "unit-4",
-      "focus": "6 topics • Lab Experiments 6, 8 & 11"
+      "focus": "13 topics • Lab Experiments 4, 6 & 10"
     },
     {
       "phase": "Stage 5",
       "weeks": "Weeks 14–15",
       "title": "Laboratory Mastery, Self-Learning & Assessments",
-      "description": "Complete all 12 Google Colab experiments, tackle the 3 self-learning enrichment projects, and verify CO/Bloom readiness.",
-      "focus": "12 Lab Experiments • 3 Enrichment Exercises"
+      "description": "Complete all 10 Google Colab experiments, tackle self-learning enrichment exercises, and verify CO/Bloom readiness.",
+      "focus": "10 Lab Experiments • 3 Enrichment Exercises"
     }
   ]
 }

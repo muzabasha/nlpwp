@@ -1,13 +1,13 @@
 {
   "title": "Natural Language Processing Lab",
   "courseCode": "B24EA0604",
-  "courseType": "Practical",
+  "courseType": "Practical (Note: Official source document labels Course Type as 'Theory' — flagged for academic confirmation)",
   "credits": 2,
   "ltp": "0-0-1",
   "contactHours": 2,
   "totalClasses": 28,
   "semester": "VI Semester",
-  "overview": "This course examines fundamental Natural Language Processing and related pre-processing techniques. Important phases of language recognition are reviewed, emphasizing the significance of each phase of NLP, including word-level analysis, syntactic analysis, semantic disambiguation, alignment, sentiment mining, and question answering.",
+  "overview": "This course examines fundamental Natural Language Processing and related pre-processing techniques through 10 structured practical experiments covering text preprocessing, POS tagging, language models, Word Sense Disambiguation, Hidden Markov Models, rule-based Named Entity Recognition, TF-IDF cosine similarity, LDA topic modelling, TextRank extractive summarization, and VADER sentiment analysis on IMDb movie reviews.",
   "objectives": [
     "Analyse natural language text.",
     "Define the importance of natural language.",
@@ -76,7 +76,7 @@
     {
       "component": "CIE (Continuous Internal Evaluation)",
       "weightage": 50,
-      "description": "Weekly laboratory record evaluation, execution of all 12 prescribed experiments, open-ended challenges, and continuous viva voce."
+      "description": "Weekly laboratory record evaluation, execution of all 10 prescribed experiments, open-ended challenges, and continuous viva voce."
     },
     {
       "component": "SEE (Semester End Examination)",

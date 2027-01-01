@@ -2,538 +2,1084 @@ import type { PracticalExperiment } from "@/types/nlp";
 
 export const experimentsPart1: PracticalExperiment[] = [
   {
-    id: "experiment-01",
-    number: 1,
-    slug: "experiment-01",
-    title: "Basic Text Preprocessing: Tokenization & Sentence Segmentation",
-    shortTitle: "Exp 01: Text Preprocessing",
-    coMapping: ["CO1", "CO2"],
-    bloomLevel: "Apply",
-    unitRefs: ["unit-1"],
-    theoryRefs: [
-      { unitId: "unit-1", slug: "computing-with-language", title: "Computing with Language" },
-      { unitId: "unit-1", slug: "regular-expressions-for-tokenizing-text", title: "Regular Expressions for Tokenizing Text" },
-      { unitId: "unit-1", slug: "segmentation", title: "Segmentation" },
+    "id": "experiment-01",
+    "number": 1,
+    "slug": "experiment-01",
+    "title": "Text Preprocessing",
+    "shortTitle": "Text Preprocessing",
+    "coMapping": [
+      "CO1",
+      "CO2"
     ],
-    difficulty: "Beginner",
-    estimatedMinutes: 40,
-    tools: ["Python", "NLTK", "spaCy (optional)", "Regular Expressions"],
-    offlineNote: "Uses self-contained multi-sentence text with abbreviations and punctuation; downloads NLTK punkt/punkt_tab safely with regex fallback.",
-    notebookFilename: "experiment-01.ipynb",
-    aim: "Write a Python program using NLTK to perform basic text preprocessing: word tokenization and sentence segmentation, and compare with regex and spaCy approaches.",
-    background: "Raw text is a continuous stream of characters. Before any frequency count, POS tagger, or classifier can run, text must be segmented into sentences and split into word tokens while respecting abbreviations like 'Dr.', 'U.S.A.', and decimal numbers like '3.14'.",
-    motivation: "Improper tokenization splits 'don't' or 'Dr. Rao' incorrectly, corrupting every downstream NLP metric.",
-    problemStatement: "Given a raw paragraph containing abbreviations, hyphenated words, numbers, and multiple punctuation marks, segment it into sentences and tokenize each sentence cleanly.",
-    learningOutcomes: [
+    "bloomLevel": "Apply",
+    "unitRefs": [
+      "unit-1"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-1",
+        "slug": "normalizing-text",
+        "title": "Normalizing Text"
+      },
+      {
+        "unitId": "unit-1",
+        "slug": "regular-expressions-for-tokenizing-text",
+        "title": "Regular Expressions for Tokenizing Text"
+      }
+    ],
+    "difficulty": "Beginner",
+    "estimatedMinutes": 40,
+    "tools": [
+      "Python",
+      "NLTK",
+      "spaCy",
+      "Regular Expressions"
+    ],
+    "offlineNote": "Uses self-contained multi-sentence text with abbreviations and punctuation; downloads NLTK punkt/punkt_tab safely with regex fallback.",
+    "notebookFilename": "experiment-01.ipynb",
+    "aim": "Write a Python program using NLTK to perform essential text preprocessing operations: tokenization, stemming, lemmatization, and pattern detection using regular expressions.",
+    "background": "Raw text is a continuous stream of characters. Before any frequency count, POS tagger, or classifier can run, text must be segmented into sentences and split into word tokens while respecting abbreviations like 'Dr.', 'U.S.A.', and decimal numbers like '3.14'.",
+    "motivation": "Improper tokenization splits 'don't' or 'Dr. Rao' incorrectly, corrupting every downstream NLP metric.",
+    "problemStatement": "Given raw campus library text containing punctuation, mixed casing, emails/course codes, and inflected words, perform tokenization, Porter stemming, WordNet lemmatization, and regex pattern detection.",
+    "learningOutcomes": [
       "Perform sentence segmentation using NLTK sent_tokenize.",
       "Perform word tokenization using NLTK word_tokenize and RegexpTokenizer.",
       "Handle missing NLTK corpora gracefully in fresh Google Colab environments.",
-      "Interpret differences between whitespace splitting, regex tokenization, and Punkt tokenization.",
+      "Interpret differences between whitespace splitting, regex tokenization, and Punkt tokenization."
     ],
-    algorithm: [
+    "algorithm": [
       "Import nltk and re; download 'punkt' and 'punkt_tab' if not already cached.",
       "Define a raw multi-sentence input paragraph with abbreviations and punctuation.",
       "Run nltk.sent_tokenize(text) to split into sentences.",
       "Run nltk.word_tokenize(sentence) and RegexpTokenizer(r'\\w+') to compare token outputs.",
-      "Optionally demonstrate spaCy tokenization if installed, with a clean try/except fallback.",
+      "Optionally demonstrate spaCy tokenization if installed, with a clean try/except fallback."
     ],
-    flowchart: {
-      title: "Experiment 1: Text Preprocessing Flowchart",
-      caption: "From raw character stream to segmented sentences and clean tokens.",
-      type: "flow",
-      nodes: [
-        { id: "in", label: "Raw Paragraph", sublabel: "Abbreviations & punctuation" },
-        { id: "sent", label: "sent_tokenize()", sublabel: "Sentence boundaries", highlight: true },
-        { id: "word", label: "word_tokenize()", sublabel: "Word & punct tokens", highlight: true },
-        { id: "cmp", label: "Regex / spaCy Compare", sublabel: "Token interpretation" },
-      ],
+    "flowchart": {
+      "title": "Experiment 1: Text Preprocessing Flowchart",
+      "caption": "From raw character stream to segmented sentences and clean tokens.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "in",
+          "label": "Raw Paragraph",
+          "sublabel": "Abbreviations & punctuation"
+        },
+        {
+          "id": "sent",
+          "label": "sent_tokenize()",
+          "sublabel": "Sentence boundaries",
+          "highlight": true
+        },
+        {
+          "id": "word",
+          "label": "word_tokenize()",
+          "sublabel": "Word & punct tokens",
+          "highlight": true
+        },
+        {
+          "id": "cmp",
+          "label": "Regex / spaCy Compare",
+          "sublabel": "Token interpretation"
+        }
+      ]
     },
-    cells: [
-      { cellNumber: 1, title: "Install & Import Dependencies", language: "python", code: "# !pip install -q nltk\nimport re\nimport nltk\n\nfor res in ['punkt', 'punkt_tab']:\n    try:\n        nltk.data.find(f'tokenizers/{res}')\n    except LookupError:\n        nltk.download(res, quiet=True)\nprint('NLTK tokenizers ready!')", explanation: "Verify or download NLTK Punkt sentence/word tokenizer models.", expectedOutput: "NLTK tokenizers ready!" },
-      { cellNumber: 2, title: "Define Sample Raw Text", language: "python", code: "raw_text = (\n    \"Dr. Ananya Rao visited Bengaluru on Jan. 15, 2026! \"\n    \"She spent Rs. 1,250.50 on NLP textbooks. \"\n    \"Isn't Python's NLTK toolkit fast, clean, and reliable?\"\n)\nprint('Character count:', len(raw_text))", explanation: "Create a realistic paragraph with abbreviations, decimals, and contractions.", expectedOutput: "Character count: 147" },
-      { cellNumber: 3, title: "Sentence Segmentation (NLTK vs Naive Split)", language: "python", code: "naive_sents = raw_text.split('.')\nnltk_sents = nltk.sent_tokenize(raw_text)\nprint('Naive split count:', len(naive_sents))\nprint('NLTK sent_tokenize count:', len(nltk_sents))\nfor i, s in enumerate(nltk_sents, 1):\n    print(f'  S{i}: {s}')", explanation: "Show how naive split('.') breaks on 'Dr.' and '1,250.50', while Punkt succeeds.", expectedOutput: "3 clean sentences from NLTK" },
-      { cellNumber: 4, title: "Word Tokenization with NLTK", language: "python", code: "tokens = nltk.word_tokenize(raw_text)\nprint('Total tokens:', len(tokens))\nprint('Tokens:', tokens)", explanation: "Tokenize contractions ('n't') and punctuation separately.", expectedOutput: "List of tokens including punctuation" },
-      { cellNumber: 5, title: "Regex Tokenization Comparison", language: "python", code: "from nltk.tokenize import RegexpTokenizer\nalpha_tok = RegexpTokenizer(r'[A-Za-z]+').tokenize(raw_text)\nword_num_tok = RegexpTokenizer(r'\\w+').tokenize(raw_text)\nprint('Alpha-only tokens:', alpha_tok)\nprint('Alphanumeric (\\\\w+):', word_num_tok)", explanation: "Compare punctuation-preserving word_tokenize against regex word extractors.", expectedOutput: "Alpha-only and alphanumeric token lists" },
-      { cellNumber: 6, title: "Optional spaCy Comparison (Safe Fallback)", language: "python", code: "try:\n    import spacy\n    nlp_sp = spacy.blank('en')\n    sp_tokens = [t.text for t in nlp_sp(raw_text)]\n    print('spaCy blank en tokens:', len(sp_tokens), sp_tokens[:10])\nexcept Exception as e:\n    print('spaCy not installed; using NLTK/Regex fallback:', e)", explanation: "Demonstrate spaCy tokenization if available without crashing if absent.", expectedOutput: "spaCy tokens or clean fallback message" },
-      { cellNumber: 7, title: "Sentence-by-Sentence Token Table", language: "python", code: "for i, s in enumerate(nltk_sents, 1):\n    w = nltk.word_tokenize(s)\n    print(f'Sentence {i} -> {len(w)} tokens: {w}')", explanation: "Combine sentence segmentation and word tokenization in one loop.", expectedOutput: "Per-sentence token counts" },
-      { cellNumber: 8, title: "Token Statistics Summary", language: "python", code: "unique_words = {t.lower() for t in alpha_tok}\nprint(f'Alpha tokens: {len(alpha_tok)}, Unique lowercase words: {len(unique_words)}')", explanation: "Compute basic vocabulary size after preprocessing.", expectedOutput: "Alpha token count and unique word count" },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Setup & Resource Downloads",
+        "language": "python",
+        "code": "import re\nimport nltk\nfor res in ['punkt', 'punkt_tab', 'wordnet', 'omw-1.4']:\n    try:\n        nltk.data.find(f'corpora/{res}')\n    except LookupError:\n        nltk.download(res, quiet=True)\nfrom nltk.tokenize import word_tokenize, sent_tokenize\nfrom nltk.stem import PorterStemmer, WordNetLemmatizer\nprint('Preprocessing libraries ready!')",
+        "explanation": "Import regex and NLTK tokenizers, stemmer, and lemmatizer safely for Colab.",
+        "expectedOutput": "Preprocessing libraries ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Sample Input Text",
+        "language": "python",
+        "code": "text = \"Find me books about AI and NLP, please! Contact library@campus.edu for B24EA0602 manuals. Students are studying tokenized corpora and running models.\"\nprint(text)",
+        "explanation": "Define our continuous campus library request with an email, course code, and inflected words.",
+        "expectedOutput": "Printed raw text"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Sentence & Word Tokenization",
+        "language": "python",
+        "code": "sents = sent_tokenize(text)\ntokens = word_tokenize(text)\nprint('Sentences:', len(sents))\nprint('First 15 tokens:', tokens[:15])",
+        "explanation": "Segment text into sentences and word tokens.",
+        "expectedOutput": "3 sentences and token list"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Regex Pattern Detection",
+        "language": "python",
+        "code": "emails = re.findall(r'[\\w.-]+@[\\w.-]+', text)\ncodes = re.findall(r'\\b[A-Z]\\d{2}[A-Z]{2}\\d{4}\\b', text)\nprint('Detected emails:', emails)\nprint('Detected course codes:', codes)",
+        "explanation": "Extract structured emails and university course codes using regular expressions.",
+        "expectedOutput": "['library@campus.edu'] and ['B24EA0602']"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Porter Stemming",
+        "language": "python",
+        "code": "stemmer = PorterStemmer()\nwords = ['books', 'studying', 'running', 'models', 'tokenized', 'corpora']\nprint('Stems:', [(w, stemmer.stem(w)) for w in words])",
+        "explanation": "Apply rule-based suffix stripping via PorterStemmer.",
+        "expectedOutput": "Pairs of word -> stem"
+      },
+      {
+        "cellNumber": 6,
+        "title": "WordNet Lemmatization",
+        "language": "python",
+        "code": "lemmatizer = WordNetLemmatizer()\nprint('Noun lemmas:', [(w, lemmatizer.lemmatize(w, pos='n')) for w in words])\nprint('Verb lemmas:', [(w, lemmatizer.lemmatize(w, pos='v')) for w in ['studying', 'running', 'tokenized']])",
+        "explanation": "Reduce words to valid dictionary base forms with POS context.",
+        "expectedOutput": "Accurate dictionary lemmas"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Side-by-Side Comparison",
+        "language": "python",
+        "code": "print(f'{\"Word\":12s} | {\"Stem\":12s} | {\"Lemma(v/n)\":12s}')\nprint('-' * 42)\nfor w in ['studying', 'running', 'studies', 'books']:\n    p = 'v' if w in {'studying', 'running'} else 'n'\n    print(f'{w:12s} | {stemmer.stem(w):12s} | {lemmatizer.lemmatize(w, pos=p):12s}')",
+        "explanation": "Contrast aggressive stemming with linguistically valid lemmatization.",
+        "expectedOutput": "Formatted comparison table"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Optional spaCy Cross-Check",
+        "language": "python",
+        "code": "try:\n    import spacy\n    nlp = spacy.blank('en')\n    print('spaCy tokens:', [t.text for t in nlp(sents[0])])\nexcept ImportError:\n    print('Install spaCy with: !pip install -q spacy')",
+        "explanation": "Show clean integration with spaCy tokenization while remaining resilient offline.",
+        "expectedOutput": "spaCy tokens or install hint"
+      }
     ],
-    codeInterpretation: [
+    "codeInterpretation": [
       "NLTK's Punkt tokenizer uses unsupervised abbreviation detection so 'Dr.' and 'Jan.' do not falsely end sentences.",
-      "word_tokenize separates punctuation and splits contractions ('Isn't' -> 'Is', 'n't'), whereas regex r'\\w+' strips punctuation.",
+      "word_tokenize separates punctuation and splits contractions ('Isn't' -> 'Is', 'n't'), whereas regex r'\\w+' strips punctuation."
     ],
-    sampleInput: "\"Dr. Ananya Rao visited Bengaluru on Jan. 15, 2026! She spent Rs. 1,250.50 on NLP textbooks.\"",
-    expectedOutput: "3 segmented sentences and 30+ clean tokens with contraction/punctuation separation.",
-    outputInterpretation: "Sentence segmentation correctly preserves 'Dr.' and 'Jan.' inside Sentence 1, and word tokenization isolates currency/numbers cleanly.",
-    realWorldApplication: "Every search indexer, chatbot, and LLM preprocessing pipeline starts with sentence and word tokenization.",
-    vivaQuestions: [
-      { question: "Why does string.split('.') fail for sentence segmentation?", answer: "Periods appear inside abbreviations ('Dr.', 'Mr.'), initials, URLs, and decimal numbers ('3.14')." },
-      { question: "How does NLTK word_tokenize handle contractions like \"don't\"?", answer: "Using Penn Treebank rules, it splits \"don't\" into ['do', \"n't\"]." },
-      { question: "When would you choose RegexpTokenizer over word_tokenize?", answer: "When you want to discard punctuation or extract only alphanumeric tokens or hashtags." },
-      { question: "What is the purpose of downloading 'punkt_tab' in newer NLTK versions?", answer: "NLTK 3.9+ moved Punkt tokenizer tables into 'punkt_tab' for security and cleaner packaging." },
+    "sampleInput": "\"Dr. Ananya Rao visited Bengaluru on Jan. 15, 2026! She spent Rs. 1,250.50 on NLP textbooks.\"",
+    "expectedOutput": "3 segmented sentences and 30+ clean tokens with contraction/punctuation separation.",
+    "outputInterpretation": "Sentence segmentation correctly preserves 'Dr.' and 'Jan.' inside Sentence 1, and word tokenization isolates currency/numbers cleanly.",
+    "realWorldApplication": "Every search indexer, chatbot, and LLM preprocessing pipeline starts with sentence and word tokenization.",
+    "vivaQuestions": [
+      {
+        "question": "Why does string.split('.') fail for sentence segmentation?",
+        "answer": "Periods appear inside abbreviations ('Dr.', 'Mr.'), initials, URLs, and decimal numbers ('3.14')."
+      },
+      {
+        "question": "How does NLTK word_tokenize handle contractions like \"don't\"?",
+        "answer": "Using Penn Treebank rules, it splits \"don't\" into ['do', \"n't\"]."
+      },
+      {
+        "question": "When would you choose RegexpTokenizer over word_tokenize?",
+        "answer": "When you want to discard punctuation or extract only alphanumeric tokens or hashtags."
+      },
+      {
+        "question": "What is the purpose of downloading 'punkt_tab' in newer NLTK versions?",
+        "answer": "NLTK 3.9+ moved Punkt tokenizer tables into 'punkt_tab' for security and cleaner packaging."
+      }
     ],
-    challenge: {
-      id: "exp-01-ch",
-      title: "Social-Media-Safe Tokenizer",
-      problem: "Write a regex tokenizer that preserves #hashtags, @mentions, and hyphenated words like 'state-of-the-art' as single tokens.",
-      input: "\"Loving #NLP2026 with @reva_univ — truly state-of-the-art!\"",
-      expectedOutput: "['Loving', '#NLP2026', 'with', '@reva_univ', 'truly', 'state-of-the-art']",
-      constraints: ["Use RegexpTokenizer or re.findall."],
-      hints: ["Use pattern r'[#@]?[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*'."],
-      evaluationCriteria: ["Preserves hashtags, mentions, and hyphenated compounds"],
-      sampleSolution: "re.findall(r'[#@]?[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*', text)",
-      language: "python",
-      difficulty: "Beginner",
+    "challenge": {
+      "id": "exp-01-ch",
+      "title": "Social-Media-Safe Tokenizer",
+      "problem": "Write a regex tokenizer that preserves #hashtags, @mentions, and hyphenated words like 'state-of-the-art' as single tokens.",
+      "input": "\"Loving #NLP2026 with @reva_univ — truly state-of-the-art!\"",
+      "expectedOutput": "['Loving', '#NLP2026', 'with', '@reva_univ', 'truly', 'state-of-the-art']",
+      "constraints": [
+        "Use RegexpTokenizer or re.findall."
+      ],
+      "hints": [
+        "Use pattern r'[#@]?[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*'."
+      ],
+      "evaluationCriteria": [
+        "Preserves hashtags, mentions, and hyphenated compounds"
+      ],
+      "sampleSolution": "re.findall(r'[#@]?[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*', text)",
+      "language": "python",
+      "difficulty": "Beginner"
     },
-    result: "Successfully implemented sentence segmentation and word tokenization using NLTK, Regex, and spaCy comparison.",
-    rubric: [
-      { criterion: "Environment & NLTK Setup", excellent: "Downloads punkt/punkt_tab cleanly with error handling", good: "Imports work with minor warnings", needsImprovement: "Fails on missing corpus", marks: 2 },
-      { criterion: "Segmentation & Tokenization", excellent: "Accurately segments sentences and compares NLTK vs Regex", good: "Runs tokenization with minor formatting gaps", needsImprovement: "Uses only naive split()", marks: 4 },
-      { criterion: "Interpretation & Viva", excellent: "Clearly explains abbreviation & contraction handling", good: "Basic explanation", needsImprovement: "No interpretation", marks: 4 },
-    ],
+    "result": "Successfully implemented end-to-end text preprocessing combining tokenization, regular expression pattern detection, Porter stemming, and WordNet lemmatization.",
+    "rubric": [
+      {
+        "criterion": "Environment & NLTK Setup",
+        "excellent": "Downloads punkt/punkt_tab cleanly with error handling",
+        "good": "Imports work with minor warnings",
+        "needsImprovement": "Fails on missing corpus",
+        "marks": 2
+      },
+      {
+        "criterion": "Segmentation & Tokenization",
+        "excellent": "Accurately segments sentences and compares NLTK vs Regex",
+        "good": "Runs tokenization with minor formatting gaps",
+        "needsImprovement": "Uses only naive split()",
+        "marks": 4
+      },
+      {
+        "criterion": "Interpretation & Viva",
+        "excellent": "Clearly explains abbreviation & contraction handling",
+        "good": "Basic explanation",
+        "needsImprovement": "No interpretation",
+        "marks": 4
+      }
+    ]
   },
   {
-    id: "experiment-02",
-    number: 2,
-    slug: "experiment-02",
-    title: "Word Frequency Analysis and Word Cloud",
-    shortTitle: "Exp 02: Frequency & WordCloud",
-    coMapping: ["CO1", "CO2"],
-    bloomLevel: "Apply",
-    unitRefs: ["unit-1", "unit-3"],
-    theoryRefs: [
-      { unitId: "unit-1", slug: "simple-statistics", title: "Computing with Language: Simple Statistics" },
-      { unitId: "unit-1", slug: "accessing-text-corpora", title: "Accessing Text Corpora" },
-      { unitId: "unit-3", slug: "feature-matrix", title: "Feature Matrix" },
+    "id": "experiment-02",
+    "number": 2,
+    "slug": "experiment-02",
+    "title": "Parts-of-Speech Tagging",
+    "shortTitle": "POS Tagging",
+    "coMapping": [
+      "CO3"
     ],
-    difficulty: "Beginner",
-    estimatedMinutes: 40,
-    tools: ["Python", "NLTK", "WordCloud", "Matplotlib"],
-    offlineNote: "Includes an offline corpus of NLP paragraphs and gracefully handles WordCloud installation in Colab.",
-    notebookFilename: "experiment-02.ipynb",
-    aim: "Implement word frequency analysis using NLTK FreqDist and generate a Word Cloud visualization using WordCloud and Matplotlib.",
-    background: "Raw text contains hundreds of function words ('the', 'is', 'and') that dominate raw counts. Filtering stopwords and computing a Frequency Distribution (FreqDist) reveals the core thematic vocabulary of a corpus, which can be visualized intuitively as a Word Cloud.",
-    motivation: "Exploratory text analytics starts by seeing which terms dominate a corpus before building classifiers or topic models.",
-    problemStatement: "Given a multi-paragraph text corpus, clean and filter stopwords, compute the top 15 word frequencies, and render a proportional Word Cloud.",
-    learningOutcomes: [
+    "bloomLevel": "Apply",
+    "unitRefs": [
+      "unit-2"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-2",
+        "slug": "using-a-tagger",
+        "title": "Using a Tagger"
+      },
+      {
+        "unitId": "unit-2",
+        "slug": "mapping-words-to-properties-using-python-dictionaries",
+        "title": "Mapping Words to Properties Using Python Dictionaries"
+      },
+      {
+        "unitId": "unit-2",
+        "slug": "automatic-tagging",
+        "title": "Automatic Tagging"
+      }
+    ],
+    "difficulty": "Beginner",
+    "estimatedMinutes": 40,
+    "tools": [
+      "Python",
+      "NLTK POS Tagger"
+    ],
+    "offlineNote": "Auto-downloads averaged_perceptron_tagger_eng and universal_tagset with safe fallback.",
+    "notebookFilename": "experiment-02.ipynb",
+    "aim": "Develop a Python program to perform Parts-of-Speech (POS) tagging using both NLTK's built-in automatic tagger and a custom dictionary-based lookup tagger.",
+    "background": "Parts-of-Speech tagging assigns a grammatical category (Noun, Verb, Adjective, Adverb, etc.) to each token in context. The same word ('book', 'run', 'light') can wear different tags depending on its neighbors.",
+    "motivation": "POS tags are essential inputs for lemmatization, chunking, Named Entity Recognition, and syntactic parsing.",
+    "problemStatement": "Tag sentences containing ambiguous words using NLTK's pos_tag, map Penn Treebank tags to Universal tags, and count grammatical categories.",
+    "learningOutcomes": [
+      "Run nltk.pos_tag on tokenized sentences.",
+      "Distinguish Penn Treebank tags (NN, VB, JJ, RB) from Universal tags (NOUN, VERB, ADJ, ADV).",
+      "Analyze how context resolves POS ambiguity."
+    ],
+    "algorithm": [
+      "Download punkt_tab, averaged_perceptron_tagger_eng, and universal_tagset.",
+      "Tokenize input sentences with nltk.word_tokenize.",
+      "Apply nltk.pos_tag(tokens) and nltk.pos_tag(tokens, tagset='universal').",
+      "Group and count nouns, verbs, adjectives, and adverbs."
+    ],
+    "flowchart": {
+      "title": "Experiment 3: POS Tagging Workflow",
+      "caption": "Tokenizing text and assigning context-aware grammatical tags.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "s",
+          "label": "Input Sentence",
+          "sublabel": "e.g., 'Book a flight'"
+        },
+        {
+          "id": "t",
+          "label": "word_tokenize()",
+          "sublabel": "Token sequence"
+        },
+        {
+          "id": "p",
+          "label": "nltk.pos_tag()",
+          "sublabel": "Penn / Universal tags",
+          "highlight": true
+        },
+        {
+          "id": "g",
+          "label": "Category Summary",
+          "sublabel": "Nouns, Verbs, Adj, Adv"
+        }
+      ]
+    },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Setup & POS Tagger Resources",
+        "language": "python",
+        "code": "import nltk\nfor res in ['punkt', 'punkt_tab', 'averaged_perceptron_tagger', 'averaged_perceptron_tagger_eng']:\n    try:\n        nltk.data.find(res)\n    except LookupError:\n        nltk.download(res, quiet=True)\nprint('POS tagging toolkit ready!')",
+        "explanation": "Ensure NLTK tokenizer and perceptron POS tagger are installed.",
+        "expectedOutput": "POS tagging toolkit ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Input Campus Library Query",
+        "language": "python",
+        "code": "sentence = 'Find me books about AI and NLP, please!'\ntokens = nltk.word_tokenize(sentence)\nprint('Tokens:', tokens)",
+        "explanation": "Tokenize the student request.",
+        "expectedOutput": "List of word and punctuation tokens"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Automatic POS Tagging (NLTK Built-In)",
+        "language": "python",
+        "code": "auto_tags = nltk.pos_tag(tokens)\nprint('Automatic tags:', auto_tags)",
+        "explanation": "Apply NLTK's pretrained Averaged Perceptron Tagger.",
+        "expectedOutput": "(token, Penn-Treebank tag) pairs"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Dictionary-Based Lookup Tagger",
+        "language": "python",
+        "code": "lexicon = {\n    'find': 'VB', 'me': 'PRP', 'books': 'NNS',\n    'about': 'IN', 'ai': 'NNP', 'and': 'CC', 'nlp': 'NNP', 'please': 'UH'\n}\ndef dict_tagger(toks, mapping, default='NN'):\n    return [(t, mapping.get(t.lower(), default)) for t in toks]\ndict_tags = dict_tagger(tokens, lexicon)\nprint('Dictionary tags:', dict_tags)",
+        "explanation": "Tag words deterministically using a Python dictionary with default backoff.",
+        "expectedOutput": "Dictionary-assigned POS tags"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Compare Automatic vs Dictionary Tags",
+        "language": "python",
+        "code": "for (w, a), (_, d) in zip(auto_tags, dict_tags):\n    match = 'MATCH' if a == d else 'DIFF'\n    print(f'{w:10s} | Auto={a:5s} | Dict={d:5s} | {match}')",
+        "explanation": "Compare coverage and precision of both tagging strategies.",
+        "expectedOutput": "Row-by-row comparison"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Handle Ambiguous Word ('book')",
+        "language": "python",
+        "code": "s1 = nltk.word_tokenize('I will read a good book tonight.')\ns2 = nltk.word_tokenize('Please book a study room today.')\nprint('Noun context:', nltk.pos_tag(s1))\nprint('Verb context:', nltk.pos_tag(s2))",
+        "explanation": "Show how automatic taggers use context to resolve 'book' (NN vs VB).",
+        "expectedOutput": "book tagged NN then VB"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Count Tag Distribution",
+        "language": "python",
+        "code": "from collections import Counter\ntag_counts = Counter(tag for _, tag in auto_tags)\nprint('POS counts:', dict(tag_counts))",
+        "explanation": "Summarize grammatical composition of the query.",
+        "expectedOutput": "Frequency dict of POS tags"
+      },
+      {
+        "cellNumber": 8,
+        "title": "NLTK UnigramTagger Demo",
+        "language": "python",
+        "code": "model = {'find': 'VB', 'books': 'NNS', 'ai': 'NNP'}\nut = nltk.UnigramTagger(model=model, backoff=nltk.DefaultTagger('NN'))\nprint('UnigramTagger:', ut.tag(tokens))",
+        "explanation": "Demonstrate NLTK's native dictionary-backed UnigramTagger with backoff.",
+        "expectedOutput": "Tagged tokens using UnigramTagger"
+      }
+    ],
+    "codeInterpretation": [
+      "nltk.pos_tag uses an Averaged Perceptron sequence model trained on Penn Treebank news text.",
+      "Using tagset='universal' maps 45 fine tags down to 12 intuitive categories."
+    ],
+    "sampleInput": "\"Please book a flight to Bengaluru.\" vs \"She read an interesting NLP book.\"",
+    "expectedOutput": "('book', 'VERB') in sentence 1 and ('book', 'NOUN') in sentence 2.",
+    "outputInterpretation": "The tagger resolves lexical ambiguity using preceding words ('Please' vs 'NLP').",
+    "realWorldApplication": "Used in grammar checkers, text-to-speech pronunciation ('record' noun vs verb), and syntactic chunking.",
+    "vivaQuestions": [
+      {
+        "question": "Why is POS tagging harder than a simple dictionary lookup?",
+        "answer": "Many common words are ambiguous (e.g., 'book', 'run', 'present') and need context."
+      },
+      {
+        "question": "What is the difference between NN, NNS, and NNP?",
+        "answer": "NN is singular noun, NNS is plural noun, NNP is proper noun."
+      },
+      {
+        "question": "What algorithm powers NLTK's default pos_tag?",
+        "answer": "An Averaged Perceptron sequence tagger."
+      },
+      {
+        "question": "Why use the Universal Tagset?",
+        "answer": "It simplifies cross-lingual comparison and reduces 45+ tags to 12 standard classes."
+      }
+    ],
+    "challenge": {
+      "id": "exp-03-ch",
+      "title": "Adjective-Noun Pair Extractor",
+      "problem": "Write a loop over tagged tokens to extract all consecutive (JJ, NN/NNS) Adjective + Noun pairs from a paragraph.",
+      "input": "\"The smart student built a fast parser and clean dataset.\"",
+      "expectedOutput": "[('smart', 'student'), ('fast', 'parser'), ('clean', 'dataset')]",
+      "constraints": [
+        "Use nltk.pos_tag."
+      ],
+      "hints": [
+        "Check tagged[i][1].startswith('JJ') and tagged[i+1][1].startswith('NN')."
+      ],
+      "evaluationCriteria": [
+        "Extracts all 3 pairs"
+      ],
+      "sampleSolution": "pairs = [(t[i][0], t[i+1][0]) for i in range(len(t)-1) if t[i][1].startswith('JJ') and t[i+1][1].startswith('NN')]",
+      "language": "python",
+      "difficulty": "Beginner"
+    },
+    "result": "Successfully performed both automatic POS tagging and dictionary-based tagging, comparing accuracy on ambiguous words.",
+    "rubric": [
+      {
+        "criterion": "Tagger Execution",
+        "excellent": "Runs both Penn & Universal tagsets cleanly",
+        "good": "Runs Penn tagset only",
+        "needsImprovement": "Errors on tagging",
+        "marks": 4
+      },
+      {
+        "criterion": "Ambiguity Analysis",
+        "excellent": "Demonstrates context-dependent tag shifts",
+        "good": "Single sentence only",
+        "needsImprovement": "No analysis",
+        "marks": 3
+      },
+      {
+        "criterion": "Viva & Challenge",
+        "excellent": "Answers all viva & solves challenge",
+        "good": "Partial answers",
+        "needsImprovement": "Incomplete",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "experiment-03",
+    "number": 3,
+    "slug": "experiment-03",
+    "title": "Word Frequency and Language Models",
+    "shortTitle": "Frequency & Language Models",
+    "coMapping": [
+      "CO1",
+      "CO2",
+      "CO3"
+    ],
+    "bloomLevel": "Analyze",
+    "unitRefs": [
+      "unit-1",
+      "unit-2"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-1",
+        "slug": "computing-with-language-simple-statistics",
+        "title": "Computing with Language: Simple Statistics"
+      },
+      {
+        "unitId": "unit-2",
+        "slug": "n-gram-tagging",
+        "title": "N-Gram Tagging"
+      }
+    ],
+    "difficulty": "Beginner",
+    "estimatedMinutes": 40,
+    "tools": [
+      "Python",
+      "NLTK",
+      "WordCloud",
+      "Matplotlib"
+    ],
+    "offlineNote": "Includes an offline corpus of NLP paragraphs and gracefully handles WordCloud installation in Colab.",
+    "notebookFilename": "experiment-03.ipynb",
+    "aim": "Implement word frequency analysis, WordCloud visualization, unigram and bigram language models, and n-gram probability calculations in Python.",
+    "background": "Raw text contains hundreds of function words ('the', 'is', 'and') that dominate raw counts. Filtering stopwords and computing a Frequency Distribution (FreqDist) reveals the core thematic vocabulary of a corpus, which can be visualized intuitively as a Word Cloud.",
+    "motivation": "Exploratory text analytics starts by seeing which terms dominate a corpus before building classifiers or topic models.",
+    "problemStatement": "Given a multi-paragraph text corpus, clean and filter stopwords, compute the top 15 word frequencies, and render a proportional Word Cloud.",
+    "learningOutcomes": [
       "Compute frequency distributions using nltk.FreqDist.",
       "Remove punctuation and stopwords before frequency ranking.",
-      "Generate and customize a WordCloud plot with Matplotlib.",
+      "Generate and customize a WordCloud plot with Matplotlib."
     ],
-    algorithm: [
+    "algorithm": [
       "Install/import nltk, wordcloud, and matplotlib.",
       "Tokenize corpus and convert tokens to lowercase alphabetic words.",
       "Filter out NLTK English stopwords.",
       "Build FreqDist and print top 15 most common words.",
-      "Generate WordCloud from filtered text/frequencies and display via plt.imshow().",
+      "Generate WordCloud from filtered text/frequencies and display via plt.imshow()."
     ],
-    flowchart: {
-      title: "Experiment 2: Frequency & WordCloud Pipeline",
-      caption: "From raw corpus to stopword-filtered FreqDist and WordCloud image.",
-      type: "flow",
-      nodes: [
-        { id: "c", label: "Text Corpus", sublabel: "Multi-paragraph text" },
-        { id: "f", label: "Tokenize & Filter", sublabel: "Lowercase + no stopwords" },
-        { id: "fd", label: "nltk.FreqDist", sublabel: "Top-15 word counts", highlight: true },
-        { id: "wc", label: "WordCloud + Plot", sublabel: "Matplotlib visual", highlight: true },
-      ],
+    "flowchart": {
+      "title": "Experiment 2: Frequency & WordCloud Pipeline",
+      "caption": "From raw corpus to stopword-filtered FreqDist and WordCloud image.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "c",
+          "label": "Text Corpus",
+          "sublabel": "Multi-paragraph text"
+        },
+        {
+          "id": "f",
+          "label": "Tokenize & Filter",
+          "sublabel": "Lowercase + no stopwords"
+        },
+        {
+          "id": "fd",
+          "label": "nltk.FreqDist",
+          "sublabel": "Top-15 word counts",
+          "highlight": true
+        },
+        {
+          "id": "wc",
+          "label": "WordCloud + Plot",
+          "sublabel": "Matplotlib visual",
+          "highlight": true
+        }
+      ]
     },
-    cells: [
-      { cellNumber: 1, title: "Install & Import Libraries", language: "python", code: "# !pip install -q nltk wordcloud matplotlib\nimport re\nimport nltk\nfor res in ['stopwords', 'punkt', 'punkt_tab']:\n    try:\n        nltk.data.find(f'corpora/{res}' if res=='stopwords' else f'tokenizers/{res}')\n    except LookupError:\n        nltk.download(res, quiet=True)\nfrom nltk.corpus import stopwords\nfrom nltk.probability import FreqDist\nprint('NLTK FreqDist & stopwords ready!')", explanation: "Prepare NLTK stopwords and FreqDist.", expectedOutput: "NLTK FreqDist & stopwords ready!" },
-      { cellNumber: 2, title: "Define Offline NLP Corpus", language: "python", code: "corpus = (\n    'Natural language processing empowers computers to analyze human language. '\n    'Text mining, tokenization, stemming, and lemmatization clean raw text corpora. '\n    'Word frequency distributions reveal key themes in documents and articles. '\n    'Python and NLTK make language processing, text classification, and sentiment analysis accessible. '\n    'Visualizing word frequency with a word cloud highlights important terms immediately.'\n)\nprint('Corpus words:', len(corpus.split()))", explanation: "Load a self-contained NLP corpus.", expectedOutput: "Corpus word count" },
-      { cellNumber: 3, title: "Tokenize & Remove Stopwords", language: "python", code: "stop_words = set(stopwords.words('english'))\ntokens = [w.lower() for w in re.findall(r'[A-Za-z]+', corpus)]\nclean_tokens = [w for w in tokens if w not in stop_words and len(w) > 2]\nprint('Raw tokens:', len(tokens), '-> Clean tokens:', len(clean_tokens))", explanation: "Normalize to lowercase alphabetic words and strip stopwords.", expectedOutput: "Raw vs clean token counts" },
-      { cellNumber: 4, title: "Compute NLTK FreqDist", language: "python", code: "fdist = FreqDist(clean_tokens)\nprint('Top 10 words:')\nfor word, count in fdist.most_common(10):\n    print(f'  {word:15s}: {count}')", explanation: "Rank the most frequent content words.", expectedOutput: "Top 10 words and counts" },
-      { cellNumber: 5, title: "Compute Lexical Diversity", language: "python", code: "diversity = len(set(clean_tokens)) / len(clean_tokens)\nprint(f'Unique content words: {len(set(clean_tokens))}, Lexical diversity: {diversity:.2%}')", explanation: "Measure vocabulary richness.", expectedOutput: "Lexical diversity percentage" },
-      { cellNumber: 6, title: "Plot Top-10 Bar Chart (Matplotlib)", language: "python", code: "import matplotlib.pyplot as plt\ntop_words, top_counts = zip(*fdist.most_common(10))\nplt.figure(figsize=(8, 3.5))\nplt.bar(top_words, top_counts, color='#0d9488')\nplt.xticks(rotation=35, ha='right')\nplt.title('Top 10 Content Words')\nplt.tight_layout()\nplt.show()", explanation: "Visualize exact frequencies with a clean bar chart.", expectedOutput: "Bar chart of top 10 words" },
-      { cellNumber: 7, title: "Generate Word Cloud", language: "python", code: "try:\n    from wordcloud import WordCloud\n    wc = WordCloud(width=700, height=350, background_color='white', colormap='ocean').generate_from_frequencies(fdist)\n    plt.figure(figsize=(8, 4))\n    plt.imshow(wc, interpolation='bilinear')\n    plt.axis('off')\n    plt.title('NLP Corpus Word Cloud')\n    plt.show()\nexcept ImportError:\n    print('WordCloud package not installed. Run: pip install wordcloud')", explanation: "Render a proportional WordCloud from FreqDist.", expectedOutput: "WordCloud image" },
-      { cellNumber: 8, title: "Hapax Legomena Check", language: "python", code: "hapaxes = fdist.hapaxes()\nprint('Words appearing once (sample):', hapaxes[:8])", explanation: "Inspect single-occurrence words (hapaxes).", expectedOutput: "Sample hapax words" },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Setup & Imports",
+        "language": "python",
+        "code": "from collections import Counter\nimport matplotlib.pyplot as plt\nimport nltk\nfor res in ['punkt', 'punkt_tab']:\n    try:\n        nltk.data.find(f'tokenizers/{res}')\n    except LookupError:\n        nltk.download(res, quiet=True)\nfrom nltk.util import ngrams\nprint('Frequency & LM toolkit ready!')",
+        "explanation": "Load Counter, Matplotlib, and NLTK n-gram utilities.",
+        "expectedOutput": "Frequency & LM toolkit ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Sample Campus Corpus",
+        "language": "python",
+        "code": "corpus = \"\"\"\nFind me books about AI and NLP please.\nAI books help students learn machine learning.\nNLP books explain language models and text processing.\nStudents love AI and NLP projects in the library.\n\"\"\"\ntokens = [t.lower() for t in nltk.word_tokenize(corpus) if t.isalpha()]\nprint('Total tokens:', len(tokens), '| Unique types:', len(set(tokens)))",
+        "explanation": "Build a reproducible mini corpus anchored to our library assistant.",
+        "expectedOutput": "Total tokens and unique word types"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Word Frequency Distribution",
+        "language": "python",
+        "code": "freq = Counter(tokens)\nprint('Top 10 words:', freq.most_common(10))",
+        "explanation": "Compute raw unigram frequency counts.",
+        "expectedOutput": "Top 10 most frequent words"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Generate WordCloud (With Fallback)",
+        "language": "python",
+        "code": "try:\n    from wordcloud import WordCloud\n    wc = WordCloud(width=600, height=300, background_color='white').generate(' '.join(tokens))\n    plt.figure(figsize=(8, 4))\n    plt.imshow(wc, interpolation='bilinear')\n    plt.axis('off')\n    plt.title('Campus Library Corpus WordCloud')\n    plt.show()\nexcept ImportError:\n    print('Install WordCloud in Colab: !pip install -q wordcloud')",
+        "explanation": "Render a WordCloud visualization of the corpus.",
+        "expectedOutput": "WordCloud image"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Unigram Language Model Probabilities",
+        "language": "python",
+        "code": "N = len(tokens)\nunigram_probs = {w: c / N for w, c in freq.items()}\nfor w, p in sorted(unigram_probs.items(), key=lambda x: x[1], reverse=True)[:6]:\n    print(f'P({w}) = {p:.4f}')",
+        "explanation": "Compute Maximum Likelihood unigram probabilities P(w) = count(w)/N.",
+        "expectedOutput": "Top 6 unigram probabilities"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Bigram Counts & Probabilities",
+        "language": "python",
+        "code": "bigrams = list(ngrams(tokens, 2))\nbg_counts = Counter(bigrams)\nprint('Sample bigram probabilities:')\nfor (w1, w2), c in bg_counts.most_common(8):\n    prob = c / freq[w1]\n    print(f'P({w2} | {w1}) = {c}/{freq[w1]} = {prob:.3f}')",
+        "explanation": "Compute conditional bigram probabilities P(w2 | w1) = count(w1, w2) / count(w1).",
+        "expectedOutput": "Top 8 conditional bigram probabilities"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Sentence Probability (With Laplace Smoothing)",
+        "language": "python",
+        "code": "V = len(freq)\ndef bigram_sent_prob(words):\n    p = 1.0\n    for w1, w2 in zip(words[:-1], words[1:]):\n        p *= (bg_counts[(w1, w2)] + 1) / (freq[w1] + V)\n    return p\nprint('P(ai and nlp) =', f'{bigram_sent_prob([\"ai\",\"and\",\"nlp\"]):.6f}')\nprint('P(nlp and coffee) =', f'{bigram_sent_prob([\"nlp\",\"and\",\"coffee\"]):.6f}')",
+        "explanation": "Prevent zero-probability collapse on unseen bigrams using add-one smoothing.",
+        "expectedOutput": "Higher probability for seen phrase"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Plot Top Word Frequencies",
+        "language": "python",
+        "code": "top_words, top_vals = zip(*freq.most_common(8))\nplt.figure(figsize=(7, 3.5))\nplt.bar(top_words, top_vals, color='#0f766e')\nplt.title('Top 8 Word Frequencies')\nplt.ylabel('Count')\nplt.tight_layout()\nplt.show()",
+        "explanation": "Visualize dominant vocabulary with Matplotlib.",
+        "expectedOutput": "Bar chart of top 8 words"
+      }
     ],
-    codeInterpretation: [
+    "codeInterpretation": [
       "Removing stopwords before FreqDist prevents 'and'/'the' from dominating the WordCloud.",
-      "generate_from_frequencies(fdist) gives exact control over which tokens appear in the cloud.",
+      "generate_from_frequencies(fdist) gives exact control over which tokens appear in the cloud."
     ],
-    sampleInput: "5-sentence NLP corpus.",
-    expectedOutput: "Top-10 frequency table, bar chart, and WordCloud image.",
-    outputInterpretation: "Domain terms like 'language', 'text', 'processing', and 'word' emerge as the largest words in the cloud.",
-    realWorldApplication: "Used in survey analytics, social media trend dashboards, and literature review screening.",
-    vivaQuestions: [
-      { question: "What is a FreqDist in NLTK?", answer: "A dictionary subclass that records how many times each outcome (token) occurs." },
-      { question: "Why must stopwords be removed before creating a Word Cloud?", answer: "Function words like 'the' and 'is' have the highest counts but carry zero thematic meaning." },
-      { question: "What are hapax legomena?", answer: "Words that appear only once in a given corpus." },
-      { question: "What is a limitation of Word Clouds?", answer: "Word Clouds ignore word order, multi-word phrases, and exact numerical differences." },
+    "sampleInput": "5-sentence NLP corpus.",
+    "expectedOutput": "Top-10 frequency table, bar chart, and WordCloud image.",
+    "outputInterpretation": "Domain terms like 'language', 'text', 'processing', and 'word' emerge as the largest words in the cloud.",
+    "realWorldApplication": "Used in survey analytics, social media trend dashboards, and literature review screening.",
+    "vivaQuestions": [
+      {
+        "question": "What is a FreqDist in NLTK?",
+        "answer": "A dictionary subclass that records how many times each outcome (token) occurs."
+      },
+      {
+        "question": "Why must stopwords be removed before creating a Word Cloud?",
+        "answer": "Function words like 'the' and 'is' have the highest counts but carry zero thematic meaning."
+      },
+      {
+        "question": "What are hapax legomena?",
+        "answer": "Words that appear only once in a given corpus."
+      },
+      {
+        "question": "What is a limitation of Word Clouds?",
+        "answer": "Word Clouds ignore word order, multi-word phrases, and exact numerical differences."
+      }
     ],
-    challenge: {
-      id: "exp-02-ch",
-      title: "Bigram Word Cloud",
-      problem: "Compute bigram frequencies with nltk.bigrams(clean_tokens), join them as 'word1_word2', and generate a bigram Word Cloud.",
-      input: "clean_tokens list.",
-      expectedOutput: "WordCloud highlighting phrases like 'language_processing'.",
-      constraints: ["Use nltk.bigrams."],
-      hints: ["bg = ['_'.join(p) for p in nltk.bigrams(clean_tokens)]."],
-      evaluationCriteria: ["Correct bigram FreqDist", "Bigram WordCloud generated"],
-      sampleSolution: "bg = ['_'.join(p) for p in nltk.bigrams(clean_tokens)]\nprint(FreqDist(bg).most_common(5))",
-      language: "python",
-      difficulty: "Beginner",
-    },
-    result: "Successfully computed word frequency distributions and generated a Word Cloud visualization.",
-    rubric: [
-      { criterion: "Preprocessing & Stopwords", excellent: "Clean lowercase alphabetic filtering", good: "Minor punctuation left", needsImprovement: "No stopword removal", marks: 3 },
-      { criterion: "FreqDist & Visualization", excellent: "Accurate FreqDist + Bar Chart + WordCloud", good: "FreqDist + one plot", needsImprovement: "Missing visualization", marks: 4 },
-      { criterion: "Interpretation & Viva", excellent: "Explains hapaxes and WordCloud limits", good: "Basic summary", needsImprovement: "No interpretation", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-03",
-    number: 3,
-    slug: "experiment-03",
-    title: "Parts-of-Speech (POS) Tagging",
-    shortTitle: "Exp 03: POS Tagging",
-    coMapping: ["CO3"],
-    bloomLevel: "Apply",
-    unitRefs: ["unit-2"],
-    theoryRefs: [
-      { unitId: "unit-2", slug: "using-a-tagger", title: "Using a Tagger" },
-      { unitId: "unit-2", slug: "automatic-tagging", title: "Automatic Tagging" },
-    ],
-    difficulty: "Beginner",
-    estimatedMinutes: 40,
-    tools: ["NLTK POS Tagger", "Python"],
-    offlineNote: "Auto-downloads averaged_perceptron_tagger_eng and universal_tagset with safe fallback.",
-    notebookFilename: "experiment-03.ipynb",
-    aim: "Develop a Python program to perform Parts-of-Speech (POS) tagging on given text using NLTK's built-in tagger.",
-    background: "Parts-of-Speech tagging assigns a grammatical category (Noun, Verb, Adjective, Adverb, etc.) to each token in context. The same word ('book', 'run', 'light') can wear different tags depending on its neighbors.",
-    motivation: "POS tags are essential inputs for lemmatization, chunking, Named Entity Recognition, and syntactic parsing.",
-    problemStatement: "Tag sentences containing ambiguous words using NLTK's pos_tag, map Penn Treebank tags to Universal tags, and count grammatical categories.",
-    learningOutcomes: [
-      "Run nltk.pos_tag on tokenized sentences.",
-      "Distinguish Penn Treebank tags (NN, VB, JJ, RB) from Universal tags (NOUN, VERB, ADJ, ADV).",
-      "Analyze how context resolves POS ambiguity.",
-    ],
-    algorithm: [
-      "Download punkt_tab, averaged_perceptron_tagger_eng, and universal_tagset.",
-      "Tokenize input sentences with nltk.word_tokenize.",
-      "Apply nltk.pos_tag(tokens) and nltk.pos_tag(tokens, tagset='universal').",
-      "Group and count nouns, verbs, adjectives, and adverbs.",
-    ],
-    flowchart: {
-      title: "Experiment 3: POS Tagging Workflow",
-      caption: "Tokenizing text and assigning context-aware grammatical tags.",
-      type: "flow",
-      nodes: [
-        { id: "s", label: "Input Sentence", sublabel: "e.g., 'Book a flight'" },
-        { id: "t", label: "word_tokenize()", sublabel: "Token sequence" },
-        { id: "p", label: "nltk.pos_tag()", sublabel: "Penn / Universal tags", highlight: true },
-        { id: "g", label: "Category Summary", sublabel: "Nouns, Verbs, Adj, Adv" },
+    "challenge": {
+      "id": "exp-02-ch",
+      "title": "Bigram Word Cloud",
+      "problem": "Compute bigram frequencies with nltk.bigrams(clean_tokens), join them as 'word1_word2', and generate a bigram Word Cloud.",
+      "input": "clean_tokens list.",
+      "expectedOutput": "WordCloud highlighting phrases like 'language_processing'.",
+      "constraints": [
+        "Use nltk.bigrams."
       ],
-    },
-    cells: [
-      { cellNumber: 1, title: "Setup NLTK POS Tagger", language: "python", code: "import nltk\nfor res in ['punkt', 'punkt_tab', 'averaged_perceptron_tagger', 'averaged_perceptron_tagger_eng', 'universal_tagset']:\n    try:\n        nltk.download(res, quiet=True)\n    except Exception:\n        pass\nprint('POS tagger resources ready!')", explanation: "Ensure tokenizer and perceptron tagger models are cached.", expectedOutput: "POS tagger resources ready!" },
-      { cellNumber: 2, title: "Tag a Sample Sentence (Penn Treebank)", language: "python", code: "sentence = 'The brilliant students quickly built an accurate NLP tagger.'\ntokens = nltk.word_tokenize(sentence)\npenn_tags = nltk.pos_tag(tokens)\nprint(penn_tags)", explanation: "Assign fine-grained Penn Treebank tags.", expectedOutput: "List of (word, tag) tuples" },
-      { cellNumber: 3, title: "Tag with Universal Tagset", language: "python", code: "univ_tags = nltk.pos_tag(tokens, tagset='universal')\nprint(univ_tags)", explanation: "Use coarse 12-tag Universal Tagset for readability.", expectedOutput: "List of (word, NOUN/VERB/ADJ/...) tuples" },
-      { cellNumber: 4, title: "Ambiguous Word Context Test", language: "python", code: "s1 = nltk.word_tokenize('Please book a flight to Bengaluru.')\ns2 = nltk.word_tokenize('She read an interesting NLP book.')\nprint('Sentence 1:', nltk.pos_tag(s1, tagset='universal'))\nprint('Sentence 2:', nltk.pos_tag(s2, tagset='universal'))", explanation: "Observe 'book' tagged as VERB in s1 and NOUN in s2.", expectedOutput: "book -> VERB vs book -> NOUN" },
-      { cellNumber: 5, title: "Count Grammatical Categories", language: "python", code: "from collections import Counter\ncounts = Counter(tag for _, tag in univ_tags)\nprint('Tag counts:', dict(counts))", explanation: "Summarize distribution of POS tags.", expectedOutput: "Dictionary of tag frequencies" },
-      { cellNumber: 6, title: "Extract Nouns, Verbs, Adjectives, Adverbs", language: "python", code: "for cat in ['NOUN', 'VERB', 'ADJ', 'ADV']:\n    words = [w for w, t in univ_tags if t == cat]\n    print(f'{cat:5s}: {words}')", explanation: "Filter tokens by major grammatical category.", expectedOutput: "Lists per category" },
-      { cellNumber: 7, title: "Inspect Tag Meanings", language: "python", code: "print('NN=Noun singular, NNS=Noun plural, JJ=Adjective, RB=Adverb, VBD=Verb past')", explanation: "Reference common Penn Treebank codes.", expectedOutput: "Tag legend" },
-      { cellNumber: 8, title: "Multi-Sentence Paragraph Tagging", language: "python", code: "para = 'Python runs fast. Teachers explain clearly.'\nfor s in nltk.sent_tokenize(para):\n    print(nltk.pos_tag(nltk.word_tokenize(s), tagset='universal'))", explanation: "Tag every sentence in a paragraph.", expectedOutput: "Tagged sentences" },
-    ],
-    codeInterpretation: [
-      "nltk.pos_tag uses an Averaged Perceptron sequence model trained on Penn Treebank news text.",
-      "Using tagset='universal' maps 45 fine tags down to 12 intuitive categories.",
-    ],
-    sampleInput: "\"Please book a flight to Bengaluru.\" vs \"She read an interesting NLP book.\"",
-    expectedOutput: "('book', 'VERB') in sentence 1 and ('book', 'NOUN') in sentence 2.",
-    outputInterpretation: "The tagger resolves lexical ambiguity using preceding words ('Please' vs 'NLP').",
-    realWorldApplication: "Used in grammar checkers, text-to-speech pronunciation ('record' noun vs verb), and syntactic chunking.",
-    vivaQuestions: [
-      { question: "Why is POS tagging harder than a simple dictionary lookup?", answer: "Many common words are ambiguous (e.g., 'book', 'run', 'present') and need context." },
-      { question: "What is the difference between NN, NNS, and NNP?", answer: "NN is singular noun, NNS is plural noun, NNP is proper noun." },
-      { question: "What algorithm powers NLTK's default pos_tag?", answer: "An Averaged Perceptron sequence tagger." },
-      { question: "Why use the Universal Tagset?", answer: "It simplifies cross-lingual comparison and reduces 45+ tags to 12 standard classes." },
-    ],
-    challenge: {
-      id: "exp-03-ch",
-      title: "Adjective-Noun Pair Extractor",
-      problem: "Write a loop over tagged tokens to extract all consecutive (JJ, NN/NNS) Adjective + Noun pairs from a paragraph.",
-      input: "\"The smart student built a fast parser and clean dataset.\"",
-      expectedOutput: "[('smart', 'student'), ('fast', 'parser'), ('clean', 'dataset')]",
-      constraints: ["Use nltk.pos_tag."],
-      hints: ["Check tagged[i][1].startswith('JJ') and tagged[i+1][1].startswith('NN')."],
-      evaluationCriteria: ["Extracts all 3 pairs"],
-      sampleSolution: "pairs = [(t[i][0], t[i+1][0]) for i in range(len(t)-1) if t[i][1].startswith('JJ') and t[i+1][1].startswith('NN')]",
-      language: "python",
-      difficulty: "Beginner",
-    },
-    result: "Successfully performed POS tagging with NLTK and analyzed grammatical structures.",
-    rubric: [
-      { criterion: "Tagger Execution", excellent: "Runs both Penn & Universal tagsets cleanly", good: "Runs Penn tagset only", needsImprovement: "Errors on tagging", marks: 4 },
-      { criterion: "Ambiguity Analysis", excellent: "Demonstrates context-dependent tag shifts", good: "Single sentence only", needsImprovement: "No analysis", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Answers all viva & solves challenge", good: "Partial answers", needsImprovement: "Incomplete", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-04",
-    number: 4,
-    slug: "experiment-04",
-    title: "Porter Stemmer and WordNet Lemmatizer",
-    shortTitle: "Exp 04: Stemming vs Lemmatization",
-    coMapping: ["CO2", "CO3"],
-    bloomLevel: "Apply",
-    unitRefs: ["unit-1"],
-    theoryRefs: [
-      { unitId: "unit-1", slug: "normalizing-text", title: "Normalizing Text" },
-      { unitId: "unit-1", slug: "wordnet", title: "WordNet" },
-    ],
-    difficulty: "Beginner",
-    estimatedMinutes: 35,
-    tools: ["Porter Stemmer", "WordNet Lemmatizer", "NLTK"],
-    offlineNote: "Auto-downloads wordnet and omw-1.4 for WordNetLemmatizer.",
-    notebookFilename: "experiment-04.ipynb",
-    aim: "Write a Python program to implement Porter Stemmer and compare its output with WordNet Lemmatizer.",
-    background: "Morphological normalization reduces inflected word forms ('studies', 'studying', 'studied') to a common base. Stemming chops suffixes heuristically (often producing non-words like 'studi'), whereas Lemmatization uses a vocabulary and morphological rules (WordNet) to return a valid dictionary lemma ('study').",
-    motivation: "Without normalization, 'runs', 'running', and 'ran' are treated as three unrelated features in a Bag-of-Words matrix.",
-    problemStatement: "Compare PorterStemmer and WordNetLemmatizer across regular, irregular, and POS-sensitive words, and show how passing POS tags improves lemmatization.",
-    learningOutcomes: [
-      "Apply NLTK's PorterStemmer to a word list.",
-      "Apply WordNetLemmatizer with default (noun) and explicit POS ('v', 'a', 'n').",
-      "Contrast speed, output validity, and accuracy of stemming vs lemmatization.",
-    ],
-    algorithm: [
-      "Download wordnet and omw-1.4 if needed.",
-      "Initialize PorterStemmer() and WordNetLemmatizer().",
-      "Run stem() and lemmatize() on test words ('studies', 'better', 'running', 'mice').",
-      "Pass POS tags ('v', 'a') to lemmatize() and tabulate differences.",
-    ],
-    flowchart: {
-      title: "Experiment 4: Stemming vs Lemmatization",
-      caption: "Heuristic suffix stripping vs dictionary-backed morphological analysis.",
-      type: "flow",
-      nodes: [
-        { id: "w", label: "Inflected Words", sublabel: "studies, better, running" },
-        { id: "st", label: "PorterStemmer", sublabel: "studi, better, run", highlight: true },
-        { id: "lm", label: "WordNetLemmatizer", sublabel: "study, good, run", highlight: true },
-        { id: "cmp", label: "Side-by-Side Table", sublabel: "Validity & POS impact" },
+      "hints": [
+        "bg = ['_'.join(p) for p in nltk.bigrams(clean_tokens)]."
       ],
-    },
-    cells: [
-      { cellNumber: 1, title: "Setup Stemmer & Lemmatizer", language: "python", code: "import nltk\nfor res in ['wordnet', 'omw-1.4']:\n    try:\n        nltk.data.find(f'corpora/{res}')\n    except LookupError:\n        nltk.download(res, quiet=True)\nfrom nltk.stem import PorterStemmer, WordNetLemmatizer\nstemmer = PorterStemmer()\nlemmatizer = WordNetLemmatizer()\nprint('PorterStemmer and WordNetLemmatizer ready!')", explanation: "Initialize both normalizers safely.", expectedOutput: "PorterStemmer and WordNetLemmatizer ready!" },
-      { cellNumber: 2, title: "Compare on Test Words", language: "python", code: "words = ['studies', 'studying', 'cars', 'better', 'running', 'wolves', 'caring', 'mice']\nprint(f'{\"Word\":12s} | {\"Porter Stem\":12s} | {\"Lemma (default n)\":18s}')\nprint('-'*48)\nfor w in words:\n    print(f'{w:12s} | {stemmer.stem(w):12s} | {lemmatizer.lemmatize(w):18s}')", explanation: "Observe non-word stems ('studi', 'wolv') vs valid dictionary lemmas.", expectedOutput: "Comparison table" },
-      { cellNumber: 3, title: "POS-Aware Lemmatization", language: "python", code: "pos_tests = [('running', 'v'), ('better', 'a'), ('caring', 'v'), ('was', 'v'), ('studies', 'v')]\nfor w, pos in pos_tests:\n    print(f'{w:10s} (pos={pos}) -> {lemmatizer.lemmatize(w, pos=pos)}')", explanation: "Show how POS='v' turns 'running'->'run' and POS='a' turns 'better'->'good'.", expectedOutput: "run, good, care, be, study" },
-      { cellNumber: 4, title: "Auto-Map Penn POS Tags to WordNet POS", language: "python", code: "def to_wn_pos(tag):\n    if tag.startswith('J'): return 'a'\n    if tag.startswith('V'): return 'v'\n    if tag.startswith('R'): return 'r'\n    return 'n'\nprint(to_wn_pos('VBG'), to_wn_pos('JJR'), to_wn_pos('NNS'))", explanation: "Helper to connect pos_tag output directly to WordNetLemmatizer.", expectedOutput: "v a n" },
-      { cellNumber: 5, title: "Normalize a Full Sentence", language: "python", code: "sent = 'The wolves were running faster through the dark forests'.split()\nprint('Stemmed   :', [stemmer.stem(w.lower()) for w in sent])\nprint('Lemmatized:', [lemmatizer.lemmatize(w.lower(), 'v' if w in ['were','running'] else 'n') for w in sent])", explanation: "Compare sentence-level normalization.", expectedOutput: "Stemmed vs Lemmatized token lists" },
-      { cellNumber: 6, title: "Over-Stemming vs Under-Stemming Demo", language: "python", code: "for pair in [('university', 'universe'), ('alumnus', 'alumni')]:\n    print(pair, '->', [stemmer.stem(x) for x in pair])", explanation: "Show classic Porter errors: 'university' & 'universe' both stem to 'univers'.", expectedOutput: "['univers', 'univers']" },
-      { cellNumber: 7, title: "Speed Intuition", language: "python", code: "import time\nt0 = time.time()\nfor _ in range(1000): stemmer.stem('running')\nt1 = time.time()\nfor _ in range(1000): lemmatizer.lemmatize('running', 'v')\nt2 = time.time()\nprint(f'1000 stems: {(t1-t0)*1000:.2f}ms | 1000 lemmas: {(t2-t1)*1000:.2f}ms')", explanation: "Benchmark speed difference.", expectedOutput: "Timing comparison in ms" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('Stemming is fast & rule-based; Lemmatization is accurate & dictionary-based.')", explanation: "Key takeaway.", expectedOutput: "Takeaway message" },
-    ],
-    codeInterpretation: [
-      "Without a POS argument, WordNetLemmatizer assumes every word is a noun ('n'), so 'running' stays 'running' unless pos='v' is passed.",
-      "PorterStemmer can conflate unrelated words like 'universe' and 'university' (over-stemming).",
-    ],
-    sampleInput: "['studies', 'studying', 'better', 'running', 'wolves', 'mice']",
-    expectedOutput: "Porter -> ['studi', 'studi', 'better', 'run', 'wolv', 'mice']; Lemma(POS) -> ['study', 'study', 'good', 'run', 'wolf', 'mouse'].",
-    outputInterpretation: "Lemmatization preserves valid English dictionary words and handles irregular forms like 'better'->'good' and 'mice'->'mouse'.",
-    realWorldApplication: "Search engines use stemming for fast index compression; chatbots and knowledge graphs use lemmatization for readable canonical terms.",
-    vivaQuestions: [
-      { question: "Why does lemmatize('better') return 'better' by default?", answer: "Default pos='n'; passing pos='a' (adjective) returns 'good'." },
-      { question: "What is over-stemming?", answer: "When two words with different meanings (e.g., 'universe' and 'university') are chopped to the same stem." },
-      { question: "Which is faster: PorterStemmer or WordNetLemmatizer?", answer: "PorterStemmer is faster because it only applies suffix rules without dictionary lookup." },
-      { question: "Which is better when displaying normalized terms to users?", answer: "Lemmatization, because it always returns valid dictionary words." },
-    ],
-    challenge: {
-      id: "exp-04-ch",
-      title: "Full POS-Tagged Sentence Lemmatizer",
-      problem: "Combine nltk.pos_tag with WordNetLemmatizer using to_wn_pos() to lemmatize any raw English sentence automatically.",
-      input: "\"The children were playing happily with three mice.\"",
-      expectedOutput: "['the', 'child', 'be', 'play', 'happily', 'with', 'three', 'mouse']",
-      constraints: ["Use pos_tag + WordNetLemmatizer."],
-      hints: ["Map each (word, tag) via lemmatizer.lemmatize(word.lower(), to_wn_pos(tag))."],
-      evaluationCriteria: ["Handles 'children'->'child', 'were'->'be', 'mice'->'mouse'"],
-      sampleSolution: "[lemmatizer.lemmatize(w.lower(), to_wn_pos(t)) for w, t in nltk.pos_tag(nltk.word_tokenize(s))]",
-      language: "python",
-      difficulty: "Intermediate",
-    },
-    result: "Successfully implemented Porter Stemmer and WordNet Lemmatizer and compared their morphological outputs.",
-    rubric: [
-      { criterion: "Stemmer & Lemmatizer Code", excellent: "Both implemented cleanly with POS support", good: "Missing POS argument", needsImprovement: "Incomplete code", marks: 4 },
-      { criterion: "Comparison Analysis", excellent: "Explains over-stemming & POS impact", good: "Basic table only", needsImprovement: "No comparison", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "All answered", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
-  },
-  {
-    id: "experiment-05",
-    number: 5,
-    slug: "experiment-05",
-    title: "Unigram and Bigram Language Models",
-    shortTitle: "Exp 05: Unigram & Bigram Models",
-    coMapping: ["CO3", "CO4"],
-    bloomLevel: "Analyze",
-    unitRefs: ["unit-2"],
-    theoryRefs: [
-      { unitId: "unit-2", slug: "n-gram-tagging", title: "N-gram Tagging" },
-      { unitId: "unit-2", slug: "modelling-linguistic-patterns", title: "Modelling Linguistic Patterns" },
-    ],
-    difficulty: "Intermediate",
-    estimatedMinutes: 45,
-    tools: ["Python", "NLTK", "Probability Calculations"],
-    offlineNote: "Self-contained mini corpus with worked numerical probability and Laplace smoothing calculations.",
-    notebookFilename: "experiment-05.ipynb",
-    aim: "Create unigram and bigram language models from a small text corpus and calculate word-sequence probabilities.",
-    background: "A statistical Language Model assigns a probability P(w1, w2, ..., wn) to a sequence of words. A Unigram model assumes every word is independent: P(w_i) = count(w_i) / N. A Bigram model uses the Markov assumption that each word depends only on the previous word: P(w_i | w_{i-1}) = count(w_{i-1}, w_i) / count(w_{i-1}).",
-    motivation: "Autocomplete, speech recognition ('recognize speech' vs 'wreck a nice beach'), and spell correction rely on N-gram probabilities.",
-    problemStatement: "Given a 3-sentence training corpus with <s> and </s> boundary tokens, compute unigram and bigram MLE probabilities, handle unseen bigrams with Laplace smoothing, and score test sentences.",
-    learningOutcomes: [
-      "Compute unigram probabilities P(w) from token counts.",
-      "Compute conditional bigram probabilities P(w_i | w_{i-1}) using nltk.bigrams.",
-      "Apply Add-1 (Laplace) smoothing to prevent zero probabilities on unseen bigrams.",
-    ],
-    algorithm: [
-      "Pad each training sentence with <s> and </s> boundary tokens.",
-      "Count unigrams and bigrams using Counter / FreqDist.",
-      "Compute MLE unigram P(w) = C(w) / N and bigram P(w2|w1) = C(w1, w2) / C(w1).",
-      "Apply Laplace smoothing: (C(w1, w2) + 1) / (C(w1) + V).",
-      "Multiply (or sum log) probabilities to score test sentences.",
-    ],
-    flowchart: {
-      title: "Experiment 5: Unigram & Bigram Probability Pipeline",
-      caption: "From boundary-padded corpus to conditional probabilities and sentence scoring.",
-      type: "flow",
-      nodes: [
-        { id: "c", label: "Padded Corpus", sublabel: "<s> ... </s>" },
-        { id: "cnt", label: "Unigram & Bigram Counts", sublabel: "C(w), C(w1, w2)" },
-        { id: "mle", label: "MLE + Laplace", sublabel: "P(w2 | w1)", highlight: true },
-        { id: "sc", label: "Sentence Probability", sublabel: "Log-prob product", highlight: true },
+      "evaluationCriteria": [
+        "Correct bigram FreqDist",
+        "Bigram WordCloud generated"
       ],
+      "sampleSolution": "bg = ['_'.join(p) for p in nltk.bigrams(clean_tokens)]\nprint(FreqDist(bg).most_common(5))",
+      "language": "python",
+      "difficulty": "Beginner"
     },
-    cells: [
-      { cellNumber: 1, title: "Define Corpus with Sentence Boundaries", language: "python", code: "import math\nfrom collections import Counter\nimport nltk\n\ncorpus = [\n    '<s> i love nlp </s>',\n    '<s> i love python </s>',\n    '<s> python is fun </s>'\n]\ntokens = [w for s in corpus for w in s.split()]\nprint('Total tokens:', len(tokens))", explanation: "Pad 3 simple sentences with <s> and </s> for exact hand-checkable math.", expectedOutput: "Total tokens: 15" },
-      { cellNumber: 2, title: "Unigram Counts & Probabilities", language: "python", code: "uni = Counter(tokens)\nN = len(tokens)\nfor w, c in uni.most_common():\n    print(f'P({w:6s}) = {c}/{N} = {c/N:.3f}')", explanation: "Compute MLE unigram probabilities.", expectedOutput: "Unigram probability table" },
-      { cellNumber: 3, title: "Bigram Counts & Conditional Probabilities", language: "python", code: "bigrams = [bg for s in corpus for bg in nltk.bigrams(s.split())]\nbi = Counter(bigrams)\nfor (w1, w2), c in bi.items():\n    print(f'P({w2:6s} | {w1:6s}) = {c}/{uni[w1]} = {c/uni[w1]:.3f}')", explanation: "Compute P(w2 | w1) = C(w1, w2) / C(w1).", expectedOutput: "Bigram conditional probabilities" },
-      { cellNumber: 4, title: "Worked Numerical Sentence Probability", language: "python", code: "def bigram_mle_prob(sentence):\n    ws = ['<s>'] + sentence.split() + ['</s>']\n    p = 1.0\n    for w1, w2 in nltk.bigrams(ws):\n        p *= bi[(w1, w2)] / uni[w1] if uni[w1] else 0\n    return p\nprint('P(\"i love nlp\")     :', round(bigram_mle_prob('i love nlp'), 4))\nprint('P(\"i love python\")  :', round(bigram_mle_prob('i love python'), 4))\nprint('P(\"i love fun\")     :', bigram_mle_prob('i love fun'))", explanation: "Notice P('i love nlp') = (2/3)*(2/2)*(1/2)*(1/1) = 0.3333, while unseen 'love fun' collapses to 0!", expectedOutput: "0.3333, 0.3333, 0.0" },
-      { cellNumber: 5, title: "Laplace (Add-1) Smoothing", language: "python", code: "V = len(uni)\ndef bigram_laplace_prob(sentence):\n    ws = ['<s>'] + sentence.split() + ['</s>']\n    log_p = 0.0\n    for w1, w2 in nltk.bigrams(ws):\n        p = (bi[(w1, w2)] + 1) / (uni[w1] + V)\n        log_p += math.log(p)\n    return math.exp(log_p)\nprint('Smoothed P(\"i love nlp\"):', round(bigram_laplace_prob('i love nlp'), 6))\nprint('Smoothed P(\"i love fun\"):', round(bigram_laplace_prob('i love fun'), 6))", explanation: "Add-1 smoothing prevents zero probability and uses log-sum to avoid underflow.", expectedOutput: "Non-zero smoothed probabilities" },
-      { cellNumber: 6, title: "Next-Word Prediction Demo", language: "python", code: "def predict_next(prev_word):\n    cands = [(w2, c / uni[prev_word]) for (w1, w2), c in bi.items() if w1 == prev_word]\n    return sorted(cands, key=lambda x: -x[1])\nprint('After \"love\":', predict_next('love'))\nprint('After \"python\":', predict_next('python'))", explanation: "Predict most likely next word given the previous word.", expectedOutput: "[('nlp', 0.5), ('python', 0.5)]" },
-      { cellNumber: 7, title: "Unigram vs Bigram Ranking Test", language: "python", code: "# Unigram gives identical probability to 'i love python' and 'python love i'\ndef unigram_prob(s):\n    p = 1.0\n    for w in s.split(): p *= uni[w] / N\n    return p\nprint('Unigram(\"i love python\"):', round(unigram_prob('i love python'), 5))\nprint('Unigram(\"python love i\"):', round(unigram_prob('python love i'), 5))", explanation: "Demonstrate that Unigram ignores word order while Bigram enforces syntax.", expectedOutput: "Identical unigram probabilities" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('Unigram and Bigram language models verified!')", explanation: "Confirmation.", expectedOutput: "Verification message" },
-    ],
-    codeInterpretation: [
-      "Worked example: C(<s>, i)=2, C(<s>)=3 -> P(i|<s>)=2/3. C(i, love)=2, C(i)=2 -> P(love|i)=1.0. C(love, nlp)=1, C(love)=2 -> P(nlp|love)=0.5. Product = 2/3 * 1 * 0.5 * 1 = 0.3333.",
-      "Unseen bigrams cause MLE products to collapse to 0; Laplace smoothing reserves mass for unseen pairs.",
-    ],
-    sampleInput: "Corpus: ['<s> i love nlp </s>', '<s> i love python </s>', '<s> python is fun </s>']",
-    expectedOutput: "P('i love nlp') = 0.3333 (MLE); smoothed P('i love fun') > 0.",
-    outputInterpretation: "Bigram models capture local word order ('i love python' > 'python love i') unlike Unigram models.",
-    realWorldApplication: "Mobile keyboard next-word prediction, ASR beam-search rescoring, and authorship attribution.",
-    vivaQuestions: [
-      { question: "Why do we add <s> and </s> boundary tokens?", answer: "To model which words start and end sentences so probabilities sum to 1." },
-      { question: "Why do we sum log probabilities instead of multiplying raw probabilities?", answer: "Multiplying many small probabilities causes floating-point underflow to 0.0." },
-      { question: "What is the Markov assumption in a bigram model?", answer: "The probability of a word depends only on the single immediately preceding word." },
-      { question: "Why is Laplace smoothing needed?", answer: "To assign non-zero probability to valid bigrams absent from the training corpus." },
-    ],
-    challenge: {
-      id: "exp-05-ch",
-      title: "Perplexity Calculator",
-      problem: "Compute the perplexity PP(S) = exp(- (1/M) * sum(log P_laplace(w_i | w_{i-1}))) for 'i love nlp' vs 'i love fun'.",
-      input: "Two test sentences.",
-      expectedOutput: "Lower perplexity for 'i love nlp' than 'i love fun'.",
-      constraints: ["Use math.exp and math.log."],
-      hints: ["M is the number of bigrams in the padded sentence."],
-      evaluationCriteria: ["Lower perplexity for in-corpus sentence"],
-      sampleSolution: "PP = math.exp(-log_p / M)",
-      language: "python",
-      difficulty: "Intermediate",
-    },
-    result: "Successfully built unigram and bigram language models and computed exact & smoothed sequence probabilities.",
-    rubric: [
-      { criterion: "Unigram & Bigram MLE", excellent: "Exact counts & worked probabilities", good: "Minor boundary bug", needsImprovement: "Incorrect formula", marks: 4 },
-      { criterion: "Laplace Smoothing", excellent: "Correct Add-1 + log-prob implementation", good: "Missing log-prob", needsImprovement: "No smoothing", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Explains Markov assumption & perplexity", good: "Partial", needsImprovement: "Incomplete", marks: 3 },
-    ],
+    "result": "Successfully computed word frequencies, rendered a WordCloud and bar chart, and calculated unigram and smoothed bigram language model probabilities.",
+    "rubric": [
+      {
+        "criterion": "Preprocessing & Stopwords",
+        "excellent": "Clean lowercase alphabetic filtering",
+        "good": "Minor punctuation left",
+        "needsImprovement": "No stopword removal",
+        "marks": 3
+      },
+      {
+        "criterion": "FreqDist & Visualization",
+        "excellent": "Accurate FreqDist + Bar Chart + WordCloud",
+        "good": "FreqDist + one plot",
+        "needsImprovement": "Missing visualization",
+        "marks": 4
+      },
+      {
+        "criterion": "Interpretation & Viva",
+        "excellent": "Explains hapaxes and WordCloud limits",
+        "good": "Basic summary",
+        "needsImprovement": "No interpretation",
+        "marks": 3
+      }
+    ]
   },
   {
-    id: "experiment-06",
-    number: 6,
-    slug: "experiment-06",
-    title: "Word Sense Disambiguation Using Lesk",
-    shortTitle: "Exp 06: Lesk WSD",
-    coMapping: ["CO5"],
-    bloomLevel: "Analyze",
-    unitRefs: ["unit-4"],
-    theoryRefs: [
-      { unitId: "unit-4", slug: "word-sense-disambiguation", title: "Word Sense Disambiguation" },
-      { unitId: "unit-4", slug: "exploring-wordnet", title: "Exploring WordNet" },
+    "id": "experiment-04",
+    "number": 4,
+    "slug": "experiment-04",
+    "title": "Word Sense Disambiguation",
+    "shortTitle": "WSD (Lesk)",
+    "coMapping": [
+      "CO5"
     ],
-    difficulty: "Intermediate",
-    estimatedMinutes: 35,
-    tools: ["NLTK", "WordNet", "Lesk Algorithm"],
-    offlineNote: "Auto-downloads wordnet and punkt_tab; tests bank, bat, crane, and mouse.",
-    notebookFilename: "experiment-06.ipynb",
-    aim: "Implement basic Word Sense Disambiguation (WSD) using NLTK's Lesk algorithm for given sentences.",
-    background: "Words like 'bank', 'bat', 'crane', and 'mouse' have multiple dictionary senses. The Lesk algorithm disambiguates a word by picking the WordNet synset whose definition and examples share the most words with the input sentence.",
-    motivation: "Without WSD, machine translation and search engines confuse 'river bank' with 'commercial bank'.",
-    problemStatement: "Given sentences containing ambiguous words, run nltk.wsd.lesk with and without POS hints, inspect the winning synset definitions, and compare against a custom overlap counter.",
-    learningOutcomes: [
+    "bloomLevel": "Analyze",
+    "unitRefs": [
+      "unit-4"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-4",
+        "slug": "understanding-synsets",
+        "title": "Understanding Synsets"
+      },
+      {
+        "unitId": "unit-4",
+        "slug": "word-sense-disambiguation",
+        "title": "Word Sense Disambiguation"
+      }
+    ],
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 35,
+    "tools": [
+      "Python",
+      "NLTK",
+      "Lesk Algorithm"
+    ],
+    "offlineNote": "Auto-downloads wordnet and punkt_tab; tests bank, bat, crane, and mouse.",
+    "notebookFilename": "experiment-04.ipynb",
+    "aim": "Implement basic Word Sense Disambiguation (WSD) using NLTK's Lesk algorithm for given sentences.",
+    "background": "Words like 'bank', 'bat', 'crane', and 'mouse' have multiple dictionary senses. The Lesk algorithm disambiguates a word by picking the WordNet synset whose definition and examples share the most words with the input sentence.",
+    "motivation": "Without WSD, machine translation and search engines confuse 'river bank' with 'commercial bank'.",
+    "problemStatement": "Given sentences containing ambiguous words, run nltk.wsd.lesk with and without POS hints, inspect the winning synset definitions, and compare against a custom overlap counter.",
+    "learningOutcomes": [
       "Use nltk.wsd.lesk(context, word, pos) on ambiguous sentences.",
       "Compare predictions with and without POS constraints.",
-      "Inspect synset glosses to explain why Lesk succeeded or failed.",
+      "Inspect synset glosses to explain why Lesk succeeded or failed."
     ],
-    algorithm: [
+    "algorithm": [
       "Download wordnet, punkt, and punkt_tab.",
       "Tokenize each test sentence.",
       "Call lesk(tokens, target_word, pos='n').",
       "Print the predicted synset name and definition.",
-      "Compare against a custom stopword-filtered Lesk overlap function.",
+      "Compare against a custom stopword-filtered Lesk overlap function."
     ],
-    flowchart: {
-      title: "Experiment 6: Lesk WSD Flowchart",
-      caption: "Comparing sentence context tokens with WordNet synset glosses.",
-      type: "flow",
-      nodes: [
-        { id: "in", label: "Sentence + Target", sublabel: "e.g., 'bank'" },
-        { id: "wn", label: "WordNet Synsets", sublabel: "Candidate glosses" },
-        { id: "ov", label: "Overlap Counter", sublabel: "|Context ∩ Gloss|", highlight: true },
-        { id: "out", label: "Predicted Sense", sublabel: "Synset + Definition", highlight: true },
-      ],
+    "flowchart": {
+      "title": "Experiment 6: Lesk WSD Flowchart",
+      "caption": "Comparing sentence context tokens with WordNet synset glosses.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "in",
+          "label": "Sentence + Target",
+          "sublabel": "e.g., 'bank'"
+        },
+        {
+          "id": "wn",
+          "label": "WordNet Synsets",
+          "sublabel": "Candidate glosses"
+        },
+        {
+          "id": "ov",
+          "label": "Overlap Counter",
+          "sublabel": "|Context ∩ Gloss|",
+          "highlight": true
+        },
+        {
+          "id": "out",
+          "label": "Predicted Sense",
+          "sublabel": "Synset + Definition",
+          "highlight": true
+        }
+      ]
     },
-    cells: [
-      { cellNumber: 1, title: "Setup NLTK & WordNet", language: "python", code: "import nltk\nfor res in ['wordnet', 'omw-1.4', 'punkt', 'punkt_tab']:\n    try:\n        nltk.download(res, quiet=True)\n    except Exception:\n        pass\nfrom nltk.wsd import lesk\nfrom nltk.corpus import wordnet as wn\nprint('Lesk & WordNet ready!')", explanation: "Load WordNet and NLTK Lesk.", expectedOutput: "Lesk & WordNet ready!" },
-      { cellNumber: 2, title: "Test Sentences for Ambiguous Words", language: "python", code: "cases = [\n    ('I went to the bank to deposit cash.', 'bank', 'n'),\n    ('The boat landed on the muddy river bank.', 'bank', 'n'),\n    ('The cricketer hit a six with his wooden bat.', 'bat', 'n'),\n    ('A nocturnal bat flew across the dark cave.', 'bat', 'n'),\n    ('Click the computer mouse to open the file.', 'mouse', 'n'),\n    ('The cat caught a tiny mouse in the barn.', 'mouse', 'n')\n]\nprint('Test cases:', len(cases))", explanation: "Prepare 6 contrasting WSD test cases.", expectedOutput: "Test cases: 6" },
-      { cellNumber: 3, title: "Run NLTK Lesk Algorithm", language: "python", code: "for sent, target, pos in cases:\n    tokens = nltk.word_tokenize(sent.lower())\n    sense = lesk(tokens, target, pos=pos)\n    print(f'[{target}] {sent}')\n    print(f'  -> {sense.name()}: {sense.definition()}')", explanation: "Disambiguate each sentence using POS-constrained Lesk.", expectedOutput: "Synset predictions and definitions" },
-      { cellNumber: 4, title: "Effect of Omitting POS Tag", language: "python", code: "s = 'The crane lifted heavy steel beams at the site.'\nprint('With pos=\"n\":', lesk(nltk.word_tokenize(s), 'crane', pos='n'))\nprint('Without pos  :', lesk(nltk.word_tokenize(s), 'crane'))", explanation: "Show how omitting POS can allow verb senses to compete.", expectedOutput: "Comparison with/without POS" },
-      { cellNumber: 5, title: "Inspect All Candidate Senses of 'bank'", language: "python", code: "for i, syn in enumerate(wn.synsets('bank', pos='n')[:5], 1):\n    print(f'{i}. {syn.name()}: {syn.definition()}')", explanation: "View top 5 WordNet noun senses for 'bank'.", expectedOutput: "5 WordNet definitions" },
-      { cellNumber: 6, title: "Transparent Overlap Counter", language: "python", code: "def trace_lesk(sentence, word):\n    ctx = set(nltk.word_tokenize(sentence.lower())) - {'the', 'a', 'to', 'in', 'on', 'is', '.'}\n    scored = []\n    for syn in wn.synsets(word, pos='n'):\n        gloss = set(nltk.word_tokenize(syn.definition().lower()))\n        overlap = ctx & gloss\n        scored.append((len(overlap), syn.name(), sorted(overlap)))\n    for cnt, name, ov in sorted(scored, reverse=True)[:3]:\n        print(f'  overlap={cnt} {name} matched={ov}')\nprint('Tracing \"deposit cash at the bank\":')\ntrace_lesk('I went to the bank to deposit cash.', 'bank')", explanation: "Reveal exact overlapping words that drove the decision.", expectedOutput: "Top 3 candidate senses with overlap count" },
-      { cellNumber: 7, title: "Handle Unknown Word Safely", language: "python", code: "print('Unknown word result:', lesk(['hello', 'world'], 'qwertyxyz'))", explanation: "Verify graceful None return for out-of-WordNet words.", expectedOutput: "None" },
-      { cellNumber: 8, title: "Summary", language: "python", code: "print('Lesk WSD experiment complete!')", explanation: "Confirmation.", expectedOutput: "Completion message" },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Setup NLTK & WordNet",
+        "language": "python",
+        "code": "import nltk\nfor res in ['wordnet', 'omw-1.4', 'punkt', 'punkt_tab']:\n    try:\n        nltk.download(res, quiet=True)\n    except Exception:\n        pass\nfrom nltk.wsd import lesk\nfrom nltk.corpus import wordnet as wn\nprint('Lesk & WordNet ready!')",
+        "explanation": "Load WordNet and NLTK Lesk.",
+        "expectedOutput": "Lesk & WordNet ready!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Test Sentences for Ambiguous Words",
+        "language": "python",
+        "code": "cases = [\n    ('I went to the bank to deposit cash.', 'bank', 'n'),\n    ('The boat landed on the muddy river bank.', 'bank', 'n'),\n    ('The cricketer hit a six with his wooden bat.', 'bat', 'n'),\n    ('A nocturnal bat flew across the dark cave.', 'bat', 'n'),\n    ('Click the computer mouse to open the file.', 'mouse', 'n'),\n    ('The cat caught a tiny mouse in the barn.', 'mouse', 'n')\n]\nprint('Test cases:', len(cases))",
+        "explanation": "Prepare 6 contrasting WSD test cases.",
+        "expectedOutput": "Test cases: 6"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Run NLTK Lesk Algorithm",
+        "language": "python",
+        "code": "for sent, target, pos in cases:\n    tokens = nltk.word_tokenize(sent.lower())\n    sense = lesk(tokens, target, pos=pos)\n    print(f'[{target}] {sent}')\n    print(f'  -> {sense.name()}: {sense.definition()}')",
+        "explanation": "Disambiguate each sentence using POS-constrained Lesk.",
+        "expectedOutput": "Synset predictions and definitions"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Effect of Omitting POS Tag",
+        "language": "python",
+        "code": "s = 'The crane lifted heavy steel beams at the site.'\nprint('With pos=\"n\":', lesk(nltk.word_tokenize(s), 'crane', pos='n'))\nprint('Without pos  :', lesk(nltk.word_tokenize(s), 'crane'))",
+        "explanation": "Show how omitting POS can allow verb senses to compete.",
+        "expectedOutput": "Comparison with/without POS"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Inspect All Candidate Senses of 'bank'",
+        "language": "python",
+        "code": "for i, syn in enumerate(wn.synsets('bank', pos='n')[:5], 1):\n    print(f'{i}. {syn.name()}: {syn.definition()}')",
+        "explanation": "View top 5 WordNet noun senses for 'bank'.",
+        "expectedOutput": "5 WordNet definitions"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Transparent Overlap Counter",
+        "language": "python",
+        "code": "def trace_lesk(sentence, word):\n    ctx = set(nltk.word_tokenize(sentence.lower())) - {'the', 'a', 'to', 'in', 'on', 'is', '.'}\n    scored = []\n    for syn in wn.synsets(word, pos='n'):\n        gloss = set(nltk.word_tokenize(syn.definition().lower()))\n        overlap = ctx & gloss\n        scored.append((len(overlap), syn.name(), sorted(overlap)))\n    for cnt, name, ov in sorted(scored, reverse=True)[:3]:\n        print(f'  overlap={cnt} {name} matched={ov}')\nprint('Tracing \"deposit cash at the bank\":')\ntrace_lesk('I went to the bank to deposit cash.', 'bank')",
+        "explanation": "Reveal exact overlapping words that drove the decision.",
+        "expectedOutput": "Top 3 candidate senses with overlap count"
+      },
+      {
+        "cellNumber": 7,
+        "title": "Handle Unknown Word Safely",
+        "language": "python",
+        "code": "print('Unknown word result:', lesk(['hello', 'world'], 'qwertyxyz'))",
+        "explanation": "Verify graceful None return for out-of-WordNet words.",
+        "expectedOutput": "None"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Summary",
+        "language": "python",
+        "code": "print('Lesk WSD experiment complete!')",
+        "explanation": "Confirmation.",
+        "expectedOutput": "Completion message"
+      }
     ],
-    codeInterpretation: [
+    "codeInterpretation": [
       "NLTK's lesk() returns a WordNet Synset object (or None if the word is not in WordNet).",
-      "Removing stopwords in our custom tracer prevents 'the'/'a'/'in' from creating false ties.",
+      "Removing stopwords in our custom tracer prevents 'the'/'a'/'in' from creating false ties."
     ],
-    sampleInput: "\"Click the computer mouse to open the file.\"",
-    expectedOutput: "mouse.n.04: a hand-operated electronic device that controls the coordinates of a cursor on your computer screen.",
-    outputInterpretation: "The word 'computer' in the sentence overlaps with 'computer' in the device gloss, selecting mouse.n.04 over rodent mouse.n.01.",
-    realWorldApplication: "Used in bilingual dictionary lookup, semantic search, and classical QA pipelines.",
-    vivaQuestions: [
-      { question: "What inputs does NLTK's lesk() function take?", answer: "A tokenized context list, the target word string, and an optional POS tag ('n', 'v', 'a', 'r')." },
-      { question: "What is a major weakness of the original Lesk algorithm?", answer: "WordNet definitions are short, so valid contexts often share zero exact words with the gloss." },
-      { question: "How does Extended Lesk improve accuracy?", answer: "It expands each gloss with definitions of hypernyms, hyponyms, and example sentences." },
-      { question: "What does lesk() return if no overlap is found?", answer: "It falls back to the first WordNet synset (or None if the word isn't in WordNet)." },
+    "sampleInput": "\"Click the computer mouse to open the file.\"",
+    "expectedOutput": "mouse.n.04: a hand-operated electronic device that controls the coordinates of a cursor on your computer screen.",
+    "outputInterpretation": "The word 'computer' in the sentence overlaps with 'computer' in the device gloss, selecting mouse.n.04 over rodent mouse.n.01.",
+    "realWorldApplication": "Used in bilingual dictionary lookup, semantic search, and classical QA pipelines.",
+    "vivaQuestions": [
+      {
+        "question": "What inputs does NLTK's lesk() function take?",
+        "answer": "A tokenized context list, the target word string, and an optional POS tag ('n', 'v', 'a', 'r')."
+      },
+      {
+        "question": "What is a major weakness of the original Lesk algorithm?",
+        "answer": "WordNet definitions are short, so valid contexts often share zero exact words with the gloss."
+      },
+      {
+        "question": "How does Extended Lesk improve accuracy?",
+        "answer": "It expands each gloss with definitions of hypernyms, hyponyms, and example sentences."
+      },
+      {
+        "question": "What does lesk() return if no overlap is found?",
+        "answer": "It falls back to the first WordNet synset (or None if the word isn't in WordNet)."
+      }
     ],
-    challenge: {
-      id: "exp-06-ch",
-      title: "Multi-Word Sentence Disambiguator",
-      problem: "Write a function that disambiguates EVERY noun in a sentence using pos_tag + lesk(..., pos='n') and prints each noun's WordNet definition.",
-      input: "\"The bat flew near the bank.\"",
-      expectedOutput: "Synset definitions for 'bat' and 'bank'.",
-      constraints: ["Use pos_tag + lesk."],
-      hints: ["Filter tokens where tag.startswith('NN')."],
-      evaluationCriteria: ["Disambiguates all nouns in one pass"],
-      sampleSolution: "for w, t in nltk.pos_tag(toks):\n    if t.startswith('NN'): print(w, '->', lesk(toks, w, 'n'))",
-      language: "python",
-      difficulty: "Intermediate",
+    "challenge": {
+      "id": "exp-06-ch",
+      "title": "Multi-Word Sentence Disambiguator",
+      "problem": "Write a function that disambiguates EVERY noun in a sentence using pos_tag + lesk(..., pos='n') and prints each noun's WordNet definition.",
+      "input": "\"The bat flew near the bank.\"",
+      "expectedOutput": "Synset definitions for 'bat' and 'bank'.",
+      "constraints": [
+        "Use pos_tag + lesk."
+      ],
+      "hints": [
+        "Filter tokens where tag.startswith('NN')."
+      ],
+      "evaluationCriteria": [
+        "Disambiguates all nouns in one pass"
+      ],
+      "sampleSolution": "for w, t in nltk.pos_tag(toks):\n    if t.startswith('NN'): print(w, '->', lesk(toks, w, 'n'))",
+      "language": "python",
+      "difficulty": "Intermediate"
     },
-    result: "Successfully implemented Word Sense Disambiguation using NLTK's Lesk algorithm.",
-    rubric: [
-      { criterion: "Lesk Implementation", excellent: "Tests multiple ambiguous words with POS", good: "Single word only", needsImprovement: "Errors", marks: 4 },
-      { criterion: "Overlap Tracing", excellent: "Explains overlap & limitations clearly", good: "Basic output only", needsImprovement: "No explanation", marks: 3 },
-      { criterion: "Viva & Challenge", excellent: "Complete", good: "Partial", needsImprovement: "Missing", marks: 3 },
-    ],
+    "result": "Successfully implemented Word Sense Disambiguation using NLTK's Lesk algorithm.",
+    "rubric": [
+      {
+        "criterion": "Lesk Implementation",
+        "excellent": "Tests multiple ambiguous words with POS",
+        "good": "Single word only",
+        "needsImprovement": "Errors",
+        "marks": 4
+      },
+      {
+        "criterion": "Overlap Tracing",
+        "excellent": "Explains overlap & limitations clearly",
+        "good": "Basic output only",
+        "needsImprovement": "No explanation",
+        "marks": 3
+      },
+      {
+        "criterion": "Viva & Challenge",
+        "excellent": "Complete",
+        "good": "Partial",
+        "needsImprovement": "Missing",
+        "marks": 3
+      }
+    ]
   },
+  {
+    "id": "experiment-05",
+    "number": 5,
+    "slug": "experiment-05",
+    "title": "Hidden Markov Model",
+    "shortTitle": "HMM POS Tagging",
+    "coMapping": [
+      "CO3",
+      "CO4"
+    ],
+    "bloomLevel": "Analyze",
+    "unitRefs": [
+      "unit-2"
+    ],
+    "theoryRefs": [
+      {
+        "unitId": "unit-2",
+        "slug": "n-gram-tagging",
+        "title": "N-Gram Tagging"
+      }
+    ],
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 50,
+    "tools": [
+      "Python",
+      "NumPy",
+      "NLTK"
+    ],
+    "offlineNote": "Includes a complete worked numerical Viterbi decoding example from scratch with NumPy.",
+    "notebookFilename": "experiment-05.ipynb",
+    "aim": "Write a Python program to demonstrate Hidden Markov Model (HMM) basics with a simple POS tagging example and Viterbi decoding.",
+    "background": "In POS tagging, words are observed (visible), while POS tags are hidden states. A Hidden Markov Model models two probabilities: Transition P(tag_i | tag_{i-1}) and Emission P(word_i | tag_i). The Viterbi algorithm finds the most probable hidden tag sequence in O(T * S^2) time.",
+    "motivation": "HMMs were the foundational sequence models in speech recognition, POS tagging, and bioinformatics before neural sequence models.",
+    "problemStatement": "Given a 2-state HMM (NOUN, VERB) with explicit transition and emission matrices, compute the most likely POS tag sequence for 'fish sleep' and 'cats chase fish' using Viterbi.",
+    "learningOutcomes": [
+      "Distinguish hidden states (POS tags) from observations (words).",
+      "Compute transition and emission probabilities from a tiny tagged corpus.",
+      "Trace and implement Viterbi dynamic programming in NumPy."
+    ],
+    "algorithm": [
+      "Define hidden states S = ['NOUN', 'VERB'] and start probabilities π.",
+      "Define transition matrix A[prev_tag, curr_tag] and emission matrix B[tag, word].",
+      "Initialize Viterbi table V[0, s] = π[s] * B[s, w_0].",
+      "For each subsequent word t, compute V[t, s] = max_prev(V[t-1, prev] * A[prev, s]) * B[s, w_t] and store backpointers.",
+      "Backtrack from argmax(V[T-1]) to recover the optimal tag sequence."
+    ],
+    "flowchart": {
+      "title": "Experiment 7: HMM Viterbi Decoding",
+      "caption": "Combining Transition (A) and Emission (B) probabilities to decode hidden POS tags.",
+      "type": "flow",
+      "nodes": [
+        {
+          "id": "obs",
+          "label": "Observed Words",
+          "sublabel": "e.g., 'cats chase fish'"
+        },
+        {
+          "id": "ab",
+          "label": "Transition A & Emission B",
+          "sublabel": "P(t2|t1), P(w|t)"
+        },
+        {
+          "id": "vit",
+          "label": "Viterbi DP Table",
+          "sublabel": "Max path + backpointer",
+          "highlight": true
+        },
+        {
+          "id": "out",
+          "label": "Best Tag Sequence",
+          "sublabel": "NOUN VERB NOUN",
+          "highlight": true
+        }
+      ]
+    },
+    "cells": [
+      {
+        "cellNumber": 1,
+        "title": "Define HMM States, Start, Transition & Emission",
+        "language": "python",
+        "code": "import numpy as np\n\nstates = ['NOUN', 'VERB']\npi = {'NOUN': 0.8, 'VERB': 0.2}\nA = {\n    'NOUN': {'NOUN': 0.2, 'VERB': 0.8},\n    'VERB': {'NOUN': 0.7, 'VERB': 0.3}\n}\nB = {\n    'NOUN': {'cats': 0.4, 'fish': 0.4, 'sleep': 0.1, 'chase': 0.1},\n    'VERB': {'cats': 0.05, 'fish': 0.15, 'sleep': 0.4, 'chase': 0.4}\n}\nprint('HMM parameters initialized!')",
+        "explanation": "Set up an intuitive worked-example HMM for NOUN/VERB.",
+        "expectedOutput": "HMM parameters initialized!"
+      },
+      {
+        "cellNumber": 2,
+        "title": "Worked Numerical Trace for 'fish sleep'",
+        "language": "python",
+        "code": "# Step t=0 ('fish'):\nv0_n = pi['NOUN'] * B['NOUN']['fish']   # 0.8 * 0.4 = 0.32\nv0_v = pi['VERB'] * B['VERB']['fish']   # 0.2 * 0.15 = 0.03\n# Step t=1 ('sleep'):\n# To NOUN: max(0.32*0.2, 0.03*0.7) * 0.1 = 0.064 * 0.1 = 0.0064\n# To VERB: max(0.32*0.8, 0.03*0.3) * 0.4 = 0.256 * 0.4 = 0.1024\nprint(f't=0: NOUN={v0_n:.4f}, VERB={v0_v:.4f}')\nprint('t=1: NOUN=0.0064, VERB=0.1024 -> Best: NOUN -> VERB')",
+        "explanation": "Hand-checkable numerical calculation showing 'fish sleep' = NOUN VERB.",
+        "expectedOutput": "t=0 and t=1 Viterbi scores"
+      },
+      {
+        "cellNumber": 3,
+        "title": "Implement General Viterbi Decoder",
+        "language": "python",
+        "code": "def viterbi(words):\n    V = [{}]\n    path = {}\n    for s in states:\n        V[0][s] = pi[s] * B[s].get(words[0], 1e-4)\n        path[s] = [s]\n    for t in range(1, len(words)):\n        V.append({})\n        new_path = {}\n        for s in states:\n            prob, best_prev = max(\n                (V[t-1][prev] * A[prev][s] * B[s].get(words[t], 1e-4), prev)\n                for prev in states\n            )\n            V[t][s] = prob\n            new_path[s] = path[best_prev] + [s]\n        path = new_path\n    best_last = max(states, key=lambda s: V[-1][s])\n    return path[best_last], V[-1][best_last], V\n\ntags, prob, table = viterbi(['fish', 'sleep'])\nprint('Decoded:', list(zip(['fish', 'sleep'], tags)), 'Prob:', round(prob, 5))",
+        "explanation": "Implement the full Viterbi dynamic programming algorithm.",
+        "expectedOutput": "[('fish', 'NOUN'), ('sleep', 'VERB')] Prob: 0.1024"
+      },
+      {
+        "cellNumber": 4,
+        "title": "Decode 'cats chase fish'",
+        "language": "python",
+        "code": "sent = ['cats', 'chase', 'fish']\ntags2, prob2, _ = viterbi(sent)\nprint('Decoded:', list(zip(sent, tags2)), 'Prob:', round(prob2, 6))",
+        "explanation": "Verify 'fish' at the end is tagged NOUN after VERB 'chase'.",
+        "expectedOutput": "[('cats', 'NOUN'), ('chase', 'VERB'), ('fish', 'NOUN')]"
+      },
+      {
+        "cellNumber": 5,
+        "title": "Print Full Viterbi Probability Table",
+        "language": "python",
+        "code": "for t, row in enumerate(table):\n    print(f'Step {t}:', {k: round(v, 5) for k, v in row.items()})",
+        "explanation": "Inspect intermediate dynamic programming probabilities.",
+        "expectedOutput": "Step 0 and Step 1 probabilities"
+      },
+      {
+        "cellNumber": 6,
+        "title": "Estimate A & B from a Mini Tagged Corpus",
+        "language": "python",
+        "code": "from collections import Counter, defaultdict\ncorpus = [[('cats', 'NOUN'), ('chase', 'VERB'), ('fish', 'NOUN')], [('fish', 'NOUN'), ('sleep', 'VERB')]]\nemis = defaultdict(Counter)\nfor s in corpus:\n    for w, t in s: emis[t][w] += 1\nprint('Emission counts NOUN:', dict(emis['NOUN']))",
+        "explanation": "Show how HMM tables are learned by counting a tagged corpus.",
+        "expectedOutput": "Emission counts for NOUN"
+      },
+      {
+        "cellNumber": 7,
+        "title": "NLTK HiddenMarkovModelTagger Demo",
+        "language": "python",
+        "code": "from nltk.tag import hmm\ntrainer = hmm.HiddenMarkovModelTrainer()\nhmm_tagger = trainer.train_supervised(corpus)\nprint('NLTK HMM tagger:', hmm_tagger.tag(['cats', 'sleep']))",
+        "explanation": "Train NLTK's built-in HMM tagger on the tagged corpus.",
+        "expectedOutput": "[('cats', 'NOUN'), ('sleep', 'VERB')]"
+      },
+      {
+        "cellNumber": 8,
+        "title": "Summary",
+        "language": "python",
+        "code": "print('HMM POS tagging & Viterbi decoding complete!')",
+        "explanation": "Confirmation.",
+        "expectedOutput": "Completion message"
+      }
+    ],
+    "codeInterpretation": [
+      "Notice how 'fish' is tagged NOUN in both 'fish sleep' (start of sentence) and 'cats chase fish' (after VERB), driven by π(NOUN)=0.8 and A(VERB->NOUN)=0.7.",
+      "Viterbi avoids exponential brute-force O(S^T) by storing only the best path ending at each state at each step."
+    ],
+    "sampleInput": "['cats', 'chase', 'fish']",
+    "expectedOutput": "[('cats', 'NOUN'), ('chase', 'VERB'), ('fish', 'NOUN')]",
+    "outputInterpretation": "Transition + emission probabilities resolve 'fish' cleanly without hard-coded grammar rules.",
+    "realWorldApplication": "Used in POS tagging, speech recognition, DNA gene-finding, and financial regime detection.",
+    "vivaQuestions": [
+      {
+        "question": "Why are POS tags called 'hidden' states in an HMM?",
+        "answer": "We only observe the raw words in text; the underlying grammatical tags are hidden and must be inferred."
+      },
+      {
+        "question": "What is the difference between Transition and Emission probabilities?",
+        "answer": "Transition P(t_i | t_{i-1}) models tag-to-tag sequences; Emission P(w_i | t_i) models word likelihood given a tag."
+      },
+      {
+        "question": "Why do we use the Viterbi algorithm instead of brute force?",
+        "answer": "Brute force checks S^T paths; Viterbi uses dynamic programming in O(T * S^2) time."
+      },
+      {
+        "question": "What happens if an unseen word has emission probability 0?",
+        "answer": "We must apply smoothing (e.g., 1e-4) so the entire path probability does not collapse to zero."
+      }
+    ],
+    "challenge": {
+      "id": "exp-07-ch",
+      "title": "Log-Space Viterbi",
+      "problem": "Modify viterbi() to add math.log(prob) instead of multiplying probabilities so long 100-word sentences never underflow.",
+      "input": "['cats', 'chase', 'fish']",
+      "expectedOutput": "Identical tag sequence with negative log-probability score.",
+      "constraints": [
+        "Use math.log."
+      ],
+      "hints": [
+        "Replace * with + on math.log(...) values."
+      ],
+      "evaluationCriteria": [
+        "Uses log addition accurately"
+      ],
+      "sampleSolution": "V[t][s] = max(V[t-1][prev] + math.log(A[prev][s]) + math.log(B[s].get(w, 1e-4)))",
+      "language": "python",
+      "difficulty": "Intermediate"
+    },
+    "result": "Successfully demonstrated HMM transition/emission probabilities and Viterbi POS decoding.",
+    "rubric": [
+      {
+        "criterion": "HMM Formulation",
+        "excellent": "Clear A, B, π and worked numbers",
+        "good": "Missing numerical trace",
+        "needsImprovement": "Incorrect matrices",
+        "marks": 4
+      },
+      {
+        "criterion": "Viterbi Implementation",
+        "excellent": "Working Viterbi + NLTK HMM",
+        "good": "Only NLTK HMM",
+        "needsImprovement": "Fails to decode",
+        "marks": 3
+      },
+      {
+        "criterion": "Viva & Challenge",
+        "excellent": "All answered",
+        "good": "Partial",
+        "needsImprovement": "Missing",
+        "marks": 3
+      }
+    ]
+  }
 ];

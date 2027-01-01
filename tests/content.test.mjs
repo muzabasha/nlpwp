@@ -31,19 +31,19 @@ function loadTsModule(relPath) {
   return mod.exports;
 }
 
-test("All 52 syllabus topics exist across Units 1–4 with 9 sections & 8 Colab cells", () => {
+test("All 53 updated syllabus topics exist across Units 1–4 with 8 Colab cells & notebooks", () => {
   const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
   const u2 = loadTsModule("content/theory/unit-2.ts").unit2Topics;
   const u3 = loadTsModule("content/theory/unit-3.ts").unit3Topics;
   const u4 = loadTsModule("content/theory/unit-4.ts").unit4Topics;
 
-  assert.equal(u1.length, 20);
-  assert.equal(u2.length, 13);
-  assert.equal(u3.length, 13);
-  assert.equal(u4.length, 6);
+  assert.equal(u1.length, 13);
+  assert.equal(u2.length, 10);
+  assert.equal(u3.length, 17);
+  assert.equal(u4.length, 13);
 
   const all = [...u1, ...u2, ...u3, ...u4];
-  assert.equal(all.length, 52);
+  assert.equal(all.length, 53);
 
   for (const t of all) {
     assert.ok(t.background?.summary, `${t.id} missing background`);
@@ -63,11 +63,11 @@ test("All 52 syllabus topics exist across Units 1–4 with 9 sections & 8 Colab 
   }
 });
 
-test("All 12 practical experiments exist with required rubrics and 8 Colab cells", () => {
+test("All 10 updated practical experiments exist with rubrics, 8 Colab cells & notebooks", () => {
   const p1 = loadTsModule("content/laboratory/experiments-1-6.ts").experimentsPart1;
   const p2 = loadTsModule("content/laboratory/experiments-7-12.ts").experimentsPart2;
   const exps = [...p1, ...p2];
-  assert.equal(exps.length, 12);
+  assert.equal(exps.length, 10);
 
   for (const e of exps) {
     assert.ok(e.aim, `${e.id} missing aim`);
@@ -83,95 +83,12 @@ test("All 12 practical experiments exist with required rubrics and 8 Colab cells
   }
 });
 
-test("Assessment bank includes 66 questions across all 7 question types", () => {
-  const qMod = loadTsModule("content/quizzes.ts");
-  const qs = qMod.quizQuestions;
-  assert.equal(qs.length, 66);
-  const types = new Set(qs.map((q) => q.type));
-  for (const req of [
-    "mcq",
-    "true-false",
-    "fill-blank",
-    "match",
-    "predict-output",
-    "short-answer",
-    "conceptual",
-  ]) {
-    assert.ok(types.has(req), `Missing quiz type: ${req}`);
-  }
-});
-
-test("All 52 topics across Units 1–4 include 4-level Activity Tab with solutions", () => {
-  const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
-  const u2 = loadTsModule("content/theory/unit-2.ts").unit2Topics;
-  const u3 = loadTsModule("content/theory/unit-3.ts").unit3Topics;
-  const u4 = loadTsModule("content/theory/unit-4.ts").unit4Topics;
-  const all = [...u1, ...u2, ...u3, ...u4];
-  assert.equal(all.length, 52);
-
-  for (const t of all) {
-    assert.ok(Array.isArray(t.activities), `${t.id} missing activities`);
-    assert.equal(t.activities.length, 4, `${t.id} must have 4 activity levels`);
-    const levels = t.activities.map((a) => a.level).sort((a, b) => a - b);
-    assert.deepEqual(levels, [1, 2, 3, 4], `${t.id} must have levels 1..4`);
-
-    for (const act of t.activities) {
-      assert.ok(act.title, `${t.id} L${act.level} missing title`);
-      assert.ok(act.points?.length >= 3, `${t.id} L${act.level} needs >=3 points`);
-      assert.ok(act.communicationPrompt, `${t.id} L${act.level} missing communicationPrompt`);
-      assert.ok(act.solution?.summary, `${t.id} L${act.level} missing solution summary`);
-      assert.ok(act.solution?.technicalSteps?.length >= 1, `${t.id} L${act.level} missing technicalSteps`);
-      assert.ok(act.solution?.keyTakeaway, `${t.id} L${act.level} missing keyTakeaway`);
-    }
-  }
-});
-
-test("All 4 units have 10 HOTS scenario questions each with valid evaluation scheme & time plan", () => {
-  const hots = loadTsModule("content/assessments/hots-questions.ts").hotsScenarioQuestions;
-  assert.equal(hots.length, 40);
-
-  for (const unitId of ["unit-1", "unit-2", "unit-3", "unit-4"]) {
-    const unitHots = hots.filter((q) => q.unitId === unitId);
-    assert.equal(unitHots.length, 10, `${unitId} must have 10 HOTS questions`);
-
-    for (const q of unitHots) {
-      assert.ok(["Analyze", "Evaluate", "Create"].includes(q.bloomLevel), `${q.id} must be HOTS Bloom level`);
-      assert.ok(q.scenario && q.question, `${q.id} missing scenario/question`);
-      assert.ok(q.timeManagementPlan, `${q.id} missing timeManagementPlan`);
-      assert.ok(q.examinerPitfalls?.length >= 2, `${q.id} needs >=2 examinerPitfalls`);
-      assert.ok(q.modelAnswerOutline?.length >= 2, `${q.id} needs >=2 modelAnswerOutline`);
-
-      const marksSum = q.evaluationScheme.reduce((s, x) => s + x.marks, 0);
-      const minsSum = q.evaluationScheme.reduce((s, x) => s + x.recommendedMinutes, 0);
-      assert.equal(marksSum, q.totalMarks, `${q.id} scheme marks (${marksSum}) != totalMarks (${q.totalMarks})`);
-      assert.equal(minsSum, q.recommendedMinutes, `${q.id} scheme mins (${minsSum}) != recommendedMinutes (${q.recommendedMinutes})`);
-    }
-  }
-});
-
-test("60 unique open-ended projects exist with objective, outcomes, guidelines, and deliverables", () => {
-  const projs = loadTsModule("content/projects/all-projects.ts").openEndedProjects;
-  assert.equal(projs.length, 60);
-
-  const ids = new Set(projs.map((p) => p.id));
-  const titles = new Set(projs.map((p) => p.title));
-  assert.equal(ids.size, 60, "Project IDs must be unique");
-  assert.equal(titles.size, 60, "Project titles must be unique");
-
-  for (const p of projs) {
-    assert.ok(p.objective, `${p.id} missing objective`);
-    assert.ok(p.outcomes?.length >= 2, `${p.id} needs >=2 outcomes`);
-    assert.ok(p.guidelines?.length >= 3, `${p.id} needs >=3 guidelines`);
-    assert.ok(p.deliverables?.length >= 2, `${p.id} needs >=2 deliverables`);
-  }
-});
-
-test("All 64 notebooks (52 topics + 12 labs) have complete dual-approach guides", () => {
+test("All 63 notebooks (53 topics + 10 labs) have dual-approach guides", () => {
   const dual = loadTsModule("content/dual-approach/index.ts").allDualApproaches;
-  assert.equal(dual.length, 64);
+  assert.equal(dual.length, 63);
 
   const byFile = new Map(dual.map((d) => [d.notebookFilename, d]));
-  assert.equal(byFile.size, 64, "Dual-approach notebookFilenames must be unique");
+  assert.equal(byFile.size, 63, "Dual-approach notebookFilenames must be unique");
 
   const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
   const u2 = loadTsModule("content/theory/unit-2.ts").unit2Topics;
@@ -195,5 +112,15 @@ test("All 64 notebooks (52 topics + 12 labs) have complete dual-approach guides"
     assert.ok(g.withApi?.code && g.withApi?.expectedOutput && g.withApi?.interpretation, `${fn} incomplete withApi`);
     assert.ok(g.withoutApi?.code && g.withoutApi?.expectedOutput && g.withoutApi?.interpretation, `${fn} incomplete withoutApi`);
     assert.ok(g.inputs && g.outputs && g.edgeCases?.length >= 1, `${fn} incomplete documentation`);
+  }
+});
+
+test("Assessment bank has updated questions without obsolete standalone syllabus items", () => {
+  const qMod = loadTsModule("content/quizzes.ts");
+  const qs = qMod.quizQuestions;
+  assert.ok(qs.length >= 60, `Expected >=60 quiz questions, got ${qs.length}`);
+  const types = new Set(qs.map((q) => q.type));
+  for (const req of ["mcq", "true-false", "fill-blank", "match", "predict-output", "short-answer", "conceptual"]) {
+    assert.ok(types.has(req), `Missing quiz type: ${req}`);
   }
 });

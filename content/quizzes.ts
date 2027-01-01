@@ -1,7 +1,6 @@
 import type { QuizQuestion } from '@/types/nlp';
-import { unit3And4Quizzes } from './assessments/unit3-4-quizzes';
 
-const unit1And2Quizzes: QuizQuestion[] = [
+export const quizQuestions: QuizQuestion[] = [
   {
     "id": "u1-q01",
     "type": "mcq",
@@ -54,23 +53,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "hint": "Think about the method name that indicates untouched character data before tokenization."
   },
   {
-    "id": "u1-q04",
-    "type": "mcq",
-    "unitId": "unit-1",
-    "co": "CO1",
-    "bloomLevel": "Understand",
-    "prompt": "Why is the Brown Corpus particularly useful for stylistic and comparative NLP studies?",
-    "options": [
-      "It contains only modern social media posts annotated with emojis.",
-      "It consists solely of parallel English-to-French sentence pairs.",
-      "It replaces all vocabulary words with WordNet synset identifiers.",
-      "It organizes texts into distinct genres (such as news, fiction, and government), enabling cross-genre linguistic comparisons."
-    ],
-    "correctOptionIndex": 3,
-    "explanation": "Compiled in 1961 at Brown University, the Brown Corpus is the first major million-word electronic corpus organized into balanced genre categories (e.g., news, editorial, romance, science_fiction), making it ideal for comparing word usage across registers with ConditionalFreqDist.",
-    "hint": "Think about the argument you pass to brown.words(categories=...) in NLTK."
-  },
-  {
     "id": "u1-q05",
     "type": "true-false",
     "unitId": "unit-1",
@@ -91,22 +73,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "correctBoolean": true,
     "explanation": "True. A synset (\"synonym set\") groups together synonymous lemmas that share a specific word sense (for example, car.n.01 includes lemmas such as car, auto, automobile, machine, and motorcar).",
     "hint": "Expand the abbreviation \"synset\" to check what it groups together."
-  },
-  {
-    "id": "u1-q07",
-    "type": "fill-blank",
-    "unitId": "unit-1",
-    "co": "CO1",
-    "bloomLevel": "Remember",
-    "prompt": "Which NLTK class pairs each condition (such as a Brown Corpus genre or inaugural address year) with its own frequency distribution of events?",
-    "acceptableAnswers": [
-      "ConditionalFreqDist",
-      "nltk.ConditionalFreqDist",
-      "CFD",
-      "conditional frequency distribution"
-    ],
-    "explanation": "nltk.ConditionalFreqDist (often abbreviated CFD) maps each condition key to a separate FreqDist object, allowing clean cross-genre or cross-time comparisons such as modal verb counts across Brown Corpus categories.",
-    "hint": "It extends FreqDist by adding a condition dimension (e.g., (genre, word) pairs)."
   },
   {
     "id": "u1-q08",
@@ -229,23 +195,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "hint": "Look for the regex anchor that marks the boundary between a word character and a non-word character."
   },
   {
-    "id": "u1-q14",
-    "type": "mcq",
-    "unitId": "unit-1",
-    "co": "CO2",
-    "bloomLevel": "Understand",
-    "prompt": "Which statement accurately describes how Python 3 handles Unicode strings and UTF-8 bytes when reading text from disk or the web?",
-    "options": [
-      "A Python 3 str object stores raw UTF-8 encoded bytes, and bytes stores abstract Unicode characters.",
-      "UTF-8 uses a fixed 4 bytes for every character, including plain English ASCII letters.",
-      "A Python 3 str represents abstract Unicode code points; .encode(\"utf-8\") converts str to variable-length bytes (1–4 bytes per character), and .decode(\"utf-8\") converts bytes back to str.",
-      "ASCII and UTF-8 produce completely different byte sequences for basic English letters A–Z."
-    ],
-    "correctOptionIndex": 2,
-    "explanation": "In Python 3, str is a sequence of Unicode code points and bytes is raw binary data. UTF-8 encodes ASCII characters in 1 byte (backward compatible with ASCII) and other scripts/emojis in 2 to 4 bytes.",
-    "hint": "Remember the rule: encode goes from text (str) to bytes; decode goes from bytes back to text (str)."
-  },
-  {
     "id": "u1-q15",
     "type": "mcq",
     "unitId": "unit-1",
@@ -336,23 +285,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "hint": "Consider what happens when a word appears after a tag it never followed in the training set."
   },
   {
-    "id": "u2-q03",
-    "type": "mcq",
-    "unitId": "unit-2",
-    "co": "CO4",
-    "bloomLevel": "Analyze",
-    "prompt": "What key design principle distinguishes Brill (transformation-based) tagging from purely probabilistic N-gram tagging?",
-    "options": [
-      "Brill tagging skips initial tagging completely and assigns random labels until convergence.",
-      "Brill tagging relies exclusively on hand-written regular expressions and cannot learn from a corpus.",
-      "Brill tagging removes every unknown word from the input sentence before evaluating accuracy.",
-      "Brill tagging starts with an initial tag assignment and iteratively learns an ordered sequence of human-readable error-correction rules from training data."
-    ],
-    "correctOptionIndex": 3,
-    "explanation": "Transformation-based learning (TBL), popularized by Eric Brill, initializes tokens with a simple tagger (like UnigramTagger), compares predictions against gold tags, and greedily learns compact rules such as \"change NN to VB if the previous tag is TO\" to minimize remaining errors.",
-    "hint": "Think of a proofreader applying ordered \"replace tag X with tag Y when...\" fixes."
-  },
-  {
     "id": "u2-q04",
     "type": "mcq",
     "unitId": "unit-2",
@@ -403,23 +335,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     ],
     "explanation": "NLTK sequential taggers accept backoff=<another_tagger>, forming a fallback chain (e.g., Trigram -> Bigram -> Unigram -> Regexp -> Default) so coverage stays near 100%.",
     "hint": "It is the exact term for falling back to a simpler model when a specific context is missing."
-  },
-  {
-    "id": "u2-q08",
-    "type": "fill-blank",
-    "unitId": "unit-2",
-    "co": "CO4",
-    "bloomLevel": "Remember",
-    "prompt": "The classic transformation-based POS tagger introduced by Eric Brill, which learns ordered error-correction rules from annotated data, is commonly called the ______ tagger.",
-    "acceptableAnswers": [
-      "Brill",
-      "Brill tagger",
-      "TBL",
-      "transformation-based learning",
-      "transformation-based"
-    ],
-    "explanation": "The Brill tagger is the landmark implementation of Transformation-Based Learning (TBL) for POS tagging, producing compact, interpretable correction rules.",
-    "hint": "It is named directly after its creator, Eric ____."
   },
   {
     "id": "u2-q09",
@@ -547,23 +462,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "hint": "Think about how it simplifies the joint probability P(x1, x2, ..., xn | y) into a product of single-feature terms."
   },
   {
-    "id": "u2-q15",
-    "type": "mcq",
-    "unitId": "unit-2",
-    "co": "CO5",
-    "bloomLevel": "Analyze",
-    "prompt": "Which statement accurately contrasts a Maximum Entropy (MaxEnt) classifier with a Naive Bayes classifier?",
-    "options": [
-      "MaxEnt is a discriminative model that directly learns P(y | x) without assuming feature independence, whereas Naive Bayes is generative and models P(x, y) using conditional independence.",
-      "MaxEnt cannot accept binary word-presence features, whereas Naive Bayes requires continuous floating-point embeddings.",
-      "Naive Bayes is always slower to train than MaxEnt because Naive Bayes requires iterative numerical optimization.",
-      "MaxEnt assumes every feature is strictly independent given the label, whereas Naive Bayes jointly models arbitrary feature correlations."
-    ],
-    "correctOptionIndex": 0,
-    "explanation": "Naive Bayes is generative (modeling P(y) and P(x | y) with closed-form counting, assuming conditional independence), making it very fast to train. MaxEnt (multinomial logistic regression) is discriminative (directly optimizing P(y | x) via iterative optimization under feature-expectation constraints), naturally handling correlated features such as overlapping n-grams.",
-    "hint": "Recall the generative-versus-discriminative distinction and which model handles overlapping/correlated features better."
-  },
-  {
     "id": "u2-q16",
     "type": "mcq",
     "unitId": "unit-2",
@@ -638,34 +536,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "hint": "It is named after the French mathematician Pierre-Simon ______ (or called \"add-one\")."
   },
   {
-    "id": "u2-q21",
-    "type": "match",
-    "unitId": "unit-2",
-    "co": "CO5",
-    "bloomLevel": "Understand",
-    "prompt": "Match each text-classification concept with its accurate definition.",
-    "matchPairs": [
-      {
-        "left": "Precision",
-        "right": "Fraction of predicted positive documents that are genuinely positive: TP / (TP + FP)"
-      },
-      {
-        "left": "Recall",
-        "right": "Fraction of genuinely positive documents that the classifier successfully finds: TP / (TP + FN)"
-      },
-      {
-        "left": "Information Gain",
-        "right": "Reduction in class entropy achieved by partitioning training data on a chosen feature"
-      },
-      {
-        "left": "Maximum Entropy",
-        "right": "Discriminative principle selecting the most uniform distribution matching observed feature expectations"
-      }
-    ],
-    "explanation": "Precision penalizes false alarms (FP), recall penalizes missed positives (FN), information gain guides Decision Tree splits, and Maximum Entropy avoids unwarranted independence assumptions.",
-    "hint": "Distinguish denominator (TP + FP) for precision versus (TP + FN) for recall."
-  },
-  {
     "id": "u2-q22",
     "type": "predict-output",
     "unitId": "unit-2",
@@ -682,28 +552,6 @@ const unit1And2Quizzes: QuizQuestion[] = [
     "correctOptionIndex": 2,
     "explanation": "Comparing pairs index by index: (spam,spam)=TP, (ham,spam)=FP, (spam,spam)=TP, (spam,ham)=FN, (ham,ham)=TN, (spam,ham)=FN. So tp=2, fp=1, fn=2. The expression tp / (tp + fn) computes recall = 2 / (2 + 2) = 0.5 (note that precision would be 2 / 3 ≈ 0.67).",
     "hint": "Pair gold and pred element by element, and double-check whether tp / (tp + fn) is precision or recall."
-  },
-  {
-    "id": "u2-q23",
-    "type": "short-answer",
-    "unitId": "unit-2",
-    "co": "CO5",
-    "bloomLevel": "Evaluate",
-    "prompt": "Compare Decision Trees, Naive Bayes, and Maximum Entropy classifiers across (a) interpretability, (b) training speed, and (c) handling of correlated features.",
-    "sampleAnswer": "(a) Interpretability: Decision Trees are most intuitive (if-then rule paths), Naive Bayes is easy to inspect via informative feature likelihood ratios, and MaxEnt weights are interpretable per feature though harder to trace globally. (b) Training speed: Naive Bayes is fastest (single-pass counting); Decision Trees are moderate but slow with large vocabularies and can overfit without pruning; MaxEnt is slowest because it runs iterative numerical optimization. (c) Correlated features: Naive Bayes double-counts correlated evidence due to its independence assumption; MaxEnt handles correlated/overlapping features gracefully via joint feature weights; Decision Trees can split on one feature and ignore redundant ones, though deep trees fragment small datasets.",
-    "keywords": [
-      "interpretability",
-      "speed",
-      "correlated",
-      "independence",
-      "overfitting",
-      "iterative",
-      "Decision Tree",
-      "Naive Bayes",
-      "MaxEnt"
-    ],
-    "explanation": "No single classifier dominates every criterion: practitioners weigh training budget, data size, interpretability needs, and feature overlap when selecting among these three classical models.",
-    "hint": "Address all three dimensions explicitly for each of the three classifiers."
   },
   {
     "id": "u2-q24",
@@ -730,10 +578,469 @@ const unit1And2Quizzes: QuizQuestion[] = [
     ],
     "explanation": "A production-ready educational NLP design pairs sound classical modeling and rigorous evaluation with concrete fairness, privacy, transparency, and human-oversight safeguards.",
     "hint": "Make sure your metric choice reflects the cost of missing an urgent student ticket, and include concrete bias and privacy measures."
+  },
+  {
+    "id": "u3-q01",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Understand",
+    "prompt": "Which statement accurately distinguishes extractive summarization from abstractive summarization?",
+    "options": [
+      "Extractive summarization selects existing sentences verbatim; abstractive summarization generates newly phrased sentences.",
+      "Extractive summarization requires neural transformers; abstractive summarization only uses word counts.",
+      "Extractive summarization always invents new facts; abstractive never paraphrases.",
+      "There is no difference between the two approaches."
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "Extractive summarizers rank and copy source sentences verbatim, whereas abstractive models paraphrase and synthesize new sentences."
+  },
+  {
+    "id": "u3-q02",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Apply",
+    "prompt": "In a Document-Term Matrix X of shape (100, 5000), what do the rows and columns represent?",
+    "options": [
+      "100 vocabulary terms and 5000 documents",
+      "100 documents and 5000 vocabulary terms",
+      "100 latent topics and 5000 sentences",
+      "100 clusters and 5000 bigrams"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "In a Document-Term Matrix, rows correspond to documents (100) and columns correspond to vocabulary terms (5000)."
+  },
+  {
+    "id": "u3-q03",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Analyze",
+    "prompt": "In Singular Value Decomposition A = U Σ V^T applied to a TF-IDF matrix (Latent Semantic Analysis), what does Truncated SVD achieve?",
+    "options": [
+      "It increases matrix sparsity to 100%.",
+      "It projects documents and terms into a compact k-dimensional latent concept space.",
+      "It converts Python lists into HTML strings.",
+      "It sorts documents alphabetically."
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Keeping the top k singular values in Truncated SVD reduces dimensionality and captures latent semantic concepts."
+  },
+  {
+    "id": "u3-q04",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "Why does scikit-learn's LatentDirichletAllocation (LDA) expect CountVectorizer counts instead of TF-IDF floats?",
+    "options": [
+      "LDA is a probabilistic generative model over multinomial word counts.",
+      "CountVectorizer supports Unicode while TF-IDF does not.",
+      "TF-IDF matrices cannot be stored in memory.",
+      "LDA only accepts binary 0/1 values."
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "LDA models documents as mixtures of topics generating discrete word counts."
+  },
+  {
+    "id": "u3-q05",
+    "type": "true-false",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Understand",
+    "prompt": "True or False: Cosine similarity between two proportional vectors A = [1, 2, 0] and B = [3, 6, 0] is 1.0 even though their Euclidean distance is non-zero.",
+    "correctBoolean": true,
+    "explanation": "Cosine similarity depends only on the angle between vectors (0 degrees here, so cos = 1.0), whereas Euclidean distance depends on magnitude."
+  },
+  {
+    "id": "u3-q06",
+    "type": "true-false",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Remember",
+    "prompt": "True or False: In K-Means document clustering, Inertia always increases as the number of clusters K increases.",
+    "correctBoolean": false,
+    "explanation": "Inertia (within-cluster sum of squares) monotonically DECREASES as K increases, reaching 0 when K equals the number of documents."
+  },
+  {
+    "id": "u3-q07",
+    "type": "fill-blank",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Remember",
+    "prompt": "In Information Retrieval, the data structure that maps each vocabulary term to the list of document IDs containing it is called an ________ index.",
+    "acceptableAnswers": [
+      "inverted",
+      "inverted index"
+    ],
+    "explanation": "An inverted index maps terms to postings lists of document IDs for fast search lookup."
+  },
+  {
+    "id": "u3-q08",
+    "type": "match",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "Match each Unit 3 technique with its primary purpose:",
+    "matchPairs": [
+      {
+        "left": "TF-IDF",
+        "right": "Down-weight common words and boost discriminative terms"
+      },
+      {
+        "left": "SVD / LSA",
+        "right": "Low-rank matrix factorization into latent concepts"
+      },
+      {
+        "left": "LDA",
+        "right": "Discover soft document-topic and topic-word mixtures"
+      },
+      {
+        "left": "K-Means",
+        "right": "Partition documents into K non-overlapping clusters"
+      }
+    ],
+    "explanation": "Each algorithm plays a distinct role in representation, dimensionality reduction, topic discovery, and clustering."
+  },
+  {
+    "id": "u3-q09",
+    "type": "predict-output",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Apply",
+    "prompt": "What does the following Python snippet print?",
+    "codeSnippet": "a = set('nlp with python'.split())\nb = set('nlp in python'.split())\nprint(round(len(a & b) / len(a | b), 2))",
+    "acceptableAnswers": [
+      "0.5",
+      "0.50"
+    ],
+    "explanation": "Intersection = {'nlp', 'python'} (size 2); Union = {'nlp', 'with', 'in', 'python'} (size 4). Jaccard = 2/4 = 0.5."
+  },
+  {
+    "id": "u3-q11",
+    "type": "conceptual",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Evaluate",
+    "prompt": "Why is sublinear_tf=True (1 + log(tf)) often helpful in TF-IDF feature engineering for long documents?",
+    "sampleAnswer": "It dampens extreme word repetitions so a term appearing 50 times does not overpower a term appearing 5 times by 10x.",
+    "keywords": [
+      "dampen",
+      "log",
+      "frequency",
+      "repetition",
+      "scale"
+    ],
+    "explanation": "Sublinear TF scaling prevents bursty term repetitions from dominating similarity or classification."
+  },
+  {
+    "id": "u3-q12",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Apply",
+    "prompt": "Which metric evaluates clustering cohesion and separation in the range [-1, +1] without requiring ground-truth labels?",
+    "options": [
+      "ROUGE-1",
+      "Silhouette Score",
+      "Bleu Score",
+      "Perplexity"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Silhouette Score compares average intra-cluster distance to nearest-cluster distance, ranging from -1 to +1."
+  },
+  {
+    "id": "u4-q01",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "What is the key idea behind the Lesk algorithm for Word Sense Disambiguation?",
+    "options": [
+      "Training a deep neural network on 10 million tweets",
+      "Selecting the WordNet synset whose gloss (definition + examples) has maximum word overlap with the sentence context",
+      "Choosing the shortest word in the sentence",
+      "Translating the sentence into Hindi first"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Lesk compares the surrounding context words against each candidate synset's dictionary gloss and picks the highest overlap."
+  },
+  {
+    "id": "u4-q02",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO6",
+    "bloomLevel": "Apply",
+    "prompt": "In NLTK's VADER SentimentIntensityAnalyzer, what compound score range classifies a review as Positive?",
+    "options": [
+      "compound <= -0.05",
+      "compound == 0.0",
+      "compound >= 0.05",
+      "compound > 1.5"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Standard VADER thresholds are: Positive (>= 0.05), Negative (<= -0.05), and Neutral (-0.05 < compound < 0.05)."
+  },
+  {
+    "id": "u4-q03",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Remember",
+    "prompt": "In WordNet, what is a 'synset'?",
+    "options": [
+      "A syntax parse tree",
+      "A set of cognitive synonyms expressing a distinct concept",
+      "A Python set of stopwords",
+      "A sentiment score dictionary"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "A synset (synonym set) groups synonymous lemmas sharing one specific meaning."
+  },
+  {
+    "id": "u4-q04",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Analyze",
+    "prompt": "Why do 'Alice wrote the code' (active) and 'The code was written by Alice' (passive) map to the same Semantic Role representation?",
+    "options": [
+      "Because both describe the same event with Agent=Alice and Theme=code.",
+      "Because passive voice removes all nouns.",
+      "Because POS tags are identical in both sentences.",
+      "Because VADER scores both as Neutral."
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "Semantic roles (Agent, Action, Theme) capture underlying meaning invariance across active/passive syntactic transformations."
+  },
+  {
+    "id": "u4-q05",
+    "type": "true-false",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "True or False: Homonyms like 'river bank' and 'commercial bank' share the exact same spelling but have unrelated meanings.",
+    "correctBoolean": true,
+    "explanation": "Homonyms share spelling/pronunciation with unrelated meanings, whereas polysemy involves related senses."
+  },
+  {
+    "id": "u4-q06",
+    "type": "true-false",
+    "unitId": "unit-4",
+    "co": "CO6",
+    "bloomLevel": "Analyze",
+    "prompt": "True or False: Lexicon-based sentiment analyzers like VADER effortlessly detect subtle sarcasm without any context.",
+    "correctBoolean": false,
+    "explanation": "Sarcasm ('Oh great, my laptop crashed!') often uses positive lexicon words in negative contexts, fooling lexicon-based scorers."
+  },
+  {
+    "id": "u4-q07",
+    "type": "fill-blank",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Remember",
+    "prompt": "In Named Entity Recognition (NER), a curated list of known city, country, or organization names is called a ________.",
+    "acceptableAnswers": [
+      "gazetteer",
+      "gazetteers"
+    ],
+    "explanation": "A gazetteer is a dictionary of known entity names used in rule-based and hybrid NER."
+  },
+  {
+    "id": "u4-q08",
+    "type": "match",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "Match each semantic/NER concept with its example:",
+    "matchPairs": [
+      {
+        "left": "Hypernym of 'dog'",
+        "right": "canine / animal"
+      },
+      {
+        "left": "Meronym of 'car'",
+        "right": "wheel / engine"
+      },
+      {
+        "left": "NER MONEY entity",
+        "right": "$2.5 million"
+      },
+      {
+        "left": "NER GPE/LOCATION entity",
+        "right": "Bengaluru"
+      }
+    ],
+    "explanation": "Hypernyms are IS-A parents, meronyms are PART-OF components, and NER types categorize real-world mentions."
+  },
+  {
+    "id": "u4-q09",
+    "type": "predict-output",
+    "unitId": "unit-4",
+    "co": "CO6",
+    "bloomLevel": "Apply",
+    "prompt": "What sentiment label does VADER assign if sia.polarity_scores(text)['compound'] returns -0.62?",
+    "acceptableAnswers": [
+      "Negative",
+      "negative"
+    ],
+    "explanation": "Since -0.62 <= -0.05, the standard VADER classification is Negative."
+  },
+  {
+    "id": "u4-q10",
+    "type": "short-answer",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Analyze",
+    "prompt": "Explain one key limitation of the basic Lesk WSD algorithm and how Extended Lesk addresses it.",
+    "sampleAnswer": "WordNet glosses are short, causing zero word overlap when context uses synonyms. Extended Lesk includes definitions of hypernyms/hyponyms and examples to enrich overlap.",
+    "keywords": [
+      "gloss",
+      "short",
+      "overlap",
+      "hypernym",
+      "synonym"
+    ],
+    "explanation": "Expanding glosses with related synset definitions reduces vocabulary mismatch."
+  },
+  {
+    "id": "u4-q11",
+    "type": "conceptual",
+    "unitId": "unit-4",
+    "co": "CO6",
+    "bloomLevel": "Evaluate",
+    "prompt": "Compare when you would deploy VADER versus a supervised TF-IDF + Naive Bayes classifier for sentiment analysis.",
+    "sampleAnswer": "Use VADER for fast zero-shot sentiment on general reviews/social media; train supervised ML when labeled domain data exists and domain-specific phrasing ('long battery life' vs 'long queue') matters.",
+    "keywords": [
+      "zero-shot",
+      "labeled",
+      "domain",
+      "training",
+      "lexicon"
+    ],
+    "explanation": "Lexicon models need no labels; supervised ML adapts to domain-specific polarity."
+  },
+  {
+    "id": "u4-q12",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Apply",
+    "prompt": "In NLTK WordNet, which method returns the nearest shared ancestor of two synsets (e.g., dog.n.01 and cat.n.01)?",
+    "options": [
+      "lowest_common_hypernyms()",
+      "part_meronyms()",
+      "antonyms()",
+      "lesk()"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "lowest_common_hypernyms() finds the deepest shared hypernym in the WordNet taxonomy."
+  },
+  {
+    "id": "u3-new-01",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Understand",
+    "prompt": "Which matrix factorization technique underlies Latent Semantic Indexing (LSI) to uncover hidden concepts in a TF-IDF matrix?",
+    "options": [
+      "QR Decomposition",
+      "Truncated Singular Value Decomposition (SVD)",
+      "Cholesky Factorization",
+      "LU Decomposition"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "LSI applies truncated SVD (A ≈ U_k Σ_k V_k^T) to project sparse term-document counts into a compact k-dimensional latent concept space."
+  },
+  {
+    "id": "u3-new-02",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Apply",
+    "prompt": "In Gensim's Latent Dirichlet Allocation (LDA) workflow, what must be passed to `LdaModel` as the `corpus` argument?",
+    "options": [
+      "Raw string sentences",
+      "Bag-of-Words vectors created with `doc2bow`",
+      "One-hot encoded characters",
+      "POS-tagged parse trees"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Gensim LDA operates on integer count tuples generated via `dictionary.doc2bow(tokens)` for each preprocessed document."
+  },
+  {
+    "id": "u3-new-03",
+    "type": "mcq",
+    "unitId": "unit-3",
+    "co": "CO5",
+    "bloomLevel": "Analyze",
+    "prompt": "In TextRank extractive summarization, why is the diagonal of the sentence cosine similarity matrix set to 0?",
+    "options": [
+      "To reduce memory usage",
+      "To prevent sentences from voting for themselves (self-loops)",
+      "To delete short sentences",
+      "To invert document frequency"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Self-loops artificially inflate every sentence's score regardless of its relevance to other sentences."
+  },
+  {
+    "id": "u3-new-04",
+    "type": "true-false",
+    "unitId": "unit-3",
+    "co": "CO4",
+    "bloomLevel": "Understand",
+    "prompt": "Ward's agglomerative hierarchical clustering merges the pair of clusters that minimizes the increase in total within-cluster variance.",
+    "correctBoolean": true,
+    "explanation": "True. Ward's linkage minimizes ΔESS (added Error Sum of Squares) at each bottom-up merge step."
+  },
+  {
+    "id": "u4-new-01",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "Which lexical relationship represents a PART-OF link, such as 'wheel' relating to 'car'?",
+    "options": [
+      "Hyponym",
+      "Hypernym",
+      "Meronym",
+      "Homograph"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "A meronym denotes a part/component of a whole; the whole ('car') is the holonym."
+  },
+  {
+    "id": "u4-new-02",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO5",
+    "bloomLevel": "Understand",
+    "prompt": "Words like 'lead' (metal /lɛd/) and 'lead' (to guide /liːd/) that share identical spelling but differ in pronunciation and meaning are called:",
+    "options": [
+      "Synonyms",
+      "Antonyms",
+      "Homographs",
+      "Holonyms"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Homographs share spelling regardless of pronunciation, whereas homonyms share both spelling and pronunciation with unrelated meanings."
+  },
+  {
+    "id": "u4-new-03",
+    "type": "mcq",
+    "unitId": "unit-4",
+    "co": "CO6",
+    "bloomLevel": "Evaluate",
+    "prompt": "Under standard NLTK VADER thresholds for IMDb movie reviews, a review with compound score = −0.42 is classified as:",
+    "options": [
+      "Positive",
+      "Neutral",
+      "Negative",
+      "Ambiguous"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Standard VADER rules assign Positive for compound ≥ +0.05, Negative for compound ≤ −0.05, and Neutral in between."
   }
-];
-
-export const quizQuestions: QuizQuestion[] = [
-  ...unit1And2Quizzes,
-  ...unit3And4Quizzes,
 ];

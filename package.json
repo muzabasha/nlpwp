@@ -2,7 +2,7 @@
   "name": "nlp-learning-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "Static experiential learning web application for Natural Language Processing (B22EHS522)",
+  "description": "Static experiential learning web application for Natural Language Processing (B24EA0602 / B24EA0604)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

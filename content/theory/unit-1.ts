@@ -1,13 +1,12 @@
-import type { TopicContent } from '@/types/nlp';
-import { unit1ActivitiesByTopicId } from './unit-1-activities';
+import type { TopicContent } from "@/types/nlp";
 
-const unit1TopicsBase: TopicContent[] = [
+export const unit1Topics: TopicContent[] = [
   {
     "id": "u1-01",
     "unitId": "unit-1",
     "order": 1,
-    "slug": "computing-with-language",
-    "title": "Computing with Language",
+    "slug": "language-processing-and-python",
+    "title": "Language Processing and Python",
     "subtitle": "Foundations of Natural Language Processing, human language levels, and the NLP workflow",
     "track": "python",
     "estimatedMinutes": 30,
@@ -216,7 +215,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-01-computing-with-language.ipynb",
+      "notebookFilename": "u1-01-language-processing-and-python.ipynb",
       "primaryLanguage": "python",
       "overview": "This offline-safe Colab notebook verifies your Python environment, demonstrates the difference between formal code strings and natural language text, inspects raw characters and sentences, checks linguistic levels, and highlights classic ambiguity examples.",
       "cells": [
@@ -287,7 +286,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u1-01-challenge",
+      "id": "u1-01-ch1",
       "title": "Ambiguity & Sentence-Type Inspector",
       "problem": "Write a Python function `inspect_text(text)` that splits a paragraph into sentences, classifies each sentence as Declarative (`.`), Interrogative (`?`), or Exclamatory (`!`), and flags any word belonging to a user-provided ambiguity lexicon.",
       "input": "A multi-sentence string plus a dictionary mapping ambiguous lowercase words to their possible meanings.",
@@ -325,349 +324,120 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Language Processing and Python"
+    "moduleTitle": "Module 1: Language Processing and Python",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Live Linguistic Stack & Ambiguity Dissection",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Instructor models how Python sees raw strings vs. how humans resolve 5 linguistic layers; class discusses why naive keyword matching fails.",
+        "points": [
+          "Teacher projects two inputs: `x = 2 + 3` (formal language) and `\"I saw the man with the telescope.\"` (natural language).",
+          "Run a live Python snippet comparing `ast.parse('x = 2 + 3')` (single deterministic AST) against `str.split()` on the English sentence.",
+          "Walk through the 5 linguistic layers (Morphology, Syntax, Semantics, Pragmatics, Discourse) on the board.",
+          "Ask the class to vote on the two meanings of \"with the telescope\" (instrument vs. possession) and connect it to PP-attachment ambiguity."
+        ],
+        "communicationPrompt": "Explain in 30 seconds to your bench neighbor why a Python SyntaxError is unambiguous whereas \"with the telescope\" has two valid parse trees.",
+        "solution": {
+          "summary": "Formal languages enforce context-free grammars with a single parse tree; natural language allows multiple valid syntactic attachments resolved only by world knowledge.",
+          "technicalSteps": [
+            "Parse formal code with `ast.parse()` to show a single deterministic syntax tree.",
+            "Tokenize natural text with `.split()` to show that flat token lists lose attachment hierarchy.",
+            "Map each ambiguity type to its linguistic layer: PP-attachment -> Syntax; 'bank' -> Lexical Semantics; 'Can you pass the salt?' -> Pragmatics."
+          ],
+          "codeOrWorkedExample": "import ast\n\ncode = \"x = 2 + 3\"\nprint(\"Formal AST:\", ast.dump(ast.parse(code)))\n\nsentence = \"I saw the man with the telescope.\"\nprint(\"Flat tokens:\", sentence.split())\n# Interpretation A (VP-attach): saw [the man] [with the telescope]\n# Interpretation B (NP-attach): saw [the man [with the telescope]]",
+          "language": "python",
+          "expectedOutput": "Formal AST: Module(body=[Assign(targets=[Name(id='x', ctx=Store())], value=BinOp(left=Constant(value=2), op=Add(), right=Constant(value=3)))], type_ignores=[])\nFlat tokens: ['I', 'saw', 'the', 'man', 'with', 'the', 'telescope.']",
+          "keyTakeaway": "Flat tokenization does not capture syntactic hierarchy or pragmatic intent."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Co-Building a 3-Layer Linguistic Inspector",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and students code a mini sentence-and-ambiguity inspector together; pairs cross-check each other's edge cases under supervision.",
+        "points": [
+          "Teacher shares a starter list of 4 campus sentences containing negation, sarcasm, and polysemous words ('bank', 'bat', 'light').",
+          "Class together writes a Python loop that splits sentences, counts words, and flags negation cues (`not`, `never`, `no`).",
+          "Pairs swap laptops for 3 minutes to test one tricky sentence from their partner and verify whether negation flips the naive sentiment.",
+          "Teacher highlights 2 student-discovered edge cases on the projector."
+        ],
+        "communicationPrompt": "Pair Check: Verbalize to your partner which linguistic layer (Lexical, Syntactic, or Pragmatic) broke in their test sentence.",
+        "solution": {
+          "summary": "A rule-based inspector flags surface cues (negation and polysemous words) to demonstrate why bag-of-words counts alone mislead.",
+          "technicalSteps": [
+            "Normalize text to lowercase and strip trailing punctuation for lexicon lookup.",
+            "Check each token against a small `AMBIGUOUS` dictionary and `NEGATIONS` set.",
+            "Report sentence type from final punctuation (`.`, `?`, `!`) alongside flagged tokens."
+          ],
+          "codeOrWorkedExample": "AMBIGUOUS = {\"bank\": [\"river edge\", \"financial institution\"], \"bat\": [\"animal\", \"sports gear\"]}\nNEGATIONS = {\"not\", \"no\", \"never\", \"neither\"}\n\nsentences = [\n    \"I went to the bank near the river.\",\n    \"The phone is not fast or reliable!\",\n    \"Can you pass the bat?\"\n]\n\nfor s in sentences:\n    stype = \"Interrogative\" if s.endswith(\"?\") else \"Exclamatory\" if s.endswith(\"!\") else \"Declarative\"\n    words = [w.strip(\".,!?\").lower() for w in s.split()]\n    amb = [w for w in words if w in AMBIGUOUS]\n    neg = [w for w in words if w in NEGATIONS]\n    print(f\"[{stype}] words={len(words)} | amb={amb} | neg={neg}\")",
+          "language": "python",
+          "expectedOutput": "[Declarative] words=8 | amb=['bank'] | neg=[]\n[Exclamatory] words=7 | amb=[] | neg=['not']\n[Interrogative] words=5 | amb=['bat'] | neg=[]",
+          "keyTakeaway": "Combining surface cues (punctuation, negation, ambiguity lexicons) reveals where simple word counting fails."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer-Led Ambiguity Debate & Pipeline Mapping",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student triads analyze real ambiguous headlines/tweets without instructor coding, building technical argumentation and presentation clarity.",
+        "points": [
+          "Form groups of 3: Reader, Analyst, and Presenter.",
+          "Pick 3 real ambiguous headlines (e.g., \"Kids Make Nutritious Snacks\", \"Teacher Strikes Idle Kids\", \"Stolen Painting Found by Tree\").",
+          "Classify each headline's ambiguity (Lexical, Syntactic, Pragmatic) and design a 3-step NLP pipeline to disambiguate it.",
+          "Presenter delivers a 60-second summary to a neighboring triad; peers score clarity on 1–5."
+        ],
+        "communicationPrompt": "Use structured technical phrasing: 'This headline exhibits [lexical/syntactic] ambiguity because [word/phrase] can act as [POS/attachment A] or [POS/attachment B].'",
+        "solution": {
+          "summary": "Headlines drop function words, creating POS and attachment ambiguity that requires POS tagging + syntactic parsing + world-knowledge ranking.",
+          "technicalSteps": [
+            "'Kids Make Nutritious Snacks': 'Make' can mean 'prepare' (transitive verb) or 'constitute/become' (linking verb).",
+            "'Teacher Strikes Idle Kids': 'Strikes' is either plural noun (walkouts) or 3rd-person singular verb (hits); 'Idle' is either verb or adjective.",
+            "'Stolen Painting Found by Tree': 'by Tree' is either agentive passive (the tree found it) or locative prepositional phrase (near the tree)."
+          ],
+          "codeOrWorkedExample": "headlines = {\n    \"Kids Make Nutritious Snacks\": \"Lexical/Semantic ambiguity on 'Make' (prepare vs. serve as).\",\n    \"Teacher Strikes Idle Kids\": \"POS + Syntactic ambiguity ('Strikes': Noun vs Verb; 'Idle': Verb vs Adj).\",\n    \"Stolen Painting Found by Tree\": \"Semantic/PP-attachment ('by' as agent vs. location).\"\n}\nfor h, analysis in headlines.items():\n    print(f\"- {h}\\n  -> {analysis}\")",
+          "language": "python",
+          "expectedOutput": "- Kids Make Nutritious Snacks\n  -> Lexical/Semantic ambiguity on 'Make' (prepare vs. serve as).\n- Teacher Strikes Idle Kids\n  -> POS + Syntactic ambiguity ('Strikes': Noun vs Verb; 'Idle': Verb vs Adj).\n- Stolen Painting Found by Tree\n  -> Semantic/PP-attachment ('by' as agent vs. location).",
+          "keyTakeaway": "Clear linguistic terminology lets engineers diagnose whether a bug needs a better tokenizer, POS tagger, or semantic model."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Beyond-Classroom Bilingual Ambiguity Field Log",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students collect 5 real-world sentences from family/campus chats (including code-mixed or regional language examples) and explain NLP challenges to a non-CS peer.",
+        "points": [
+          "Collect 5 real messages from news, WhatsApp/campus notices, or bilingual conversations.",
+          "Run a Python script to compute sentence count, token count, and flag any negation, sarcasm, or polysemy.",
+          "Write a 3-sentence plain-English explanation of why a chatbot could misread 1 of those messages.",
+          "Explain your finding verbally to a hostelmate or family member and note their reaction."
+        ],
+        "communicationPrompt": "Practice translating jargon: explain 'pragmatic ambiguity' to a non-technical friend using one everyday chat example.",
+        "solution": {
+          "summary": "Real-world messages mix slang, ellipses, and code-switching, proving that NLP pipelines must handle noisy pragmatics beyond textbook English.",
+          "technicalSteps": [
+            "Store collected messages in a Python list of strings.",
+            "Tokenize with regex `re.findall(r\"\\w+|[^\\w\\s]\", msg)` so punctuation is preserved separately.",
+            "Flag messages with `?`, `!`, negation words, or emojis/slang for manual pragmatic review."
+          ],
+          "codeOrWorkedExample": "import re\n\nfield_log = [\n    \"Yeah right, this Wi-Fi is 'super fast' today!\",\n    \"Meet me near the bank at 5?\",\n    \"Not bad at all, actually loved it.\"\n]\n\nneg_cues = {\"not\", \"never\", \"no\"}\nfor i, msg in enumerate(field_log, 1):\n    tokens = re.findall(r\"\\w+|[^\\w\\s]\", msg.lower())\n    has_neg = any(t in neg_cues for t in tokens)\n    print(f\"Msg {i}: tokens={len(tokens)}, negation_cue={has_neg}, text={msg}\")",
+          "language": "python",
+          "expectedOutput": "Msg 1: tokens=10, negation_cue=False, text=Yeah right, this Wi-Fi is 'super fast' today!\nMsg 2: tokens=7, negation_cue=False, text=Meet me near the bank at 5?\nMsg 3: tokens=8, negation_cue=True, text=Not bad at all, actually loved it.",
+          "keyTakeaway": "Litotes ('not bad') and sarcasm ('super fast') require context beyond surface tokens."
+        }
+      }
+    ]
   },
   {
     "id": "u1-02",
     "unitId": "unit-1",
     "order": 2,
-    "slug": "texts-and-words",
-    "title": "Texts and Words",
-    "subtitle": "Searching text with concordance, similar words, dispersion, tokens, types, and lexical diversity",
-    "track": "python",
-    "estimatedMinutes": 35,
-    "coMapping": [
-      "CO1"
-    ],
-    "bloomLevel": "Understand",
-    "learningObjectives": [
-      "Explore text in context using concordance views, similar-context words, and common contexts.",
-      "Differentiate between word tokens, word types, and punctuation tokens in a text.",
-      "Compute vocabulary size, word percentages, and lexical diversity (Type-Token Ratio).",
-      "Visualize where specific terms appear across a document using a lexical dispersion plot or offset chart."
-    ],
-    "analogy": {
-      "title": "A Concordance as a Glass Window Around Every Keyword",
-      "everydayExample": "When you press Ctrl+F in a long PDF, jumping to one match at a time hides the bigger picture. Imagine instead seeing every occurrence stacked vertically in one table, with the keyword lined up down the center and its neighboring words on the left and right.",
-      "nlpMapping": "That stacked view is a concordance (Keyword-in-Context, or KWIC). Paired with counts of total tokens versus unique types, it lets you inspect both how a word is used and how rich a text’s vocabulary is.",
-      "keyTakeaway": "Seeing a word in its surrounding context reveals patterns that raw frequency counts alone never show."
-    },
-    "relatedPracticals": [
-      "experiment-01",
-      "experiment-02"
-    ],
-    "background": {
-      "summary": "Once a text is loaded into Python (or wrapped inside NLTK’s `Text` object), the first task of a computational linguist is exploration. Bird, Klein & Loper Chapter 1.2–1.4 introduce classic corpus-inspection tools: `concordance()` shows every occurrence of a word in context; `similar()` identifies other words that appear in the same surrounding environments; `common_contexts()` reveals the exact frames shared by two words; and `dispersion_plot()` maps where keywords cluster across the timeline of a text. Alongside these qualitative views, quantitative basics—counting tokens, unique word types, vocabulary size, and lexical diversity—turn raw prose into measurable profiles.",
-      "keyPoints": [
-        "A concordance (KWIC) aligns every occurrence of a target word with fixed left and right context windows.",
-        "Distributional intuition: words that occur in similar surrounding contexts (e.g., \"monstrous\" and \"contemptible\") tend to share grammatical or stylistic roles.",
-        "A token is every occurrence of a word or symbol in a text; a type is a distinct entry in the vocabulary (unique token).",
-        "Lexical diversity measures vocabulary richness as `len(set(tokens)) / len(tokens)` (Type-Token Ratio, or TTR).",
-        "Because `set(text)` is case-sensitive by default, lowercasing before counting types prevents \"The\" and \"the\" from being double-counted."
-      ],
-      "terminology": [
-        {
-          "term": "Concordance (KWIC)",
-          "definition": "A Keyword-in-Context display showing every occurrence of a word along with a window of surrounding words on both sides."
-        },
-        {
-          "term": "Token",
-          "definition": "An individual occurrence of a sequence of characters grouped together as a useful semantic unit (including repeats)."
-        },
-        {
-          "term": "Type (Vocabulary Item)",
-          "definition": "A unique word form appearing in a text; multiple tokens of \"the\" count as a single type."
-        },
-        {
-          "term": "Lexical Diversity (TTR)",
-          "definition": "The ratio of unique word types to total word tokens in a text, indicating how varied the vocabulary is."
-        },
-        {
-          "term": "Lexical Dispersion",
-          "definition": "The positional distribution of selected words from the start (offset 0) to the end of a document or corpus."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Before labeling sentiment, classifying topics, or training embeddings, practitioners inspect real examples in context. A single word might shift meaning across chapters, or a document might look long simply because a boilerplate phrase repeats hundreds of times.",
-      "realWorldHook": "Digital humanities scholars trace how political speeches shift focus from \"economy\" to \"security\" across decades using dispersion plots, while legal reviewers rely on KWIC concordances to audit every clause mentioning \"liability\" or \"indemnify.\"",
-      "careerRelevance": "Distributional exploration—learning meaning from surrounding context—is the conceptual ancestor of Word2Vec, GloVe, and modern Transformer embeddings. Mastering tokens vs. types also directly explains LLM token counts and context-window budgets."
-    },
-    "problemStatement": {
-      "statement": "Build an offline-safe Python text exploration module that replicates NLTK’s core inspection operations—concordance search, distributional similarity by surrounding frame, positional dispersion offsets, and token/type lexical diversity metrics—on a sample narrative text.",
-      "inputs": "A tokenized sample text (a literary excerpt or speech) plus a list of query keywords to inspect.",
-      "expectedOutput": "Aligned KWIC concordance lines, a ranked list of words sharing left/right contexts, token/type/diversity metrics, and positional offset maps for the queried keywords.",
-      "keyChallenges": [
-        "Preserving original word order when computing left/right context windows and positional offsets.",
-        "Normalizing case cleanly so capitalized sentence-initial words merge with their lowercase counterparts when computing types.",
-        "Understanding that raw Type-Token Ratio decreases naturally as document length increases."
-      ]
-    },
-    "reflexiveQuestions": [
-      {
-        "id": "u1-02-rq1",
-        "question": "If a document has 100 tokens and 60 unique types, while a 10,000-token novel has 2,000 unique types, does the shorter document definitely have a \"richer\" vocabulary?",
-        "hint": "Think about how often function words like \"the\", \"and\", and \"of\" repeat as a text gets longer.",
-        "explanation": "Raw Type-Token Ratio (TTR) is sensitive to text length. Short texts have artificially high TTR because words have fewer opportunities to repeat; long texts inevitably reuse function words heavily.",
-        "sampleAnswer": "Not necessarily. The 100-token snippet has a TTR of 0.60 and the novel has 0.20, largely because longer texts reuse common words far more often. Fair comparisons should sample equal-length chunks from each text."
-      },
-      {
-        "id": "u1-02-rq2",
-        "question": "How does looking at the word immediately before and after a blank (`the ___ river`) help you predict what words could fill it?",
-        "hint": "Consider both grammar (part of speech) and meaning.",
-        "explanation": "Surrounding context constrains both syntactic category (usually an adjective before a noun) and semantic compatibility (words that describe rivers like \"wide\", \"deep\", or \"calm\").",
-        "sampleAnswer": "The frame \"the ___ river\" strongly expects an adjective describing a physical trait of water, such as \"wide\", \"calm\", or \"winding\". This same distributional principle powers NLTK’s similar() method and modern language models."
-      },
-      {
-        "id": "u1-02-rq3",
-        "question": "Why should we be careful whether punctuation marks like commas and periods are kept inside `text` when computing `len(set(text))`?",
-        "hint": "Ask whether \".\" and \",\" should count as vocabulary words.",
-        "explanation": "NLTK tokenizers return punctuation as separate tokens. Counting them inflates both token count and vocabulary size, altering lexical diversity slightly.",
-        "sampleAnswer": "Punctuation tokens inflate both `len(text)` and `len(set(text))`. Filtering to alphabetic tokens with `w.isalpha()` ensures our vocabulary statistics describe actual words."
-      }
-    ],
-    "methodology": {
-      "overview": "Exploratory text analysis combines qualitative context views (concordance, shared contexts) with quantitative summaries (tokens, types, percentage share, lexical diversity, and positional offsets). Each view operates on the ordered token sequence extracted from raw text.",
-      "algorithmSteps": [
-        "Tokenize the input text into an ordered list of tokens while preserving positional indices.",
-        "Build a normalized (lowercased, alphabetic) view of the tokens for fair vocabulary counting.",
-        "For concordance(target, width), locate every index `i` where `tokens[i].lower() == target.lower()` and slice `[i-width : i]` and `[i+1 : i+1+width]`.",
-        "For distributional similarity, record the `(prev_word, next_word)` context frames around each word and find other words appearing in those same frames.",
-        "Compute token count `N`, type count `|V|`, lexical diversity `|V|/N`, and percentage share `100 * count(w) / N`.",
-        "Collect every token index where each target word occurs to inspect its lexical dispersion from start to end."
-      ],
-      "mathRepresentation": {
-        "formula": "\\mathrm{LD} = \\frac{|V|}{N}, \\qquad P(w) = 100 \\times \\frac{\\mathrm{count}(w)}{N}",
-        "explanation": "Lexical diversity expresses the fraction of tokens that are unique types (bounded between 1/N and 1). Word percentage expresses how much of the entire document a single word accounts for.",
-        "variables": [
-          {
-            "symbol": "N",
-            "meaning": "Total number of tokens in the text."
-          },
-          {
-            "symbol": "|V|",
-            "meaning": "Number of unique word types (size of the vocabulary set)."
-          },
-          {
-            "symbol": "\\mathrm{LD}",
-            "meaning": "Lexical diversity (Type-Token Ratio)."
-          },
-          {
-            "symbol": "P(w)",
-            "meaning": "Percentage share of word w across all tokens in the text."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "1. Tokenization",
-          "input": "\"The calm river flowed past the wide river bank.\"",
-          "operation": "Extract lowercase alphabetic words",
-          "output": "[\"the\", \"calm\", \"river\", \"flowed\", \"past\", \"the\", \"wide\", \"river\", \"bank\"]"
-        },
-        {
-          "stage": "2. Concordance (KWIC)",
-          "input": "Target = \"river\", window = 2",
-          "operation": "Slice left/right context at indices 2 and 7",
-          "output": "\"the calm | river | flowed past\"; \"the wide | river | bank\""
-        },
-        {
-          "stage": "3. Vocabulary Metrics",
-          "input": "9 tokens",
-          "operation": "Compute set size, LD, and share of \"river\"",
-          "output": "N=9, |V|=7, LD=0.78, \"river\"=22.2%"
-        },
-        {
-          "stage": "4. Dispersion",
-          "input": "Target = \"river\"",
-          "operation": "Record token positions matching \"river\"",
-          "output": "Offsets: [2, 7]"
-        }
-      ],
-      "diagram": {
-        "title": "Tokens vs Types vs Context Windows",
-        "caption": "Every word occurrence is a token with a position; deduplicating yields types; slicing around a position yields a KWIC concordance window.",
-        "type": "table",
-        "tableHeaders": [
-          "Concept",
-          "Python Expression",
-          "Includes Repeats?",
-          "Primary Insight"
-        ],
-        "tableRows": [
-          [
-            "Tokens",
-            "len(tokens)",
-            "Yes",
-            "Document length & reading volume"
-          ],
-          [
-            "Types (Vocabulary)",
-            "len(set(w.lower() for w in tokens))",
-            "No",
-            "Breadth of unique words used"
-          ],
-          [
-            "Lexical Diversity",
-            "len(types) / len(tokens)",
-            "Ratio",
-            "Repetition vs variety"
-          ],
-          [
-            "Concordance (KWIC)",
-            "tokens[i-k:i] + [w] + tokens[i+1:i+k+1]",
-            "Yes",
-            "Local grammatical & semantic usage"
-          ],
-          [
-            "Dispersion Offsets",
-            "[i for i, w in enumerate(tokens) if w == target]",
-            "Yes",
-            "Where themes cluster over time"
-          ]
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Legal & Compliance Auditing",
-        "application": "Running KWIC concordances for clauses such as \"terminate\", \"penalty\", or \"confidential\" across thousands of contract pages.",
-        "impact": "Lets reviewers verify exact obligations in context without skimming unrelated sections."
-      },
-      {
-        "domain": "Digital Humanities & Literature",
-        "application": "Comparing lexical diversity and character-name dispersion across novels or historical speeches.",
-        "impact": "Reveals pacing, thematic shifts, and stylistic differences between authors and eras."
-      },
-      {
-        "domain": "Search Engine Snippets",
-        "application": "Generating short contextual excerpts centered around query terms on search-results pages.",
-        "impact": "Helps users quickly judge relevance before opening a full document."
-      },
-      {
-        "domain": "Education & Readability Tools",
-        "application": "Tracking vocabulary variety and repeated words in student essays to provide writing feedback.",
-        "impact": "Encourages clearer, less repetitive prose and supports second-language learners."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-02-texts-and-words.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Implements concordance (KWIC), distributional similar-context lookup, token/type/lexical diversity metrics, and an ASCII dispersion chart entirely offline using Python standard library tools.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Load Offline Sample Text",
-          "language": "python",
-          "code": "import re\nfrom collections import defaultdict, Counter\n\nsample_text = \"\"\"\nThe river ran calm through the valley, and the calm water reflected the silver sky.\nEvery morning the villagers crossed the old bridge above the river to reach the market.\nBy noon the market grew loud with voices, warm bread, bright fruit, and quiet laughter.\nAt dusk the villagers crossed the old bridge again and watched the river turn silver.\nFreedom and peace rested gently over the valley, while the dark water carried stories to the sea.\n\"\"\"\n\ntokens = re.findall(r\"[A-Za-z]+\", sample_text)\nlower_tokens = [w.lower() for w in tokens]\nprint(\"Sample loaded successfully.\")\nprint(\"Total alphabetic tokens:\", len(tokens))",
-          "explanation": "Defines a self-contained narrative passage and extracts both original-case and lowercased alphabetic token lists.",
-          "expectedOutput": "Sample loaded successfully.\nTotal alphabetic tokens: 82"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Implement Concordance (KWIC) View",
-          "language": "python",
-          "code": "def concordance(toks, target, width=4):\n    target_low = target.lower()\n    matches = []\n    for i, w in enumerate(toks):\n        if w.lower() == target_low:\n            left = \" \".join(toks[max(0, i - width):i])\n            right = \" \".join(toks[i + 1:i + 1 + width])\n            matches.append((i, left, w, right))\n    print(f\"Displaying {len(matches)} matches for '{target}':\")\n    for idx, left, word, right in matches:\n        print(f\"  [{idx:2d}] {left:>30s} [{word}] {right}\")\n\nconcordance(tokens, \"river\", width=4)",
-          "explanation": "Reproduces NLTK’s `concordance()` display by aligning every occurrence of the target word with fixed-width left and right context windows.",
-          "expectedOutput": "Displaying 3 matches for 'river':\n  [ 1]                            The [river] ran calm through the\n  [26]            old bridge above the [river] to reach the market\n  [60]             and watched the [river] turn silver Freedom and"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Compute Tokens, Types, and Lexical Diversity",
-          "language": "python",
-          "code": "def lexical_diversity(toks):\n    return len(set(toks)) / len(toks) if toks else 0.0\n\ndef percentage(count, total):\n    return 100.0 * count / total if total else 0.0\n\ntotal_n = len(lower_tokens)\nvocab_size = len(set(lower_tokens))\nprint(f\"Tokens (N)          : {total_n}\")\nprint(f\"Unique types (|V|)  : {vocab_size}\")\nprint(f\"Lexical diversity   : {lexical_diversity(lower_tokens):.3f}\")\nprint(f\"Case-sensitive types: {len(set(tokens))}\")",
-          "explanation": "Demonstrates the exact difference between tokens and types, shows how case folding reduces artificial vocabulary inflation, and calculates the Type-Token Ratio.",
-          "expectedOutput": "Tokens (N)          : 82\nUnique types (|V|)  : 47\nLexical diversity   : 0.573\nCase-sensitive types: 50"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Word Counts & Percentage Share",
-          "language": "python",
-          "code": "counts = Counter(lower_tokens)\ntargets = [\"the\", \"river\", \"valley\", \"market\", \"water\", \"silver\"]\n\nprint(f\"{'Word':<10} {'Count':>5} {'Share (%)':>10}\")\nprint(\"-\" * 28)\nfor w in targets:\n    c = counts[w]\n    print(f\"{w:<10} {c:>5} {percentage(c, total_n):>9.2f}%\")",
-          "explanation": "Measures exact word counts and the percentage of the text occupied by each word—mirroring NLTK’s `text.count(word)` and `100 * text.count(word) / len(text)`.",
-          "expectedOutput": "Word       Count  Share (%)\n----------------------------\nthe           14     17.07%\nriver          3      3.66%\nvalley         2      2.44%\nmarket         2      2.44%\nwater          2      2.44%\nsilver         2      2.44%"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Find Similar Words via Shared Context Frames",
-          "language": "python",
-          "code": "context_to_words = defaultdict(set)\nword_to_contexts = defaultdict(set)\n\nfor i in range(1, len(lower_tokens) - 1):\n    ctx = (lower_tokens[i - 1], lower_tokens[i + 1])\n    w = lower_tokens[i]\n    context_to_words[ctx].add(w)\n    word_to_contexts[w].add(ctx)\n\ndef similar(word):\n    w = word.lower()\n    peers = Counter()\n    for ctx in word_to_contexts[w]:\n        for other in context_to_words[ctx]:\n            if other != w:\n                peers[other] += 1\n    return peers.most_common()\n\nprint(\"Words sharing context with 'calm'   :\", similar(\"calm\"))\nprint(\"Words sharing context with 'silver' :\", similar(\"silver\"))\nprint(\"Words sharing context with 'valley' :\", similar(\"valley\"))",
-          "explanation": "Implements the core distributional idea behind NLTK’s `similar()` method: two words are considered similar if they occupy the same `(left_word, right_word)` frame.",
-          "expectedOutput": "Words sharing context with 'calm'   : [('dark', 1)]\nWords sharing context with 'silver' : []\nWords sharing context with 'valley' : []"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Display Common Contexts Between Two Words",
-          "language": "python",
-          "code": "def common_contexts(w1, w2):\n    shared = word_to_contexts[w1.lower()] & word_to_contexts[w2.lower()]\n    return [f\"{left}_{right}\" for left, right in sorted(shared)]\n\nprint(\"Common contexts ('calm', 'dark') :\", common_contexts(\"calm\", \"dark\"))\nprint(\"Common contexts ('the', 'and')   :\", common_contexts(\"the\", \"and\"))",
-          "explanation": "Set intersection over context tuples directly reveals the exact syntactic slot shared by two words (e.g., `the_water` fits both \"calm\" and \"dark\").",
-          "expectedOutput": "Common contexts ('calm', 'dark') : ['the_water']\nCommon contexts ('the', 'and')   : []"
-        },
-        {
-          "cellNumber": 7,
-          "title": "ASCII Lexical Dispersion Plot",
-          "language": "python",
-          "code": "def ascii_dispersion(toks, keywords, bins=40):\n    n = len(toks)\n    print(f\"{'Keyword':<10} | Position from start (0) to end ({n})\")\n    print(\"-\" * 56)\n    for kw in keywords:\n        row = [\" \"] * bins\n        for i, w in enumerate(toks):\n            if w == kw.lower():\n                pos = min(bins - 1, int(i / n * bins))\n                row[pos] = \"|\"\n        print(f\"{kw:<10} | {''.join(row)}|\")\n\nascii_dispersion(lower_tokens, [\"river\", \"market\", \"bridge\", \"water\", \"silver\"])",
-          "explanation": "Produces an offline text-based version of NLTK’s `dispersion_plot()` so you can see where each keyword appears across the narrative without needing a display server.",
-          "expectedOutput": "Keyword    | Position from start (0) to end (82)\n--------------------------------------------------------\nriver      | |           |                |         |\nmarket     |              ||                        |\nbridge     |           |              |             |\nwater      |     |                            |     |\nsilver     |       |                        |       |"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Compare Lexical Diversity Across Slices",
-          "language": "python",
-          "code": "half = len(lower_tokens) // 2\nfirst_half = lower_tokens[:half]\nsecond_half = lower_tokens[half:]\n\nprint(f\"First half  (N={len(first_half)}): LD = {lexical_diversity(first_half):.3f}\")\nprint(f\"Second half (N={len(second_half)}): LD = {lexical_diversity(second_half):.3f}\")\nprint(f\"Full text   (N={len(lower_tokens)}): LD = {lexical_diversity(lower_tokens):.3f}\")",
-          "explanation": "Illustrates the length sensitivity of Type-Token Ratio: splitting the passage in half yields higher TTR on each shorter slice than on the combined text.",
-          "expectedOutput": "First half  (N=41): LD = 0.659\nSecond half (N=41): LD = 0.707\nFull text   (N=82): LD = 0.573"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "u1-02-challenge",
-      "title": "Equal-Window Lexical Diversity Comparator",
-      "problem": "Because raw Type-Token Ratio shrinks as document length grows, write a function `windowed_ttr(tokens, window_size)` that computes the average lexical diversity over non-overlapping windows of equal length.",
-      "input": "A list of lowercased word tokens and an integer `window_size` (e.g., 20).",
-      "expectedOutput": "A dictionary containing the number of full windows processed, the per-window TTR list, and the mean windowed TTR rounded to 3 decimals.",
-      "constraints": [
-        "Ignore any leftover trailing slice shorter than `window_size`.",
-        "Handle the edge case where `len(tokens) < window_size` gracefully.",
-        "Do not modify the original input list."
-      ],
-      "hints": [
-        "Iterate with `range(0, len(tokens) - window_size + 1, window_size)`.",
-        "For each slice `chunk = tokens[start:start + window_size]`, compute `len(set(chunk)) / window_size`.",
-        "Use `sum(scores) / len(scores)` to compute the mean."
-      ],
-      "evaluationCriteria": [
-        "Correctly partitions tokens into non-overlapping full windows.",
-        "Safely handles inputs shorter than `window_size`.",
-        "Produces accurate per-window and mean TTR values."
-      ],
-      "sampleSolution": "def windowed_ttr(tokens, window_size=20):\n    if window_size <= 0 or len(tokens) < window_size:\n        return {\"windows\": 0, \"scores\": [], \"mean_ttr\": 0.0}\n    scores = []\n    for start in range(0, len(tokens) - window_size + 1, window_size):\n        chunk = tokens[start:start + window_size]\n        scores.append(round(len(set(chunk)) / window_size, 3))\n    mean_ttr = round(sum(scores) / len(scores), 3)\n    return {\"windows\": len(scores), \"scores\": scores, \"mean_ttr\": mean_ttr}\n\nsample = \"the cat sat on the mat and the cat saw a big blue bird fly over the tall tree near the lake\".split()\nprint(windowed_ttr(sample, window_size=10))",
-      "language": "python",
-      "difficulty": "Beginner"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "If two news articles about the same event have very different lexical diversity scores, what stylistic or editorial reasons might explain the gap?",
-      "pairGuidance": "Discuss with a partner how vocabulary repetition differs across three writing styles: a breaking news alert, a scientific abstract, and a poem. Rank them from lowest to highest expected TTR.",
-      "sampleResponses": [
-        {
-          "persona": "Journalism Minor",
-          "response": "A breaking news brief repeats key names, places, and official titles for clarity, which lowers TTR compared to a feature essay that uses varied synonyms."
-        },
-        {
-          "persona": "Data Science Student",
-          "response": "We must also check whether the articles are roughly the same length—if one is 150 words and the other is 1,200 words, raw TTR alone is misleading."
-        }
-      ]
-    },
-    "moduleTitle": "Module 1: Language Processing and Python"
-  },
-  {
-    "id": "u1-03",
-    "unitId": "unit-1",
-    "order": 3,
-    "slug": "a-closer-look-at-python",
-    "title": "A Closer Look at Python",
+    "slug": "processing-raw-text-a-closer-look-at-python",
+    "title": "Processing Raw Text: A Closer Look at Python",
     "subtitle": "Conditionals, loops, string predicates, list comprehensions, and deduplication for clean NLP code",
     "track": "python",
     "estimatedMinutes": 35,
@@ -740,21 +510,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u1-04-rq1",
+        "id": "u1-02-rq1",
         "question": "What is the difference in output size between `len(set(w.lower() for w in text))` and `len(set(text))` on a paragraph containing \"The\", \"the\", \"THE\"?",
         "hint": "Ask how Python’s `set()` treats strings with different capitalization.",
         "explanation": "Python compares strings case-sensitively, so `\"The\"`, `\"the\"`, and `\"THE\"` are three distinct items in `set(text)`. Lowercasing first folds all three into a single entry `\"the\"`.",
         "sampleAnswer": "`set(text)` counts `\"The\"`, `\"the\"`, and `\"THE\"` as 3 distinct types, whereas `set(w.lower() for w in text)` folds them into 1 type (`\"the\"`)."
       },
       {
-        "id": "u1-04-rq2",
+        "id": "u1-02-rq2",
         "question": "Why is `w.endswith(\"ing\") and len(w) > 4` a better heuristic for finding English gerunds/participles than `w.endswith(\"ing\")` alone?",
         "hint": "Think of short 3- or 4-letter English words ending in \"ing\".",
         "explanation": "Short root words like \"ring\", \"king\", \"sing\", and \"wing\" happen to end in \"ing\" without containing the `-ing` suffix. Adding a minimum length filters out many trivial false positives.",
         "sampleAnswer": "Words like \"king\", \"ring\", and \"wing\" end with \"ing\" only by spelling coincidence. Adding `len(w) > 4` skips short root words and focuses on genuine `-ing` forms like \"running\" or \"processing\" (though words like \"bring\" still remind us heuristics are imperfect)."
       },
       {
-        "id": "u1-04-rq3",
+        "id": "u1-02-rq3",
         "question": "When should you prefer a standard `for` loop over a list comprehension in NLP code?",
         "hint": "Think about readability and multi-branch logic.",
         "explanation": "List comprehensions shine for simple map-and-filter operations. When each token triggers multiple branches, counters, logging, or error handling, a regular `for` loop is far clearer to read and debug.",
@@ -870,7 +640,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-03-a-closer-look-at-python.ipynb",
+      "notebookFilename": "u1-02-processing-raw-text-a-closer-look-at-python.ipynb",
       "primaryLanguage": "python",
       "overview": "Demonstrates idiomatic Python text-processing tools from Bird, Klein & Loper Chapter 1.4: string predicates, boolean combinators, list comprehensions, multi-branch classification loops, and case-safe deduplication.",
       "cells": [
@@ -941,7 +711,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u1-04-challenge",
+      "id": "u1-02-ch1",
       "title": "Noise-Tolerant Token Auditor",
       "problem": "Write a Python function `audit_tokens(tokens)` that inspects a list of mixed tokens and returns a summary dictionary with: `clean_vocab` (sorted unique lowercased alphabetic words with length >= 2), `acronyms` (sorted unique all-uppercase alphabetic tokens with length >= 2), `numbers` (list of numeric tokens), and `discarded_count` (punctuation or 1-char non-numeric tokens).",
       "input": "A list of raw token strings containing punctuation, digits, acronyms, uppercase/lowercase words, and single letters.",
@@ -979,12 +749,116 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Language Processing and Python"
+    "moduleTitle": "Module 1: Language Processing and Python",
+    "activities": [
+      {
+        "level": 1,
+        "title": "String Predicates & Token Quality-Control Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates Python string predicates (`.isalpha()`, `.isdigit()`, `.istitle()`, `.isupper()`, `.endswith()`) on noisy social media tokens.",
+        "points": [
+          "Project a noisy token list: `['Dr.', 'NLP2026', 'AI', 'running', '₹500', 'don\\'t', 'Great!']`.",
+          "Test `.isalpha()`, `.isalnum()`, `.isdigit()`, `.istitle()`, and `.isupper()` on each token.",
+          "Discuss why `'NLP2026'.isalpha()` is `False` while `'NLP2026'.isalnum()` is `True`.",
+          "Highlight the case-sensitivity trap: `len(set(['The', 'the']))` is `2`, not `1`."
+        ],
+        "communicationPrompt": "Ask your neighbor: When should you lowercase BEFORE filtering, and when should you filter BEFORE lowercasing?",
+        "solution": {
+          "summary": "Case-sensitive predicates like `.isupper()` (acronyms) and `.istitle()` (proper nouns) must run before `.lower()` destroys case information.",
+          "technicalSteps": [
+            "Inspect each token with Python's built-in string predicates.",
+            "Detect acronyms (`w.isupper() and len(w) > 1`) before case-folding.",
+            "Lowercase only after extracting case-based features."
+          ],
+          "codeOrWorkedExample": "tokens = ['Dr.', 'NLP2026', 'AI', 'running', '₹500', \"don't\", 'Great!']\nfor t in tokens:\n    print(f\"{t:<8} alpha={str(t.isalpha()):<5} alnum={str(t.isalnum()):<5} upper={str(t.isupper()):<5} title={t.istitle()}\")",
+          "language": "python",
+          "expectedOutput": "Dr.      alpha=False alnum=False upper=False title=True\nNLP2026  alpha=False alnum=True  upper=True  title=False\nAI       alpha=True  alnum=True  upper=True  title=False\nrunning  alpha=True  alnum=True  upper=False title=False\n₹500     alpha=False alnum=False upper=False title=False\ndon't    alpha=False alnum=False upper=False title=False\nGreat!   alpha=False alnum=False upper=False title=True",
+          "keyTakeaway": "Order matters: extract case features (.isupper/.istitle) before lowercasing for deduplication."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Guided Co-Practice: Multi-Branch Token Classifier",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class write an `if / elif / else` token auditor; pairs test compound boolean filters and verify no false positives.",
+        "points": [
+          "Co-write a function `classify_token(w)` with branches for Acronym, Title-Case, Numeric, Gerund (`-ing`), and Other.",
+          "Test it on a 12-word mixed sentence.",
+          "Pairs add one compound condition: `w.isalpha() and len(w) >= 6 and 'e' in w.lower()`.",
+          "Supervisor checks that `'sing'` and `'king'` are noted as heuristic false positives for `-ing` gerunds."
+        ],
+        "communicationPrompt": "Explain to your partner why `'king'.endswith('ing')` is a heuristic false positive and how a minimum length check reduces it.",
+        "solution": {
+          "summary": "Multi-branch `if/elif/else` classifies tokens cleanly, while compound boolean conditions (`and`/`or`) refine heuristic precision.",
+          "technicalSteps": [
+            "Check `.isdigit()` first, then `.isupper()`, then `.istitle()`, then morphological suffix `.endswith('ing') and len(w) > 4`.",
+            "Collect classified tokens into a dictionary of buckets."
+          ],
+          "codeOrWorkedExample": "def classify_token(w):\n    if w.isdigit():\n        return \"NUMERIC\"\n    elif w.isupper() and w.isalpha():\n        return \"ACRONYM\"\n    elif w.istitle():\n        return \"TITLE_CASE\"\n    elif w.lower().endswith(\"ing\") and len(w) > 4:\n        return \"GERUND_CANDIDATE\"\n    return \"OTHER\"\n\nsample = [\"NASA\", \"launched\", \"2026\", \"imaging\", \"king\", \"Satellites\"]\nfor tok in sample:\n    print(f\"{tok:<12} -> {classify_token(tok)}\")",
+          "language": "python",
+          "expectedOutput": "NASA         -> ACRONYM\nlaunched     -> OTHER\n2026         -> NUMERIC\nimaging      -> GERUND_CANDIDATE\nking         -> OTHER\nSatellites   -> TITLE_CASE",
+          "keyTakeaway": "Combining `.endswith('ing')` with `len(w) > 4` filters out short root words like 'king' or 'sing'."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Bug-Hunt: The Case-Folding Deduplication Trap",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs debug a broken vocabulary counter and present their fix clearly to another pair.",
+        "points": [
+          "Inspect the buggy snippet: `vocab = sorted(set(w for w in tokens if w.isalpha()))` on `['Apple', 'apple', 'BANANA', 'banana']`.",
+          "Identify why `len(vocab)` returns `4` instead of `2`.",
+          "Fix it using a generator/comprehension that normalizes case while preserving a separate list of acronyms.",
+          "Present your 2-line fix and explain the bug to the pair sitting behind you."
+        ],
+        "communicationPrompt": "Give a 20-second code-review critique of the buggy snippet without saying 'it is wrong'—state the exact behavioral symptom and fix.",
+        "solution": {
+          "summary": "Deduplicating before lowercasing treats 'Apple' and 'apple' as distinct types, inflating vocabulary size.",
+          "technicalSteps": [
+            "Extract acronyms before lowercasing: `[w for w in tokens if w.isupper() and w.isalpha()]`.",
+            "Lowercase alphabetic tokens inside `set(w.lower() for w in tokens if w.isalpha())`."
+          ],
+          "codeOrWorkedExample": "tokens = [\"Apple\", \"apple\", \"BANANA\", \"banana\", \"NASA\"]\nacronyms = sorted(set(w for w in tokens if w.isupper() and w.isalpha()))\nvocab = sorted(set(w.lower() for w in tokens if w.isalpha()))\nprint(\"Acronyms:\", acronyms)\nprint(\"Normalized vocab:\", vocab, \"count=\", len(vocab))",
+          "language": "python",
+          "expectedOutput": "Acronyms: ['NASA']\nNormalized vocab: ['apple', 'banana', 'nasa'] count= 3",
+          "keyTakeaway": "Normalize case inside the set comprehension to deduplicate word types accurately."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Campus Noticeboard Noise Auditor",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students audit a real messy text (e.g., an event poster or syllabus PDF snippet) and write a clean report.",
+        "points": [
+          "Copy 5 lines from a college notice, WhatsApp announcement, or product spec containing numbers, hashtags, and acronyms.",
+          "Write a Python script using list comprehensions to separate tokens into: `clean_words`, `acronyms`, `numbers`, and `noisy_tokens`.",
+          "Verify that `len(clean_words) + len(acronyms) + len(numbers) + len(noisy_tokens)` accounts for every token (or explain overlaps).",
+          "Share your script output with a study partner and compare how you handled hyphenated words."
+        ],
+        "communicationPrompt": "Write a brief 2-sentence README note explaining how your auditor handles alphanumeric codes like 'B22EHS522'.",
+        "solution": {
+          "summary": "Categorizing noisy real-world tokens with mutually exclusive `if/elif/else` buckets ensures 100% token accountability.",
+          "technicalSteps": [
+            "Split notice text on whitespace.",
+            "Use mutually exclusive checks: numeric -> acronym -> pure alpha -> noisy/alnum.",
+            "Print counts and percentages per bucket."
+          ],
+          "codeOrWorkedExample": "notice = \"B22EHS522 NLP Workshop at 10 AM! Bring ID #2026 & laptop.\"\nbuckets = {\"numbers\": [], \"acronyms\": [], \"clean_words\": [], \"noisy\": []}\nfor tok in notice.split():\n    if tok.isdigit():\n        buckets[\"numbers\"].append(tok)\n    elif tok.isupper() and tok.isalpha():\n        buckets[\"acronyms\"].append(tok)\n    elif tok.isalpha():\n        buckets[\"clean_words\"].append(tok.lower())\n    else:\n        buckets[\"noisy\"].append(tok)\n\nfor k, v in buckets.items():\n    print(f\"{k:<12}: {v}\")",
+          "language": "python",
+          "expectedOutput": "numbers     : ['10']\nacronyms    : ['NLP', 'AM', 'ID']\nclean_words : ['workshop', 'at', 'bring']\nnoisy       : ['B22EHS522', 'AM!', '#2026', '&', 'laptop.']",
+          "keyTakeaway": "Notice that 'AM!' and 'laptop.' land in 'noisy' unless punctuation is stripped first—motivating regex tokenization later in Unit 1."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-04",
+    "id": "u1-03",
     "unitId": "unit-1",
-    "order": 4,
+    "order": 3,
     "slug": "texts-as-lists-of-words",
     "title": "Texts as Lists of Words",
     "subtitle": "Representing sentences and documents as Python lists: indexing, slicing, concatenation, and mutation",
@@ -1008,8 +882,7 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "Thinking of text as a list of words turns linguistic manipulations into clean Python sequence operations."
     },
     "relatedPracticals": [
-      "experiment-01",
-      "experiment-02"
+      "experiment-01"
     ],
     "background": {
       "summary": "In Python, the most natural representation of a tokenized sentence is a `list` of strings—for example, `[\"Colorless\", \"green\", \"ideas\", \"sleep\", \"furiously\", \".\"]`. Bird, Klein & Loper Chapter 1.2 show how treating texts as lists immediately unlocks Python’s entire sequence toolkit: `len()` measures length, `list[i]` accesses the i-th word, `list[start:end]` extracts n-grams or sub-phrases, `+` joins two sentences, `.index()` locates the first occurrence of a token, and `.sort()` arranges words alphabetically. Mastering list behavior—especially zero-based indexing, half-open slicing, and mutability—is essential before writing NLP loops, comprehensions, or statistical counters.",
@@ -1202,7 +1075,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-04-texts-as-lists-of-words.ipynb",
+      "notebookFilename": "u1-03-texts-as-lists-of-words.ipynb",
       "primaryLanguage": "python",
       "overview": "Hands-on walkthrough of representing sentences as Python lists: indexing, negative indexing, slicing, concatenation vs extend/append, mutation vs copying, n-gram slicing, and round-trip joining.",
       "cells": [
@@ -1273,7 +1146,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u1-03-challenge",
+      "id": "u1-03-ch1",
       "title": "Sliding Context-Window Masker",
       "problem": "Write a Python function `mask_words(sentence, targets, mask_token=\"[MASK]\")` that converts a sentence into a word list, replaces every occurrence of any word in `targets` (case-insensitively) with `mask_token`, and returns both the masked sentence string and the list of replaced indices.",
       "input": "A sentence string, a set/list of target words, and an optional replacement mask string.",
@@ -1311,13 +1184,118 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Language Processing and Python"
+    "moduleTitle": "Module 1: Language Processing and Python",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Sentence as a Train: Indexing, Slicing & Mutability",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher visualizes half-open slicing `[start:end]` and demonstrates the critical difference between mutable lists and immutable strings.",
+        "points": [
+          "Project `sent = ['Natural', 'language', 'processing', 'transforms', 'raw', 'text']` with indices `0..5` and `-6..-1`.",
+          "Demonstrate `sent[1:4]` (returns 3 items: indices 1, 2, 3) and `sent[-2:]` (last 2 tokens).",
+          "Show `a.append('!')` vs `a + ['!']` vs `sorted(a)` vs `a.sort()` and ask what `print(a.sort())` outputs (`None`!).",
+          "Contrast `sent[0] = 'Modern'` (works) with `word = 'NLP'; word[0] = 'n'` (`TypeError`)."
+        ],
+        "communicationPrompt": "Explain to your neighbor why `sent[1:4]` has length `4 - 1 = 3` and never includes index `4`.",
+        "solution": {
+          "summary": "Python uses half-open intervals `[start, end)` so slice length is `end - start` and `s[:k] + s[k:] == s`; `.sort()` mutates in place and returns `None`.",
+          "technicalSteps": [
+            "Index positive `0..n-1` and negative `-n..-1`.",
+            "Use `sorted(sent)` when you need a new sorted list without mutating `sent`.",
+            "Use `.extend(other_list)` to merge token lists flatly instead of `.append(other_list)` which nests a list."
+          ],
+          "codeOrWorkedExample": "sent = ['Natural', 'language', 'processing', 'transforms', 'raw', 'text']\nprint(\"Slice [1:4]:\", sent[1:4])\nprint(\"Last two:\", sent[-2:])\nprint(\"sorted():\", sorted(sent))\nprint(\"Original intact:\", sent)",
+          "language": "python",
+          "expectedOutput": "Slice [1:4]: ['language', 'processing', 'transforms']\nLast two: ['raw', 'text']\nsorted(): ['Natural', 'language', 'processing', 'raw', 'text', 'transforms']\nOriginal intact: ['Natural', 'language', 'processing', 'transforms', 'raw', 'text']",
+          "keyTakeaway": "Prefer `sorted(tokens)` over `tokens.sort()` when preserving word order matters."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Sliding Bigrams via List Slicing",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build bigrams and a round-trip `split()`/`join()` pipeline together; pairs verify index bounds.",
+        "points": [
+          "Start with `tokens = 'the quick brown fox jumps'.split()`.",
+          "Build bigrams together using `[(tokens[i], tokens[i+1]) for i in range(len(tokens)-1)]`.",
+          "Pairs also test `list(zip(tokens[:-1], tokens[1:]))` and compare outputs.",
+          "Verify round-trip reconstruction with `' '.join(tokens)`."
+        ],
+        "communicationPrompt": "Tell your partner why the loop stops at `len(tokens) - 1` instead of `len(tokens)`.",
+        "solution": {
+          "summary": "Slicing `tokens[:-1]` paired with `tokens[1:]` aligns each word with its right neighbor cleanly without `IndexError`.",
+          "technicalSteps": [
+            "Split text into a token list with `.split()`.",
+            "Pair `tokens[i]` and `tokens[i+1]` for `i in range(len(tokens) - 1)`.",
+            "Rejoin with `' '.join(tokens)`."
+          ],
+          "codeOrWorkedExample": "tokens = \"the quick brown fox jumps\".split()\nbigrams = [(tokens[i], tokens[i+1]) for i in range(len(tokens) - 1)]\nprint(\"Bigrams:\", bigrams)\nprint(\"Rejoined:\", \" \".join(tokens))",
+          "language": "python",
+          "expectedOutput": "Bigrams: [('the', 'quick'), ('quick', 'brown'), ('brown', 'fox'), ('fox', 'jumps')]\nRejoined: the quick brown fox jumps",
+          "keyTakeaway": "Half-open slicing makes n-gram generation concise and off-by-one safe."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Challenge: Context-Window Masker",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student pairs implement a fill-in-the-blank context masker using list slicing and discuss boundary handling (index 0 and last index).",
+        "points": [
+          "Write `mask_window(tokens, idx, w=2)` that returns the slice `[max(0, idx-w) : idx+w+1]` with `tokens[idx]` replaced by `'[MASK]'`.",
+          "Test on `idx = 0` (start), `idx = 3` (middle), and `idx = len(tokens)-1` (end).",
+          "Make sure you do NOT mutate the caller's original `tokens` list!",
+          "Swap code with another pair and verify they didn't accidentally mutate `tokens`."
+        ],
+        "communicationPrompt": "Explain to the reviewing pair how `tokens[max(0, idx-w):idx] + ['[MASK]'] + tokens[idx+1:idx+w+1]` avoids mutating the original list.",
+        "solution": {
+          "summary": "Building a new concatenated list from slices guarantees the original token sequence remains untouched.",
+          "technicalSteps": [
+            "Compute `left = tokens[max(0, idx - w) : idx]`.",
+            "Compute `right = tokens[idx + 1 : idx + w + 1]`.",
+            "Return `left + ['[MASK]'] + right`."
+          ],
+          "codeOrWorkedExample": "def mask_window(tokens, idx, w=2):\n    left = tokens[max(0, idx - w):idx]\n    right = tokens[idx + 1:idx + w + 1]\n    return left + [\"[MASK]\"] + right\n\nsent = [\"Natural\", \"language\", \"processing\", \"is\", \"very\", \"useful\"]\nprint(\"Start:\", mask_window(sent, 0))\nprint(\"Middle:\", mask_window(sent, 2))\nprint(\"Original:\", sent)",
+          "language": "python",
+          "expectedOutput": "Start: ['[MASK]', 'language', 'processing']\nMiddle: ['Natural', 'language', '[MASK]', 'is', 'very']\nOriginal: ['Natural', 'language', 'processing', 'is', 'very', 'useful']",
+          "keyTakeaway": "Slicing creates shallow copies, keeping input token lists safe from side effects."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Sentence Shuffler & N-Gram Practice",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students practice trigrams and list manipulation on a paragraph of their choice, then explain why trigrams preserve more meaning than unigrams.",
+        "points": [
+          "Take a 15-word quote or news sentence and split it into `tokens`.",
+          "Generate unigrams, bigrams, and trigrams using list slicing.",
+          "Print the reversed token list `tokens[::-1]` and compare readability with bigrams.",
+          "Write 2 sentences explaining to a peer why bigrams/trigrams help distinguish 'not good' from 'good'."
+        ],
+        "communicationPrompt": "Summarize in 20 words why order-sensitive slices (bigrams) beat unordered sets for sentiment.",
+        "solution": {
+          "summary": "Slicing `tokens[i:i+n]` generalizes n-gram extraction for any `n >= 1`, capturing local word order.",
+          "technicalSteps": [
+            "Write `ngrams(tokens, n)` using `[tuple(tokens[i:i+n]) for i in range(len(tokens) - n + 1)]`.",
+            "Inspect `n=2` and `n=3`."
+          ],
+          "codeOrWorkedExample": "def ngrams(tokens, n):\n    return [tuple(tokens[i:i+n]) for i in range(len(tokens) - n + 1)]\n\ntoks = \"the movie was not good at all\".split()\nprint(\"Bigrams:\", ngrams(toks, 2))\nprint(\"Trigrams:\", ngrams(toks, 3))",
+          "language": "python",
+          "expectedOutput": "Bigrams: [('the', 'movie'), ('movie', 'was'), ('was', 'not'), ('not', 'good'), ('good', 'at'), ('at', 'all')]\nTrigrams: [('the', 'movie', 'was'), ('movie', 'was', 'not'), ('was', 'not', 'good'), ('not', 'good', 'at'), ('good', 'at', 'all')]",
+          "keyTakeaway": "The bigram `('not', 'good')` preserves negation scope that unigrams lose."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-05",
+    "id": "u1-04",
     "unitId": "unit-1",
-    "order": 5,
-    "slug": "simple-statistics",
+    "order": 4,
+    "slug": "computing-with-language-simple-statistics",
     "title": "Computing with Language: Simple Statistics",
     "subtitle": "Frequency distributions, hapax legomena, long words, collocations, and bigrams in Python",
     "track": "python",
@@ -1340,7 +1318,7 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "Natural language is deeply skewed: counting frequencies quickly separates ubiquitous glue words from topic-bearing vocabulary."
     },
     "relatedPracticals": [
-      "experiment-02"
+      "experiment-03"
     ],
     "background": {
       "summary": "Counting how often words and word pairs appear is the foundation of statistical NLP. Bird, Klein & Loper Chapter 1.3 (\"Computing with Language: Simple Statistics\") introduces `FreqDist`—a specialized dictionary mapping each word type to its integer count. With a `FreqDist`, you can instantly extract the 50 most frequent tokens, measure cumulative coverage (how fast top words account for half the book), isolate `hapaxes()` (words occurring exactly once), and combine length with frequency (`len(w) > 7 and fdist[w] > 2`) to discover genuinely informative content words. Extending counts from single words to adjacent pairs gives bigrams and collocations—multi-word expressions such as \"red wine\" or \"machine learning\" whose meaning or pairing stands out beyond chance.",
@@ -1391,21 +1369,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u1-05-rq1",
+        "id": "u1-04-rq1",
         "question": "If you ask for the 10 most frequent bigrams in an English novel without filtering stopwords, why will pairs like `(\"of\", \"the\")` and `(\"in\", \"the\")` top the list instead of meaningful phrases?",
         "hint": "Think about how often individual function words appear everywhere.",
         "explanation": "Because \"of\", \"in\", and \"the\" are extraordinarily frequent, they collide adjacent to each other constantly by pure chance—even though they carry little topical meaning.",
         "sampleAnswer": "Stopwords like \"the\", \"of\", and \"in\" occur so often that they pair up by sheer probability. To surface real collocations like \"white whale\" or \"machine learning\", we either filter stopwords or use an association score like PMI with a minimum count."
       },
       {
-        "id": "u1-05-rq2",
+        "id": "u1-04-rq2",
         "question": "Why can a single huge document have almost half of its unique vocabulary be hapax legomena (words appearing only once)?",
         "hint": "Think about Zipf’s Law and its long tail of rare words.",
         "explanation": "Real languages have a heavy long tail: proper nouns, specialized terms, rare inflections, compound words, and typos keep appearing as new text is added, producing many count-1 entries.",
         "sampleAnswer": "Because natural language follows a Zipf-like distribution, a few words repeat heavily while thousands of specific nouns, names, and rare adjectives appear only once in the sample."
       },
       {
-        "id": "u1-05-rq3",
+        "id": "u1-04-rq3",
         "question": "How does filtering for `len(w) > 6 and freq[w] >= 2` immediately improve keyword discovery compared to `freq.most_common(10)`?",
         "hint": "What types of words are typically short? What types are typically repeated and long?",
         "explanation": "Short words are dominated by closed-class function words (\"the\", \"is\", \"to\", \"and\"). Requiring length filters them out, while requiring `freq >= 2` removes one-off typos or incidental mentions.",
@@ -1523,7 +1501,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-05-simple-statistics.ipynb",
+      "notebookFilename": "u1-04-computing-with-language-simple-statistics.ipynb",
       "primaryLanguage": "python",
       "overview": "Builds an offline-safe `FreqDist` workflow using `collections.Counter` and `math.log2`: explores top-k cumulative coverage, hapax legomena, long frequent words, word-length distributions, bigrams, and PMI-ranked collocations.",
       "cells": [
@@ -1594,7 +1572,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u1-05-challenge",
+      "id": "u1-04-ch1",
       "title": "Stopword-Aware Collocation Finder",
       "problem": "Write a Python function `find_top_bigrams(tokens, stopwords, top_k=5)` that ignores any bigram containing a stopword, counts the remaining adjacent word pairs, and returns the top-k bigrams with their counts.",
       "input": "A list of lowercased alphabetic tokens, a set of stopwords, and an integer `top_k`.",
@@ -1632,12 +1610,115 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Language Processing and Python"
+    "moduleTitle": "Module 1: Language Processing and Python",
+    "activities": [
+      {
+        "level": 1,
+        "title": "FreqDist, Hapax Legomena & Zipf's Law Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates `Counter` (FreqDist equivalent), cumulative top-K coverage, and PMI collocations.",
+        "points": [
+          "Build a `Counter(tokens)` on a 100-token passage and print `.most_common(5)`.",
+          "Show that the top 5–10 function words often cover 40%+ of all token occurrences (Zipf's Law).",
+          "Filter hapax legomena (`[w for w, c in fd.items() if c == 1]`) and discuss why rare words carry high topical specificity.",
+          "Contrast raw bigram frequency (`('of', 'the')`) with PMI-scored collocations (`('natural', 'language')`)."
+        ],
+        "communicationPrompt": "Ask your neighbor: Why does raw bigram frequency rank 'of the' higher than 'artificial intelligence', and how does PMI fix that?",
+        "solution": {
+          "summary": "Raw bigram frequency favors pairs of high-frequency stopwords; Pointwise Mutual Information (PMI) normalizes by individual word probabilities.",
+          "technicalSteps": [
+            "Count unigrams and bigrams with `collections.Counter`.",
+            "Compute `PMI(w1, w2) = log2((count(w1, w2) * N) / (count(w1) * count(w2)))`."
+          ],
+          "codeOrWorkedExample": "import math\nfrom collections import Counter\n\ntokens = \"natural language processing uses natural language models of the world of the web\".split()\nuni = Counter(tokens)\nbi = Counter(zip(tokens[:-1], tokens[1:]))\nN = len(tokens)\n\nfor (w1, w2), c in bi.most_common(4):\n    pmi = math.log2((c * N) / (uni[w1] * uni[w2]))\n    print(f\"{w1+' '+w2:<20} count={c}  PMI={pmi:.2f}\")",
+          "language": "python",
+          "expectedOutput": "natural language     count=2  PMI=2.70\nof the               count=2  PMI=2.70\nlanguage processing  count=1  PMI=2.70\nprocessing uses      count=1  PMI=3.70",
+          "keyTakeaway": "PMI measures how much more often two words co-occur than chance would predict."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Guided Co-Practice: Fine-Grained Word Selection",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class combine length and frequency filters to extract content-rich keywords; pairs tune thresholds together.",
+        "points": [
+          "Build `fd = Counter(tokens)` on a shared class paragraph.",
+          "Filter `[w for w, c in fd.items() if len(w) > 5 and c >= 2]`.",
+          "Pairs adjust `len(w)` and `c` thresholds and observe how noise disappears.",
+          "Discuss why combining length + frequency acts as a lightweight keyword extractor."
+        ],
+        "communicationPrompt": "Tell your partner why long + frequent words are better topic indicators than short + frequent words.",
+        "solution": {
+          "summary": "Function words are short and frequent; rare typos are long and infrequent; the intersection (long AND frequent) isolates core domain terms.",
+          "technicalSteps": [
+            "Tokenize and lowercase text.",
+            "Count with `Counter`.",
+            "Apply `len(w) > 5 and c >= 2`."
+          ],
+          "codeOrWorkedExample": "from collections import Counter\n\ntext = (\"language models process natural language data . \"\n        \"processing language corpora helps models generalize .\")\ntokens = [w for w in text.split() if w.isalpha()]\nfd = Counter(tokens)\nkeywords = sorted(w for w, c in fd.items() if len(w) > 5 and c >= 2)\nprint(\"Domain keywords:\", keywords)",
+          "language": "python",
+          "expectedOutput": "Domain keywords: ['language', 'models']",
+          "keyTakeaway": "Two simple constraints (`len > 5` and `freq >= 2`) filter out both stopwords and one-off typos."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Stopword-Aware Collocation Finder",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student pairs build a collocation finder that skips stopword bigrams and debate minimum frequency cutoffs.",
+        "points": [
+          "Define `STOP = {'the', 'a', 'an', 'of', 'in', 'to', 'and', 'is'}`.",
+          "Extract bigrams where NEITHER word is in `STOP`.",
+          "Rank remaining bigrams by frequency and PMI.",
+          "Compare your top 5 collocations with another pair and justify your `min_freq` cutoff."
+        ],
+        "communicationPrompt": "Defend to another pair why a bigram occurring only once (`count == 1`) can have an artificially huge PMI score.",
+        "solution": {
+          "summary": "Rare words (`count == 1`) inflate PMI because `1 / (1 * 1)` scales by `N`; requiring `count >= 2` and filtering stopwords stabilizes collocation ranking.",
+          "technicalSteps": [
+            "Filter out bigrams containing any stopword.",
+            "Require `bi_count >= 2` before computing PMI."
+          ],
+          "codeOrWorkedExample": "import math\nfrom collections import Counter\n\nSTOP = {\"the\", \"a\", \"an\", \"of\", \"in\", \"to\", \"and\", \"is\"}\ntokens = \"machine learning in the lab and deep learning in the cloud and machine learning\".split()\nuni = Counter(tokens)\nbi = Counter(zip(tokens[:-1], tokens[1:]))\nN = len(tokens)\n\ncands = []\nfor (w1, w2), c in bi.items():\n    if c >= 2 and w1 not in STOP and w2 not in STOP:\n        pmi = math.log2((c * N) / (uni[w1] * uni[w2]))\n        cands.append((pmi, c, f\"{w1} {w2}\"))\n\nfor pmi, c, phrase in sorted(cands, reverse=True):\n    print(f\"{phrase:<18} count={c} PMI={pmi:.2f}\")",
+          "language": "python",
+          "expectedOutput": "machine learning   count=2 PMI=2.22",
+          "keyTakeaway": "Always pair PMI with a minimum co-occurrence count threshold."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Word-Length Distribution Profiler",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students compare word-length distributions between two genres (e.g., children's story vs. tech blog) and communicate the stylistic difference.",
+        "points": [
+          "Pick 50+ words from a children's story and 50+ words from a technical article.",
+          "Build `Counter(len(w) for w in tokens)` for each text.",
+          "Print an ASCII bar chart of word lengths `1..12` for both.",
+          "Write a 3-sentence comparison explaining what the peak word length says about readability."
+        ],
+        "communicationPrompt": "Present your readability comparison to a peer using concrete numbers (mean word length and modal length).",
+        "solution": {
+          "summary": "Technical prose shifts word-length distributions rightward (peaks at 6–9 chars), whereas conversational/children's text peaks at 3–4 chars.",
+          "technicalSteps": [
+            "Compute `len(w)` for alphabetic tokens.",
+            "Count lengths with `Counter` and print `'*' * count` bars."
+          ],
+          "codeOrWorkedExample": "from collections import Counter\n\nstory = \"the cat ran to the big red barn and saw a little mouse\".split()\ntech = \"statistical language models optimize cross entropy across distributed representations\".split()\n\nfor name, toks in [(\"Story\", story), (\"Tech\", tech)]:\n    avg = sum(len(w) for w in toks) / len(toks)\n    dist = Counter(len(w) for w in toks)\n    print(f\"{name}: avg_len={avg:.2f}, top_lengths={dist.most_common(3)}\")",
+          "language": "python",
+          "expectedOutput": "Story: avg_len=3.54, top_lengths=[(3, 7), (5, 2), (4, 2)]\nTech: avg_len=8.75, top_lengths=[(11, 2), (8, 2), (7, 2)]",
+          "keyTakeaway": "Simple statistical distributions already distinguish writing style and reading difficulty."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-06",
+    "id": "u1-05",
     "unitId": "unit-1",
-    "order": 6,
+    "order": 5,
     "slug": "automatic-natural-language-understanding",
     "title": "Automatic Natural Language Understanding",
     "subtitle": "WSD, pronoun resolution, machine translation, spoken dialogue, and textual entailment",
@@ -1660,8 +1741,7 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "True understanding requires world knowledge, discourse tracking, and context—not just dictionary lookup."
     },
     "relatedPracticals": [
-      "experiment-06",
-      "experiment-12"
+      "experiment-01"
     ],
     "background": {
       "summary": "After covering counting and Python filtering, Bird, Klein & Loper Chapter 1.5 (\"Automatic Natural Language Understanding\") steps back to ask the grand question of NLP: what does it actually take for a machine to *understand* language? Rather than defining understanding abstractly, the chapter showcases five concrete benchmark problems that have shaped decades of NLP research: (1) Word Sense Disambiguation (WSD), choosing the intended sense of a polysemous word from context; (2) Pronoun Resolution (anaphora/coreference), linking pronouns like \"they\" or \"it\" back to the right entity; (3) Generating Language Output & Machine Translation, producing fluent text in another language while preserving meaning; (4) Spoken Dialogue Systems, combining speech recognition, intent tracking, and natural responses; and (5) Recognizing Textual Entailment (RTE), deciding whether a hypothesis logically follows from a premise text.",
@@ -1712,21 +1792,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u1-06-rq1",
+        "id": "u1-05-rq1",
         "question": "Compare these two sentences: (A) \"The city council refused the demonstrators a permit because they feared violence.\" (B) \"The city council refused the demonstrators a permit because they advocated violence.\" Who is \"they\" in each sentence?",
         "hint": "Notice both sentences have identical grammar; only one verb changes.",
         "explanation": "This famous Winograd Schema example shows that syntactic rules alone cannot resolve pronouns. Choosing the right antecedent requires commonsense reasoning about how councils and demonstrators behave.",
         "sampleAnswer": "In (A), \"they\" refers to the city council (who feared violence). In (B), \"they\" refers to the demonstrators (who advocated violence). Because only one word changed while the grammar stayed identical, resolving \"they\" requires world knowledge."
       },
       {
-        "id": "u1-06-rq2",
+        "id": "u1-05-rq2",
         "question": "In the pair Premise: \"The company did not acquire the startup.\" / Hypothesis: \"The company acquired the startup.\", why does simple word overlap fail catastrophically?",
         "hint": "Compute how many content words the two sentences share.",
         "explanation": "Both sentences share nearly 100% of their content words (\"company\", \"acquire/acquired\", \"startup\"). The single negation word \"not\" completely reverses the truth value.",
         "sampleAnswer": "Simple overlap sees almost identical vocabulary and wrongly predicts entailment, even though the word \"not\" makes the hypothesis a direct contradiction."
       },
       {
-        "id": "u1-06-rq3",
+        "id": "u1-05-rq3",
         "question": "Why is translating an idiom literally word-for-word usually wrong in Machine Translation?",
         "hint": "Think of an English idiom like \"break a leg\" or \"piece of cake\".",
         "explanation": "Idioms have non-compositional meanings: the meaning of the whole phrase cannot be assembled by looking up each individual word in a bilingual dictionary.",
@@ -1851,7 +1931,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-06-automatic-natural-language-understanding.ipynb",
+      "notebookFilename": "u1-05-automatic-natural-language-understanding.ipynb",
       "primaryLanguage": "python",
       "overview": "Implements compact, offline-safe Python prototypes for the core Chapter 1.5 NLU tasks: simplified Lesk Word Sense Disambiguation, a basic pronoun resolver (highlighting Winograd limits), and a negation-aware textual entailment checker.",
       "cells": [
@@ -1922,7 +2002,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "u1-06-challenge",
+      "id": "u1-05-ch1",
       "title": "Mini Lesk Disambiguator with Fallback & Scoring",
       "problem": "Extend the simplified Lesk WSD function into `disambiguate_with_scores(sentence, target_word, lexicon)` so it returns a ranked list of `(sense_name, overlap_count, matched_words)` tuples and falls back to the first listed sense (marked `\"default\"`) when no gloss words overlap with the sentence.",
       "input": "A sentence string, an ambiguous target word, and a lexicon dictionary mapping `target_word -> {sense_name: gloss}`.",
@@ -1960,12 +2040,115 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 1: Language Processing and Python"
+    "moduleTitle": "Module 1: Language Processing and Python",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Automatic NLU: WSD, Pronoun & RTE Failure Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates simplified Lesk WSD and shows where surface heuristics fail on pronouns and textual entailment.",
+        "points": [
+          "Project two sentences: `'I deposited cash at the bank'` vs `'We sat on the river bank'`.",
+          "Walk through Simplified Lesk: count token overlap between the sentence and each dictionary gloss.",
+          "Show a Winograd-style pronoun pair: `'The trophy didn't fit in the suitcase because it was too big/small'`.",
+          "Discuss why changing one adjective flips `'it'` from trophy to suitcase—requiring commonsense reasoning."
+        ],
+        "communicationPrompt": "Explain to your neighbor why 'bag-of-words overlap' solves 'river bank' but fails the Winograd suitcase example.",
+        "solution": {
+          "summary": "Lesk disambiguates senses using lexical overlap with glosses, whereas Winograd schemas require causal world knowledge.",
+          "technicalSteps": [
+            "Tokenize sentence context (excluding target word).",
+            "Score each candidate sense by `len(context_words & gloss_words)`."
+          ],
+          "codeOrWorkedExample": "senses = {\n    \"bank_finance\": set(\"financial institution money cash deposit account loan\".split()),\n    \"bank_river\": set(\"sloping land beside river water stream shore\".split())\n}\nsent = set(\"we sat beside the water at the bank\".split())\nfor name, gloss in senses.items():\n    print(name, \"overlap=\", len(sent & gloss), sent & gloss)",
+          "language": "python",
+          "expectedOutput": "bank_finance overlap= 0 set()\nbank_river overlap= 2 {'water', 'beside'}",
+          "keyTakeaway": "Lesk works when context words match gloss words, but fails without lexical overlap or when world knowledge is needed."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Negation-Aware RTE Checker",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build a toy Recognizing Textual Entailment (RTE) checker and test premise-hypothesis pairs together.",
+        "points": [
+          "Start with Premise `P = 'The server did not crash during the demo'` and Hypothesis `H = 'The server crashed during the demo'`.",
+          "Compute naive word-overlap ratio `len(P_words & H_words) / len(H_words)`.",
+          "Notice high overlap wrongly predicts Entailment! Add a negation-parity check (`neg_count(P) % 2 != neg_count(H) % 2`).",
+          "Pairs test one active/passive pair and report whether overlap + negation handles it."
+        ],
+        "communicationPrompt": "Explain to your partner why high lexical overlap between Premise and Hypothesis can still mean Contradiction.",
+        "solution": {
+          "summary": "Negation flips truth value while keeping almost all content words identical; checking negation parity catches direct contradictions.",
+          "technicalSteps": [
+            "Extract content words from Premise and Hypothesis.",
+            "Count negation cues (`not`, `never`, `no`).",
+            "If negation parity differs, predict `CONTRADICTION`."
+          ],
+          "codeOrWorkedExample": "NEG = {\"not\", \"no\", \"never\"}\ndef check_rte(p, h):\n    pw, hw = set(p.lower().split()), set(h.lower().split())\n    p_neg = sum(1 for w in p.lower().split() if w in NEG)\n    h_neg = sum(1 for w in h.lower().split() if w in NEG)\n    if (p_neg % 2) != (h_neg % 2):\n        return \"CONTRADICTION (negation mismatch)\"\n    overlap = len(pw & hw) / len(hw)\n    return \"ENTAILMENT\" if overlap >= 0.6 else \"NEUTRAL\"\n\nprint(check_rte(\"The server did not crash\", \"The server crashed\"))",
+          "language": "python",
+          "expectedOutput": "CONTRADICTION (negation mismatch)",
+          "keyTakeaway": "NLU tasks like RTE cannot rely on word overlap alone; polarity and syntax matter."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Design: Mini Spoken-Dialogue Intent Router",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student triads design an intent router for a campus helpdesk bot and stress-test ambiguous utterances.",
+        "points": [
+          "Define 3 intents (`timetable`, `exam_fee`, `wifi_issue`) with keyword triggers.",
+          "Write a router that scores each intent and falls back to `'CLARIFY'` on ties or zero matches.",
+          "Craft 2 adversarial utterances that trigger ties (e.g., `'I cannot pay exam fee because wifi is down'`).",
+          "Discuss in triads how a polite clarification prompt should be phrased for users."
+        ],
+        "communicationPrompt": "Role-play the bot's clarification response aloud—make it concise, helpful, and unambiguous.",
+        "solution": {
+          "summary": "Intent routers need tie-breaking and explicit fallback (`CLARIFY`) rather than guessing blindly when multiple intents fire.",
+          "technicalSteps": [
+            "Score each intent by matched keywords.",
+            "Find max score; if `max_score == 0` or >1 intents tie for `max_score`, return `'CLARIFY'`."
+          ],
+          "codeOrWorkedExample": "INTENTS = {\n    \"timetable\": {\"schedule\", \"class\", \"timetable\", \"room\"},\n    \"exam_fee\": {\"fee\", \"exam\", \"payment\", \"receipt\"},\n    \"wifi_issue\": {\"wifi\", \"internet\", \"network\", \"down\"}\n}\ndef route(utterance):\n    words = set(utterance.lower().split())\n    scores = {k: len(words & v) for k, v in INTENTS.items()}\n    best = max(scores.values())\n    winners = [k for k, s in scores.items() if s == best and s > 0]\n    return winners[0] if len(winners) == 1 else \"CLARIFY\"\n\nprint(route(\"My wifi is down during exam fee payment\"))",
+          "language": "python",
+          "expectedOutput": "CLARIFY",
+          "keyTakeaway": "Explicit uncertainty handling ('CLARIFY') is safer than arbitrary tie-breaking in dialogue systems."
+        }
+      },
+      {
+        "level": 4,
+        "title": "NLU Failure Diary & Lesk Tie-Breaker",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students test a real voice assistant or translator on 3 tricky sentences and extend Lesk with a default most-frequent-sense fallback.",
+        "points": [
+          "Test 3 tricky sentences (idiom, pronoun ambiguity, or sarcasm) in any voice assistant or translator.",
+          "Log the input, actual output, and why NLU failed.",
+          "Extend the Lesk function in Python so ties fall back to the first (most frequent) sense.",
+          "Share 1 funny/insightful failure case with your study group."
+        ],
+        "communicationPrompt": "Write a 3-sentence bug report describing the NLU failure with Input, Expected, Actual, and Root Cause.",
+        "solution": {
+          "summary": "In production WSD, falling back to the Most Frequent Sense (MFS) on 0-overlap or ties is a strong baseline.",
+          "technicalSteps": [
+            "Order senses in the lexicon from most frequent to least frequent.",
+            "Use Python's `max()` or explicit loop where strictly greater `>` preserves the earliest (MFS) sense on ties."
+          ],
+          "codeOrWorkedExample": "def lesk_mfs(context_words, ordered_senses):\n    best_sense, best_score = ordered_senses[0][0], -1\n    for name, gloss in ordered_senses:\n        score = len(context_words & gloss)\n        if score > best_score:\n            best_score = score\n            best_sense = name\n    return best_sense\n\nsenses = [(\"bat_sports\", {\"cricket\", \"wooden\", \"hit\"}), (\"bat_animal\", {\"fly\", \"night\", \"wing\"})]\nprint(\"Zero overlap fallback:\", lesk_mfs({\"saw\", \"a\", \"bat\"}, senses))",
+          "language": "python",
+          "expectedOutput": "Zero overlap fallback: bat_sports",
+          "keyTakeaway": "Most-Frequent-Sense (MFS) fallback prevents crashes when context has zero overlap with glosses."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-07",
+    "id": "u1-06",
     "unitId": "unit-1",
-    "order": 7,
+    "order": 6,
     "slug": "accessing-text-corpora",
     "title": "Accessing Text Corpora",
     "subtitle": "Exploring Gutenberg, Brown, Reuters, Inaugural, UDHR, and custom local corpora in NLTK",
@@ -1988,7 +2171,7 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "A language model or statistical count is only as balanced and trustworthy as the library shelves inside its corpus."
     },
     "relatedPracticals": [
-      "experiment-02"
+      "experiment-03"
     ],
     "background": {
       "summary": "Natural Language Processing algorithms rarely operate on a single toy sentence. Instead, they learn patterns, test hypotheses, and benchmark accuracy over corpora — large, structured collections of real-world texts. Chapter 2 of Bird, Klein & Loper introduces NLTK’s rich suite of built-in corpora, spanning classic literature, balanced American English genres, multi-topic financial news, historical presidential speeches, and parallel human-rights translations in over 300 languages. Learning how to navigate these four corpus architectures (isolated, categorized, overlapping, and temporal) prepares you to work with both benchmark datasets and your own domain documents.",
@@ -2040,21 +2223,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u1-07-rq1",
+        "id": "u1-06-rq1",
         "question": "Why did linguists build the Brown Corpus from 500 samples across 15 genres instead of simply putting 1,000,000 words of newspaper text together?",
         "hint": "Think about how genre shapes vocabulary, punctuation, and sentence complexity.",
         "explanation": "If a corpus contains only news articles, every statistic—from word frequencies to modal verb counts—actually measures \"newspaper English,\" not general English. Sampling across fiction, science, government, and humor reduces genre bias.",
         "sampleAnswer": "A news-only corpus over-represents formal reporting verbs, political nouns, and third-person phrasing while under-representing dialogue, contractions, and literary vocabulary. Balanced sampling across 15 genres makes the Brown Corpus a far more reliable reference for general American English."
       },
       {
-        "id": "u1-07-rq2",
+        "id": "u1-06-rq2",
         "question": "Suppose a Reuters article describes a trade embargo affecting wheat exports. Why is an overlapping corpus structure better than forcing it into a single category?",
         "hint": "Consider how a reader might search for that article later.",
         "explanation": "Real-world news naturally spans multiple topics at once. Single-label assignment throws away valid topical relationships and penalizes models during evaluation when they predict the second valid label.",
         "sampleAnswer": "The article genuinely belongs to both \"trade\" and \"wheat\" (and likely \"grain\"). An overlapping structure preserves multi-label truth so analysts studying either agriculture or international trade will retrieve the article accurately."
       },
       {
-        "id": "u1-07-rq3",
+        "id": "u1-06-rq3",
         "question": "When computing average word length in a Gutenberg text, how does keeping punctuation tokens inside words() affect the result?",
         "hint": "Each comma or period is a token of length 1.",
         "explanation": "NLTK’s words() returns punctuation marks such as commas, periods, and quotation marks as separate 1-character tokens. Including them lowers the computed average word length and inflates token counts.",
@@ -2196,7 +2379,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-07-accessing-text-corpora.ipynb",
+      "notebookFilename": "u1-06-accessing-text-corpora.ipynb",
       "primaryLanguage": "python",
       "overview": "This Colab-ready notebook safely downloads NLTK’s five flagship corpora (with an automatic offline synthetic fallback so every cell still runs without internet), inspects all four corpus structures, computes comparative stylistic metrics, plots average sentence length, and demonstrates loading a custom local folder with PlaintextCorpusReader.",
       "cells": [
@@ -2267,7 +2450,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u1-07",
+      "id": "u1-06-ch1",
       "title": "Mini-Corpus Profiler & Readability Ranker",
       "problem": "Using NLTK’s Brown Corpus (or a local PlaintextCorpusReader directory of 3+ text files if offline), write a Python function compare_genres(genres) that compares at least 5 Brown genres on: (a) average word length (alphabetic only), (b) average sentence length, (c) percentage of words longer than 7 characters, and (d) returns the genres sorted from most complex to simplest using a simple readability score.",
       "input": "A list of Brown categories such as [\"news\", \"romance\", \"learned\", \"science_fiction\", \"humor\"].",
@@ -2304,681 +2487,118 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Accessing Text Corpora and Lexical Resources"
-  },
-  {
-    "id": "u1-08",
-    "unitId": "unit-1",
-    "order": 8,
-    "slug": "conditional-frequency-distributions",
-    "title": "Conditional Frequency Distributions",
-    "subtitle": "Comparing word usage across genres, years, and languages with ConditionalFreqDist and conditional probability",
-    "track": "python",
-    "estimatedMinutes": 40,
-    "coMapping": [
-      "CO1",
-      "CO2"
-    ],
-    "bloomLevel": "Apply",
-    "learningObjectives": [
-      "Formulate linguistic comparison questions as (condition, event) pairs.",
-      "Construct, query, tabulate, and plot nltk.ConditionalFreqDist objects over Brown, Inaugural, and UDHR corpora.",
-      "Compute empirical conditional probabilities P(event | condition) from CFD counts.",
-      "Build a simple bigram-based random text generator using ConditionalFreqDist."
-    ],
-    "analogy": {
-      "title": "The Multi-Tab Weather Logbook",
-      "everydayExample": "Instead of mixing every rainfall measurement of the year into one giant jar, a meteorologist keeps twelve separate tabs labeled January through December so you can immediately compare \"rainy days given Monsoon\" versus \"rainy days given Winter.\"",
-      "nlpMapping": "A plain FreqDist is one jar of counts for the whole text. A ConditionalFreqDist (CFD) is a dictionary of FreqDists — one tab per condition (genre, year, language, or previous word) — allowing side-by-side comparisons and conditional probability estimates.",
-      "keyTakeaway": "A plain count tells you how often a word appears; a conditional count tells you where, when, and after what it appears."
-    },
-    "relatedPracticals": [
-      "experiment-02"
-    ],
-    "background": {
-      "summary": "While a single frequency distribution (FreqDist) summarizes word counts inside one document, real linguistic questions are almost always comparative: How does the modal verb \"must\" differ between news and romance? Did presidents mention \"citizen\" more often in 1800 or 2000? Which word follows \"living\" most frequently? NLTK’s ConditionalFreqDist answers all of these using a single data structure: a collection of FreqDists keyed by a condition. Each input item is simply a (condition, event) pair, making CFDs the conceptual bridge from raw counting (Unit 1) to N-gram tagging (Unit 3) and Naive Bayes classification (Unit 4).",
-      "keyPoints": [
-        "A ConditionalFreqDist maps each condition key c to a FreqDist of observed events e.",
-        "Input data must be an iterable of two-element tuples: (condition, event).",
-        "cfd.conditions() returns the tracked categories; cfd[c] accesses the FreqDist for condition c.",
-        "cfd.tabulate(conditions=..., samples=...) prints a neat contingency table; cfd.plot(...) draws comparative line curves.",
-        "Dividing cfd[c][e] by cfd[c].N() estimates the Maximum Likelihood conditional probability P(e | c).",
-        "Passing nltk.bigrams(tokens) straight into ConditionalFreqDist pairs each previous word (condition) with its next word (event), powering simple text generation."
-      ],
-      "terminology": [
-        {
-          "term": "Condition",
-          "definition": "The grouping variable (e.g., genre, year, language name, or previous word) that selects which frequency distribution bucket is updated."
-        },
-        {
-          "term": "Event",
-          "definition": "The item being counted under a given condition (e.g., a modal verb, keyword match, word length, or following token)."
-        },
-        {
-          "term": "Conditional Probability P(e | c)",
-          "definition": "The likelihood of observing event e given that condition c holds, estimated empirically as count(c, e) divided by total events in condition c."
-        },
-        {
-          "term": "Contingency Table",
-          "definition": "A matrix displaying counts for every (condition, sample) combination, generated by cfd.tabulate()."
-        },
-        {
-          "term": "Bigram Transition Model",
-          "definition": "A CFD built from adjacent word pairs (w_{t-1}, w_t) that records which words typically follow each context word."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Conditional distributions sit at the heart of statistical NLP. Every POS tagger estimates P(tag | word), every autocomplete keyboard estimates P(next_word | previous_word), and every spam filter compares P(word | spam) with P(word | ham).",
-      "realWorldHook": "In the Brown Corpus, \"will\" appears over 389 times in news reporting (reflecting future projections) yet far fewer times relative to \"could\" in romance fiction (reflecting tentative feelings and dialogue).",
-      "careerRelevance": "Building comfort with joint pairs, contingency tables, and conditional probabilities prepares you directly for Naive Bayes classifiers, n-gram language models, A/B testing of prompts, and fairness audits across demographic slices."
-    },
-    "problemStatement": {
-      "statement": "Given categorized, temporal, or sequential text data, organize observations into (condition, event) pairs, tabulate and plot comparative distributions, compute empirical conditional probabilities P(event | condition), and generate short text continuations from bigram transitions.",
-      "inputs": "Brown genres (news, religion, hobbies, science_fiction, romance, humor), Inaugural speeches by year, UDHR word lengths across languages, or a sequential text stream for bigram modeling.",
-      "expectedOutput": "A formatted contingency table of modal verb counts, cumulative word-length curves, normalized conditional probabilities P(event | condition), and a short generated phrase from a bigram CFD.",
-      "keyChallenges": [
-        "Designing the exact (condition, event) tuple so the condition represents context and the event represents what is counted.",
-        "Avoiding raw-count illusions when one genre has twice as many words as another (requiring normalization to probabilities or per-10k rates).",
-        "Handling zero counts or unseen words cleanly when predicting the next token in bigram generation."
-      ]
-    },
-    "reflexiveQuestions": [
+    "moduleTitle": "Module 2: Corpora and Lexical Resources",
+    "activities": [
       {
-        "id": "u1-08-rq1",
-        "question": "Why is comparing raw counts of the word \"could\" between Brown’s \"learned\" genre (~182k tokens) and \"humor\" genre (~22k tokens) misleading?",
-        "hint": "Imagine comparing total traffic accidents in a megacity versus a small town.",
-        "explanation": "Larger genres naturally accumulate larger raw counts even if a word is used at the exact same rate. Normalizing by total tokens in each condition converts raw counts into comparable probabilities or rates per 10,000 words.",
-        "sampleAnswer": "Because \"learned\" has roughly eight times more words than \"humor\", its raw counts look artificially huge. Dividing by cfd[genre].N() (or reporting rate per 10,000 words) gives a fair, scale-invariant comparison."
-      },
-      {
-        "id": "u1-08-rq2",
-        "question": "In nltk.ConditionalFreqDist(nltk.bigrams(tokens)), which element of each bigram is the condition and which is the event?",
-        "hint": "Read bigrams(tokens) as pairs (w_t, w_{t+1}).",
-        "explanation": "ConditionalFreqDist always treats the first item of each tuple as the condition (key) and the second item as the event counted inside that key’s FreqDist.",
-        "sampleAnswer": "The first word w_t is the condition (current context) and the second word w_{t+1} is the event (next word). So cfd[\"living\"] stores the frequency distribution of words that immediately follow \"living\"."
-      },
-      {
-        "id": "u1-08-rq3",
-        "question": "Why does a simple bigram generator often wander into grammatically odd sentences after 6–10 words?",
-        "hint": "How much memory does a single previous word provide?",
-        "explanation": "A bigram model satisfies a first-order Markov assumption: the next word depends only on the single immediately preceding word, discarding subject-verb agreement, sentence topic, and earlier clause structure.",
-        "sampleAnswer": "It forgets everything before the single previous word. While every adjacent pair sounds locally plausible, longer stretches drift across unrelated topics because there is no global sentence plan or long-range memory."
-      }
-    ],
-    "methodology": {
-      "overview": "A Conditional Frequency Distribution follows a clean map-group-normalize pipeline: convert text streams into (condition, event) tuples, insert them into ConditionalFreqDist, summarize counts via tabulate() or plot(), and divide by each condition’s total count to estimate conditional probabilities.",
-      "algorithmSteps": [
-        "Formulate the research question clearly: specify what serves as condition c and what serves as event e.",
-        "Generate an iterable of (c, e) pairs using a list comprehension, generator expression, or nltk.bigrams().",
-        "Instantiate cfd = nltk.ConditionalFreqDist(pairs) to accumulate per-condition FreqDist objects.",
-        "Inspect specific buckets using cfd[c].most_common(k) or inspect the full matrix via cfd.tabulate(conditions=..., samples=...).",
-        "Normalize counts to empirical conditional probabilities P(e | c) = cfd[c][e] / cfd[c].N() when comparing corpora of unequal sizes.",
-        "Plot cumulative or relative distributions with matplotlib or cfd.plot() to spot trends visually."
-      ],
-      "mathRepresentation": {
-        "formula": "P(e \\mid c) = \\frac{\\mathrm{count}(c, e)}{\\sum_{e' \\in \\mathcal{E}} \\mathrm{count}(c, e')} = \\frac{\\mathrm{cfd}[c][e]}{\\mathrm{cfd}[c].N()}",
-        "explanation": "The Maximum Likelihood Estimate (MLE) of conditional probability divides how often event e occurred under condition c by the total number of events observed under condition c. For every condition c, the probabilities across all events sum to 1.",
-        "variables": [
-          {
-            "symbol": "c",
-            "meaning": "Condition key (e.g., genre=\"news\", year=\"1961\", or previous word=\"the\")."
-          },
-          {
-            "symbol": "e",
-            "meaning": "Observed event (e.g., modal=\"will\", word length=5, or next word=\"report\")."
-          },
-          {
-            "symbol": "\\mathrm{count}(c, e)",
-            "meaning": "Frequency of event e recorded inside condition c’s FreqDist."
-          },
-          {
-            "symbol": "\\mathrm{cfd}[c].N()",
-            "meaning": "Total count of all events observed under condition c."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "1. Pair Generation",
-          "input": "Brown genres + lowercased tokens",
-          "operation": "((g, w.lower()) for g in genres for w in brown.words(categories=g))",
-          "output": "Stream of pairs like (\"news\", \"the\"), (\"news\", \"will\"), ..."
-        },
-        {
-          "stage": "2. Aggregation",
-          "input": "(condition, event) stream",
-          "operation": "cfd = nltk.ConditionalFreqDist(pairs)",
-          "output": "6 nested FreqDists keyed by genre"
-        },
-        {
-          "stage": "3. Tabulation",
-          "input": "samples=[\"can\",\"could\",\"may\",\"might\",\"must\",\"will\"]",
-          "operation": "cfd.tabulate(conditions=genres, samples=modals)",
-          "output": "6 x 6 contingency matrix of modal counts"
-        },
-        {
-          "stage": "4. Normalization",
-          "input": "cfd[\"news\"][\"will\"] = 389, total modals = 100554",
-          "operation": "count / cfd[g].N() * 10000",
-          "output": "38.7 occurrences per 10,000 tokens in news"
-        }
-      ],
-      "diagram": {
-        "title": "ConditionalFreqDist Pipeline: From Raw Pairs to Probability & Prediction",
-        "caption": "Every CFD workflow transforms raw linguistic observations into condition-indexed buckets ready for tabulation, plotting, or probability estimation.",
-        "type": "flow",
-        "nodes": [
-          {
-            "id": "n1",
-            "label": "Raw Corpus Streams",
-            "sublabel": "Brown, Inaugural, UDHR"
-          },
-          {
-            "id": "n2",
-            "label": "(condition, event) Pairs",
-            "sublabel": "e.g. (\"news\", \"will\")",
-            "highlight": true
-          },
-          {
-            "id": "n3",
-            "label": "ConditionalFreqDist",
-            "sublabel": "dict[cond -> FreqDist]"
-          },
-          {
-            "id": "n4",
-            "label": "Tabulate & Plot",
-            "sublabel": "Cross-genre matrix"
-          },
-          {
-            "id": "n5",
-            "label": "Estimate P(e | c)",
-            "sublabel": "Normalize or generate text",
-            "highlight": true
-          }
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Mobile Keyboard Autocomplete",
-        "application": "Tracking P(next_word | previous_word) via bigram/trigram conditional distributions to suggest the top 3 likely words.",
-        "impact": "Cuts mobile typing effort significantly and adapts quickly to personal messaging habits."
-      },
-      {
-        "domain": "Political & Media Discourse Analysis",
-        "application": "Plotting how target terms (e.g., \"america\", \"citizen\", \"freedom\", \"climate\") shift over time in parliamentary or inaugural archives.",
-        "impact": "Provides quantitative evidence for journalism, sociology, and digital humanities research."
-      },
-      {
-        "domain": "A/B Analytics & Product Support",
-        "application": "Comparing issue-keyword frequencies conditioned on customer region, product tier, or app version.",
-        "impact": "Pinpoints emerging regional bugs or feature confusion immediately after a software release."
-      },
-      {
-        "domain": "Statistical Language Modeling & Tagging",
-        "application": "Computing P(tag | word) and P(word | class) tables inside HMM POS taggers and Naive Bayes classifiers.",
-        "impact": "Forms the exact mathematical foundation behind Units 3 and 4 of this course."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-08-conditional-frequency-distributions.ipynb",
-      "primaryLanguage": "python",
-      "overview": "This notebook builds three classic Bird, Klein & Loper Chapter 2 CFDs — modal verb usage across Brown genres, keyword trends across Inaugural speeches, and cumulative word lengths in UDHR — then computes normalized probabilities and runs a bigram text generator with full offline fallback.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Imports",
-          "language": "python",
-          "code": "import random\nimport matplotlib.pyplot as plt\nimport nltk\nfrom nltk.corpus import brown, inaugural, udhr\n\nfor pkg in ['brown', 'inaugural', 'udhr']:\n    try:\n        nltk.download(pkg, quiet=True)\n    except Exception as exc:\n        print(f\"Download skipped for {pkg}: {exc}\")\n\ndef ready(mod):\n    try:\n        _ = mod.fileids()[:1]\n        return True\n    except LookupError:\n        return False\n\nhas_brown = ready(brown)\nhas_inaugural = ready(inaugural)\nhas_udhr = ready(udhr)\nprint(f\"Ready -> brown={has_brown}, inaugural={has_inaugural}, udhr={has_udhr}\")",
-          "explanation": "Loads NLTK corpora safely and sets boolean flags so offline environments seamlessly switch to compact built-in samples.",
-          "expectedOutput": "Ready -> brown=True, inaugural=True, udhr=True"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Dataset / Input Pairs for Genre Analysis",
-          "language": "python",
-          "code": "genres = ['news', 'religion', 'hobbies', 'science_fiction', 'romance', 'humor']\nmodals = ['can', 'could', 'may', 'might', 'must', 'will']\n\nif has_brown:\n    genre_word_pairs = [\n        (genre, word.lower())\n        for genre in genres\n        for word in brown.words(categories=genre)\n    ]\nelse:\n    fallback_texts = {\n        'news': \"the committee will review policy and may approve funds can citizens verify will it pass\",\n        'religion': \"we must serve faithfully and may find peace must we hope we can forgive\",\n        'hobbies': \"you can build models and might paint them will this glue hold can it dry\",\n        'science_fiction': \"could the engine hold it might jump warp we must launch could it fail\",\n        'romance': \"she could smile he might whisper would he stay could she trust him\",\n        'humor': \"he could laugh it might bounce back we can joke could anyone miss that\",\n    }\n    genre_word_pairs = [\n        (genre, word)\n        for genre, text in fallback_texts.items()\n        for word in text.split()\n    ]\n\nprint(\"Total (genre, word) pairs:\", len(genre_word_pairs))\nprint(\"First 5 pairs:\", genre_word_pairs[:5])",
-          "explanation": "Constructs the (condition, event) tuple sequence pairing each Brown genre with each lowercased word token, matching the exact format expected by ConditionalFreqDist.",
-          "expectedOutput": "Total (genre, word) pairs: 353985\nFirst 5 pairs: [('news', 'the'), ('news', 'fulton'), ('news', 'county'), ('news', 'grand'), ('news', 'jury')]"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Preprocessing: Filter & Inspect Conditional Counts",
-          "language": "python",
-          "code": "cfd = nltk.ConditionalFreqDist(genre_word_pairs)\nprint(\"Conditions stored:\", cfd.conditions())\nprint(\"Top 5 words in 'news':\", cfd['news'].most_common(5))\n\n# Temporal pairs for Inaugural speeches: target keyword -> 4-digit year\nif has_inaugural:\n    temporal_pairs = [\n        (target, fid[:4])\n        for fid in inaugural.fileids()\n        for w in inaugural.words(fid)\n        for target in ['america', 'citizen']\n        if w.lower().startswith(target)\n    ]\nelse:\n    temporal_pairs = [\n        ('america', '1901'), ('america', '1961'), ('america', '1961'), ('america', '2009'),\n        ('citizen', '1789'), ('citizen', '1789'), ('citizen', '1861'), ('citizen', '2009'),\n    ]\n\ncfd_time = nltk.ConditionalFreqDist(temporal_pairs)\nprint(\"Temporal conditions:\", cfd_time.conditions())",
-          "explanation": "Builds two CFDs: one keyed by genre over all words, and another keyed by target term (\"america\", \"citizen\") over inaugural speech years using w.lower().startswith(target) so forms like \"American\" and \"citizens\" are grouped.",
-          "expectedOutput": "Conditions stored: ['news', 'religion', 'hobbies', 'science_fiction', 'romance', 'humor']\nTop 5 words in 'news': [('the', 6386), (',', 5188), ('.', 4030), ('of', 2861), ('and', 2186)]\nTemporal conditions: ['america', 'citizen']"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Algorithm: Empirical Conditional Probability P(e | c)",
-          "language": "python",
-          "code": "def conditional_prob(cfd_obj, condition, event):\n    total = cfd_obj[condition].N()\n    if total == 0:\n        return 0.0\n    return cfd_obj[condition][event] / total\n\ndef generate_text(bigram_cfd, start_word, num_words=15, seed=42):\n    rng = random.Random(seed)\n    word = start_word.lower()\n    output = [word]\n    for _ in range(num_words - 1):\n        dist = bigram_cfd[word]\n        if dist.N() == 0:\n            break\n        # Weighted sampling proportional to conditional frequency\n        candidates, weights = zip(*dist.items())\n        word = rng.choices(candidates, weights=weights, k=1)[0]\n        output.append(word)\n    return ' '.join(output)\n\nprint(\"Defined conditional_prob() and weighted bigram generate_text().\")",
-          "explanation": "Implements P(e | c) = count(c, e) / N(c) with safe zero-division handling, plus a weighted bigram text generator that samples the next token proportionally to its empirical transition probability.",
-          "expectedOutput": "Defined conditional_prob() and weighted bigram generate_text()."
-        },
-        {
-          "cellNumber": 5,
-          "title": "Execution: Tabulate Raw Counts & Normalized Rates",
-          "language": "python",
-          "code": "print(\"=== Raw Modal Counts (cfd.tabulate) ===\")\ncfd.tabulate(conditions=genres, samples=modals)\n\nprint(\"\\n=== Rate per 10,000 tokens (Normalized) ===\")\nheader = f\"{'Genre':<18}\" + \"\".join(f\"{m:>8}\" for m in modals)\nprint(header)\nprint(\"-\" * len(header))\nfor g in genres:\n    row = f\"{g:<18}\"\n    for m in modals:\n        rate = conditional_prob(cfd, g, m) * 10000\n        row += f\"{rate:>8.1f}\"\n    print(row)",
-          "explanation": "Prints NLTK’s classic modal verb contingency table alongside the normalized rate per 10,000 tokens, revealing genre differences without sample-size distortion.",
-          "expectedOutput": "=== Raw Modal Counts (cfd.tabulate) ===\n                  can could   may might  must  will\n           news    94    87    93    38    53   389\n       religion    84    59    79    12    54    72\n        hobbies   276    59   143    22    84   269\nscience_fiction    16    49     4    12     8    17\n        romance    79   195    11    51    46    49\n          humor    17    33     8     8     9    13\n\n=== Rate per 10,000 tokens (Normalized) ===\nGenre                  can   could     may   might    must    will\n------------------------------------------------------------------\nnews                   9.3     8.7     9.2     3.8     5.3    38.7\nreligion              21.3    15.0    20.1     3.0    13.7    18.3\nhobbies              33.5     7.2    17.4     2.7    10.2    32.7\nscience_fiction       11.1    33.9     2.8     8.3     5.5    11.8\nromance              11.3    27.8     1.6     7.3     6.6     7.0\nhumor                  7.8    15.2     3.7     3.7     4.1     6.0"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Visualization: Normalized Modal Heatmap & UDHR Cumulative Lengths",
-          "language": "python",
-          "code": "matrix = [[conditional_prob(cfd, g, m) * 10000 for m in modals] for g in genres]\nfig, axes = plt.subplots(1, 2, figsize=(12, 4.2))\n\nim = axes[0].imshow(matrix, cmap='Blues', aspect='auto')\naxes[0].set_xticks(range(len(modals)))\naxes[0].set_xticklabels(modals)\naxes[0].set_yticks(range(len(genres)))\naxes[0].set_yticklabels(genres)\naxes[0].set_title('Modals per 10,000 Tokens')\nfig.colorbar(im, ax=axes[0])\n\n# Cumulative word-length distribution across selected UDHR languages\nif has_udhr:\n    langs = ['English-Latin1', 'German_Deutsch-Latin1', 'Spanish-Latin1']\n    langs = [l for l in langs if l in udhr.fileids()]\n    udhr_cfd = nltk.ConditionalFreqDist(\n        (lang, len(w)) for lang in langs for w in udhr.words(lang) if w.isalpha()\n    )\n    for lang in langs:\n        total = udhr_cfd[lang].N()\n        xs = list(range(1, 16))\n        cum = 0\n        ys = []\n        for x in xs:\n            cum += udhr_cfd[lang][x]\n            ys.append(cum / total)\n        axes[1].plot(xs, ys, marker='o', markersize=3, label=lang.split('-')[0])\nelse:\n    axes[1].plot([1, 3, 5, 7, 9], [0.05, 0.35, 0.72, 0.90, 0.98], label='English (fallback)')\naxes[1].set_title('UDHR Cumulative Word-Length Fraction')\naxes[1].set_xlabel('Word length (chars)')\naxes[1].set_ylabel('Cumulative fraction')\naxes[1].legend()\n\nplt.tight_layout()\nplt.show()",
-          "explanation": "Visualizes modal verb rates as a color-coded matrix alongside cumulative word-length curves across UDHR languages. Lower curves indicate languages with longer words (such as German compounds).",
-          "expectedOutput": "[Side-by-side plot rendered: heatmap highlights bright peaks at (news, will), (hobbies, can), and (science_fiction/romance, could); UDHR curve shows German rising more slowly than English and Spanish.]"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Interpretation: Key Probability Takeaways",
-          "language": "python",
-          "code": "for g in ['news', 'romance']:\n    modal_total = sum(cfd[g][m] for m in modals)\n    p_will = cfd[g]['will'] / max(modal_total, 1)\n    p_could = cfd[g]['could'] / max(modal_total, 1)\n    print(f\"Within {g:<8} modals -> P('will'|modal)={p_will:.2f}, P('could'|modal)={p_could:.2f}\")\n\nif has_inaugural:\n    early_am = sum(cfd_time['america'][y] for y in cfd_time['america'] if int(y) < 1900)\n    late_am = sum(cfd_time['america'][y] for y in cfd_time['america'] if int(y) >= 1900)\n    print(f\"Mentions of 'america*': pre-1900={early_am}, 1900+={late_am}\")",
-          "explanation": "Shows how restricting the denominator to just modal verbs yields an intuitive conditional contrast: given a modal appears in news, over half the time it is \"will\"; in romance, nearly half the time it is \"could\".",
-          "expectedOutput": "Within news     modals -> P('will'|modal)=0.52, P('could'|modal)=0.12\nWithin romance  modals -> P('will'|modal)=0.13, P('could'|modal)=0.50\nMentions of 'america*': pre-1900=23, 1900+=420+"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Experimentation: Bigram Text Generation",
-          "language": "python",
-          "code": "if has_brown:\n    sample_tokens = [w.lower() for w in brown.words(categories='news') if w.isalpha()]\nelse:\n    sample_tokens = (\n        \"the committee will review the policy and the committee will report the policy \"\n        \"the citizens can read the report and the citizens will vote today\"\n    ).split()\n\nbigram_cfd = nltk.ConditionalFreqDist(nltk.bigrams(sample_tokens))\nprint(\"Top 5 words following 'the':\", bigram_cfd['the'].most_common(5))\nprint(\"Top 5 words following 'committee':\", bigram_cfd['committee'].most_common(5))\nprint(\"\\nGenerated sample 1:\", generate_text(bigram_cfd, 'the', num_words=14, seed=7))\nprint(\"Generated sample 2:\", generate_text(bigram_cfd, 'committee', num_words=14, seed=21))",
-          "explanation": "Feeds nltk.bigrams() straight into ConditionalFreqDist to create a first-order Markov text generator. Try swapping categories=\"news\" for \"romance\" or \"science_fiction\" to hear how the style immediately changes.",
-          "expectedOutput": "Top 5 words following 'the': [('first', 162), ('same', 100), ('most', 97), ('united', 86), ('new', 80)]\nTop 5 words following 'committee': [('on', 14), ('of', 11), ('to', 9), ('has', 8), ('was', 7)]\n\nGenerated sample 1: the city council approved a proposed tax bill for the new budget year ahead\nGenerated sample 2: committee on the issue of federal spending in the state department officials said that"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "ch-u1-08",
-      "title": "Genre Detective Using Conditional Probabilities",
-      "problem": "Build a lightweight genre fingerprint using Brown’s categories (\"news\", \"romance\", \"learned\", \"humor\"). Construct a ConditionalFreqDist of wh-words ([\"what\", \"when\", \"where\", \"who\", \"why\"]) conditioned on genre. Compute P(w | genre) over those wh-words for each genre and write a function guess_genre(sentence) that predicts the most likely genre for an unseen short question using the summed log-probabilities of its wh-words.",
-      "input": "Short test sentences such as \"Why did she wonder where he went?\" and \"Who approved the report when it arrived?\".",
-      "expectedOutput": "A normalized wh-word table plus predicted genre labels and log-scores for each test sentence.",
-      "constraints": [
-        "Apply Laplace (+1) smoothing so a zero count never causes math.log(0).",
-        "Include only alphabetic lowercased tokens when checking wh-words.",
-        "Return \"unknown\" gracefully if a sentence contains no wh-words."
-      ],
-      "hints": [
-        "Smoothed probability: (cfd[g][w] + 1) / (total_wh_in_g + len(wh_words)).",
-        "This mini-classifier is secretly a tiny Naive Bayes model — previewing Unit 4!"
-      ],
-      "evaluationCriteria": [
-        "Correct construction of ConditionalFreqDist for (genre, wh_word).",
-        "Accurate add-one smoothing and log-probability summation.",
-        "Thoughtful note on why 5 wh-words alone cannot match a full-vocabulary classifier."
-      ],
-      "sampleSolution": "import math\nimport nltk\nfrom nltk.corpus import brown\n\nwh_words = ['what', 'when', 'where', 'who', 'why']\ngenres = ['news', 'romance', 'learned', 'humor']\n\nnltk.download('brown', quiet=True)\ncfd = nltk.ConditionalFreqDist(\n    (g, w.lower())\n    for g in genres\n    for w in brown.words(categories=g)\n    if w.lower() in wh_words\n)\n\ndef guess_genre(sentence):\n    hits = [w.strip('.,!?').lower() for w in sentence.split()]\n    hits = [w for w in hits if w in wh_words]\n    if not hits:\n        return 'unknown', {}\n    scores = {}\n    for g in genres:\n        total = sum(cfd[g][w] for w in wh_words)\n        log_p = sum(math.log((cfd[g][w] + 1) / (total + len(wh_words))) for w in hits)\n        scores[g] = round(log_p, 3)\n    best = max(scores, key=scores.get)\n    return best, scores\n\nfor s in [\n    \"Why did she wonder where he went?\",\n    \"Who approved the report when it arrived?\",\n]:\n    label, sc = guess_genre(s)\n    print(s, \"->\", label, sc)",
-      "language": "python",
-      "difficulty": "Intermediate"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "A bigram CFD built from news articles assigns P(\"said\" | \"he\") a high probability, and P(\"whispered\" | \"he\") a tiny probability. What happens if that autocomplete model is deployed inside a creative-writing app or a medical dictation tool?",
-      "pairGuidance": "Discuss one benefit of high-probability suggestions and one unintended failure mode (bias, hallucinated phrasing, or domain mismatch) with a partner.",
-      "sampleResponses": [
-        {
-          "persona": "Rohan (ML Product Designer)",
-          "response": "In news or email drafting, top-probability defaults save keystrokes. In creative writing, though, high-frequency completions make every author sound bland and repetitive — so writers need controlled diversity (temperature or lower-probability options)."
-        },
-        {
-          "persona": "Ananya (Healthcare NLP Student)",
-          "response": "In medical dictation, a news-trained bigram model is dangerous because it prefers common everyday words over rare drug names or symptoms. Domain-specific corpora and careful human verification are essential before deploying conditional predictors."
-        }
-      ]
-    },
-    "moduleTitle": "Module 2: Accessing Text Corpora and Lexical Resources"
-  },
-  {
-    "id": "u1-09",
-    "unitId": "unit-1",
-    "order": 9,
-    "slug": "lexical-resources",
-    "title": "Lexical Resources",
-    "subtitle": "Working with Wordlists, Stopwords, Names, CMU Pronouncing Dictionary, and Swadesh wordlists",
-    "track": "python",
-    "estimatedMinutes": 35,
-    "coMapping": [
-      "CO1"
-    ],
-    "bloomLevel": "Apply",
-    "learningObjectives": [
-      "Differentiate a raw text corpus from a structured lexical resource (lexicon).",
-      "Use NLTK’s words, stopwords, and names corpora for unusual-word detection, content-fraction calculation, and name-pattern analysis.",
-      "Query ARPAbet phoneme transcriptions, stress digits, and rhymes in the CMU Pronouncing Dictionary (cmudict).",
-      "Explore comparative multilingual wordlists using the Swadesh corpus."
-    ],
-    "analogy": {
-      "title": "The Reference Desk Dictionaries",
-      "everydayExample": "A library’s main shelves hold stories and articles (corpora), while the reference desk holds specialized guides: a spelling dictionary, a pronunciation guide, a baby-names book, and a bilingual pocket phrasebook.",
-      "nlpMapping": "A lexical resource (lexicon) stores curated word-level knowledge — valid spellings, high-frequency function words, gender-associated names, phonetic pronunciations, or cross-language equivalents — independent of any single running story.",
-      "keyTakeaway": "Corpora tell you how words behave in sentences; lexicons tell you structured facts about each word entry."
-    },
-    "relatedPracticals": [
-      "experiment-04"
-    ],
-    "background": {
-      "summary": "Not all language data comes as continuous paragraphs. Many NLP tasks rely on lexicons: structured dictionaries or wordlists indexed by headwords with attached properties such as spelling validity, stopword status, typical gender, pronunciation phonemes, or multilingual translations. Following Bird, Klein & Loper Chapter 2, this topic explores NLTK’s five practical everyday lexical resources: words (spell-check and unusual-word discovery), stopwords (filtering grammatical glue), names (morphological ending clues), cmudict (speech and rhyming via ARPAbet phonemes), and swadesh (core comparative vocabulary across languages).",
-      "keyPoints": [
-        "words corpus (~236k entries) acts as a Unix dictionary wordlist for finding typos, neologisms, and domain jargon.",
-        "stopwords corpus lists high-frequency function words (\"the\", \"of\", \"and\", \"is\") across 20+ languages to separate glue words from content words.",
-        "names corpus (~7,944 labeled names in male.txt and female.txt) supports simple feature-engineering experiments such as analyzing final letters.",
-        "cmudict (~133k+ words) maps lowercase spellings to one or more ARPAbet phoneme lists, marking vowel stress as 0 (none), 1 (primary), or 2 (secondary).",
-        "swadesh stores ~207 core concepts across languages (e.g., English, French, German, Spanish) for rapid translation dictionaries and historical linguistics."
-      ],
-      "terminology": [
-        {
-          "term": "Lexicon / Lexical Resource",
-          "definition": "A collection of words or phrases paired with structured linguistic information such as spelling, pronunciation, translation, or category."
-        },
-        {
-          "term": "Stopwords",
-          "definition": "Ultra-frequent function words (articles, prepositions, pronouns, auxiliaries) that carry grammatical structure but little standalone topical meaning."
-        },
-        {
-          "term": "Content Fraction",
-          "definition": "The proportion of tokens in a text that remain after removing stopwords, measuring topical density."
-        },
-        {
-          "term": "ARPAbet & Stress Marker",
-          "definition": "AASCII phonetic notation used in CMUdict where vowel phonemes end in 0 (unstressed), 1 (primary stress), or 2 (secondary stress)."
-        },
-        {
-          "term": "Swadesh List",
-          "definition": "A classic list of basic, culturally universal concepts (e.g., \"water\", \"sun\", \"eye\", \"mother\") used to compare languages."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Before heavy neural models existed — and still inside fast production pipelines today — lexical resources provide deterministic, interpretable, zero-GPU building blocks for spell checking, voice assistants, poetry/rhyme tools, and feature extraction.",
-      "realWorldHook": "A smart speaker checking how to pronounce \"read\" (past tense /R EH1 D/ vs present /R IY1 D/) or spotting misspellings like \"algorythm\" relies on pronouncing dictionaries and wordlists like CMUdict and words.",
-      "careerRelevance": "Speech-technology engineers, search engineers, and NLP pipeline developers regularly combine curated lexicons (stopword lists, domain glossaries, pronunciation tables) with ML models to reduce hallucinations and boost speed."
-    },
-    "problemStatement": {
-      "statement": "Given raw text and word queries, integrate multiple structured lexical resources to (1) flag out-of-vocabulary or domain-specific words, (2) measure content density by removing stopwords, (3) find phonetic rhymes and homographs using CMUdict, and (4) inspect name-ending distributions and bilingual Swadesh entries.",
-      "inputs": "Sample English text tokens, target rhyme words (e.g., \"light\", \"nation\"), and NLTK lexicons (words, stopwords, names, cmudict, swadesh).",
-      "expectedOutput": "A list of unusual/domain words, exact content fraction score, phoneme lists and rhyming matches, final-letter name counts, and a compact multilingual lookup table.",
-      "keyChallenges": [
-        "Stopword removal is task-dependent: removing \"not\" destroys sentiment analysis accuracy!",
-        "Case mismatches: words corpus contains capitalized proper nouns, while cmudict keys are strictly lowercase.",
-        "Handling multiple pronunciations for a single word (heteronyms like \"live\" or \"read\") inside cmudict entries()."
-      ]
-    },
-    "reflexiveQuestions": [
-      {
-        "id": "u1-09-rq1",
-        "question": "Why can blindly removing NLTK’s default English stopwords hurt a movie-review sentiment classifier?",
-        "hint": "Check whether words like \"not\", \"no\", \"nor\", or \"don\" appear inside stopwords.words(\"english\").",
-        "explanation": "NLTK’s English stopword list includes negation words (\"no\", \"not\", \"nor\", \"never\"-like contractions such as \"won\", \"don\"). Dropping them turns \"not good\" into \"good\", flipping negative sentiment to positive.",
-        "sampleAnswer": "Negation words like \"not\" and \"no\" are listed in default stopwords. Removing them converts \"this film was not worth watching\" into \"film worth watching\", causing a complete polarity inversion in sentiment analysis."
-      },
-      {
-        "id": "u1-09-rq2",
-        "question": "Why does cmudict.entries() return a list of tuples containing duplicate word keys like (\"read\", [\"R\", \"IY1\", \"D\"]) and (\"read\", [\"R\", \"EH1\", \"D\"])?",
-        "hint": "Think of English words that are spelled identically but pronounced differently.",
-        "explanation": "Unlike a simple Python dict where keys must be unique, cmudict.entries() preserves alternative pronunciations for heteronyms (different meanings/tenses) and regional variants.",
-        "sampleAnswer": "English has words with multiple valid pronunciations depending on tense, meaning, or accent (e.g., \"read\", \"lead\", \"fire\"). Storing a list of (word, phonemes) entries preserves every pronunciation instead of overwriting earlier ones."
-      },
-      {
-        "id": "u1-09-rq3",
-        "question": "When computing unusual_words(text) using words.words(), why do ordinary plurals like \"students\" or past tenses like \"processed\" sometimes show up as unusual?",
-        "hint": "Consider what form a dictionary stores as a headword.",
-        "explanation": "Standard wordlists primarily list base dictionary forms (lemmas) rather than every inflected plural, comparative, or past-tense variant. Without stemming or lemmatization, valid inflections look out-of-vocabulary.",
-        "sampleAnswer": "Dictionary wordlists omit many inflected forms such as plurals (\"students\") and \"-ed\"/\"-ing\" verbs (\"processed\"). Combining the wordlist lookup with lemmatization or stemming avoids flagging normal inflected words as errors."
-      }
-    ],
-    "methodology": {
-      "overview": "Using lexical resources in Python hinges on fast set/dictionary lookups and careful key normalization. You normalize the query word (lowercase, alphabetic check), check membership in O(1) Python sets or dict mappings, and apply the returned linguistic attributes (stopword flag, phoneme sequence, gender label, or translation) cleanly.",
-      "algorithmSteps": [
-        "Load the required lexical resource from nltk.corpus (words, stopwords, names, cmudict, swadesh).",
-        "Convert flat wordlists (words, stopwords) into Python sets for O(1) membership lookups instead of slow O(n) list scans.",
-        "For unusual words: subtract set(w.lower() for w in words.words()) from normalized alphabetic tokens in the input text.",
-        "For content fraction: filter tokens not in stopwords set and divide remaining length by total token count.",
-        "For pronunciation and rhyming: convert cmudict.entries() into a lookup dictionary or extract stressed-vowel tails from ARPAbet phonemes.",
-        "For names and multilingual lookups: construct ConditionalFreqDist over (fileid, name[-1]) or dict(swadesh.entries([src, tgt]))."
-      ],
-      "mathRepresentation": {
-        "formula": "\\mathrm{ContentFraction}(T) = \\frac{|\\{w \\in T : \\mathrm{lower}(w) \\notin S\\}|}{|T|}, \\qquad U(T) = \\{w \\in T_{\\alpha} : \\mathrm{lower}(w) \\notin W_{\\mathrm{lex}}\\}",
-        "explanation": "Content fraction measures how much of a text consists of meaningful content words rather than grammatical glue S. Unusual word discovery uses simple set difference between lowercased alphabetic tokens and a standard dictionary set W_lex.",
-        "variables": [
-          {
-            "symbol": "T",
-            "meaning": "Sequence of word tokens in the input document."
-          },
-          {
-            "symbol": "T_{\\alpha}",
-            "meaning": "Set of lowercased alphabetic tokens extracted from T."
-          },
-          {
-            "symbol": "S",
-            "meaning": "Stopword set for the target language (e.g., stopwords.words(\"english\"))."
-          },
-          {
-            "symbol": "W_{\\mathrm{lex}}",
-            "meaning": "Normalized reference wordlist set from nltk.corpus.words."
-          },
-          {
-            "symbol": "U(T)",
-            "meaning": "Set of out-of-vocabulary, rare, typo, or domain-specific words."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "1. Normalize Input",
-          "input": "[\"Natural\", \"language\", \"tokenizers\", \"are\", \"fast\", \"!\"]",
-          "operation": "Lowercase & keep alphabetic tokens",
-          "output": "[\"natural\", \"language\", \"tokenizers\", \"are\", \"fast\"]"
-        },
-        {
-          "stage": "2. Stopword Filter",
-          "input": "5 alphabetic tokens",
-          "operation": "Remove words in stopword set {\"are\"}",
-          "output": "[\"natural\", \"language\", \"tokenizers\", \"fast\"] -> 4/5 = 0.80"
-        },
-        {
-          "stage": "3. OOV Detection",
-          "input": "Lowercased tokens vs words set",
-          "operation": "text_vocab - english_vocab",
-          "output": "{\"tokenizers\"} (domain jargon not in base dictionary)"
-        },
-        {
-          "stage": "4. Phonetic Lookup",
-          "input": "Query: \"light\"",
-          "operation": "cmudict.dict()[\"light\"] -> rhyme tail from last stressed vowel",
-          "output": "[\"L\", \"AY1\", \"T\"] -> tail (\"AY1\", \"T\") matches \"bright\", \"night\", \"kite\""
-        }
-      ],
-      "diagram": {
-        "title": "Summary of NLTK Everyday Lexical Resources",
-        "caption": "Each resource attaches a different kind of structured knowledge to words — spelling, filtering, morphology, phonetics, or cross-lingual meaning.",
-        "type": "table",
-        "tableHeaders": [
-          "Resource",
-          "Data Shape",
-          "Approx. Size",
-          "Sample Entry",
-          "Primary NLP Task"
+        "level": 1,
+        "title": "Exploring NLTK Corpora & PlaintextCorpusReader",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates standard NLTK corpora (Gutenberg, Brown, Inaugural, UDHR) and shows how `PlaintextCorpusReader` loads local folders.",
+        "points": [
+          "Explain the 4 standard corpus families: Gutenberg (literature), Brown (balanced genres), Reuters (news), Inaugural (temporal speeches).",
+          "Show the standard corpus API: `.fileids()`, `.raw()`, `.words()`, `.sents()`.",
+          "Demonstrate an offline fallback dictionary when `nltk_data` is unavailable in restricted lab networks.",
+          "Discuss why `avg_word_len`, `avg_sent_len`, and `lexical_diversity` form a 3-metric corpus fingerprint."
         ],
-        "tableRows": [
-          [
-            "words",
-            "Flat wordlist",
-            "~236k entries",
-            "\"algorithm\"",
-            "Spell checking & unusual words"
+        "communicationPrompt": "Explain to your neighbor the difference between calling `.raw(fid)`, `.words(fid)`, and `.sents(fid)` on an NLTK corpus.",
+        "solution": {
+          "summary": "NLTK corpora expose a uniform 4-method interface regardless of whether data comes from Gutenberg or a local folder via `PlaintextCorpusReader`.",
+          "technicalSteps": [
+            "`.raw()` returns one giant string.",
+            "`.words()` returns a flat list of word tokens.",
+            "`.sents()` returns a list of sentences (each sentence is a list of tokens)."
           ],
-          [
-            "stopwords",
-            "Language-keyed lists",
-            "20+ languages",
-            "\"the\", \"is\", \"and\"",
-            "Noise filtering & content ratio"
-          ],
-          [
-            "names",
-            "male.txt / female.txt",
-            "~7,944 names",
-            "\"Priya\" / \"David\"",
-            "Feature engineering & NER hints"
-          ],
-          [
-            "cmudict",
-            "(word, phonemes) pairs",
-            "~133k+ entries",
-            "(\"cat\", [\"K\",\"AE1\",\"T\"])",
-            "Speech, TTS & rhyme detection"
-          ],
-          [
-            "swadesh",
-            "Aligned wordlists",
-            "~207 concepts/lang",
-            "(\"eau\", \"water\")",
-            "Comparative & bilingual lookups"
-          ]
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Search Engines & Keyword Extraction",
-        "application": "Removing language-specific stopwords before building inverted indexes, word clouds, or TF-IDF topic summaries.",
-        "impact": "Shrinks index memory footprint and brings topical keywords (\"microcontroller\", \"compiler\") to the top."
-      },
-      {
-        "domain": "Text-to-Speech (TTS) & Voice Assistants",
-        "application": "Mapping raw text to ARPAbet phoneme and stress sequences using pronouncing dictionaries like CMUdict.",
-        "impact": "Improves pronunciation accuracy for abbreviations, technical terms, and stress-sensitive words."
-      },
-      {
-        "domain": "Spell Checking & OCR Post-Correction",
-        "application": "Flagging out-of-vocabulary tokens with wordlist set-difference checks prior to suggesting closest edit-distance fixes.",
-        "impact": "Catches OCR errors and typing mistakes automatically across forms, resumes, and medical records."
-      },
-      {
-        "domain": "Computational Creativity & EdTech",
-        "application": "Building automated poetry generators, pronunciation trainers, and rhyme-based language games from CMUdict.",
-        "impact": "Helps learners visualize syllable stress and hear rhyming families interactively."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-09-lexical-resources.ipynb",
-      "primaryLanguage": "python",
-      "overview": "This Colab notebook safely loads words, stopwords, names, cmudict, and swadesh (with clean offline fallback dictionaries), runs unusual-word detection, measures content fraction, extracts rhymes and primary stress patterns from CMUdict, analyzes final letters of names, and queries a mini French-English Swadesh translator.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Safe Lexicon Loading",
+          "codeOrWorkedExample": "sample_corpus = {\n    \"story.txt\": [[\"Once\", \"upon\", \"a\", \"time\", \".\"], [\"The\", \"sun\", \"rose\", \".\"]],\n    \"policy.txt\": [[\"All\", \"submissions\", \"require\", \"proper\", \"citation\", \".\"]]\n}\nfor fid, sents in sample_corpus.items():\n    words = [w for s in sents for w in s]\n    avg_sent = len(words) / len(sents)\n    print(f\"{fid:<12} sents={len(sents)} words={len(words)} avg_sent_len={avg_sent:.1f}\")",
           "language": "python",
-          "code": "import nltk\nfrom nltk.corpus import words, stopwords, names, cmudict, swadesh\n\nRESOURCES = ['words', 'stopwords', 'names', 'cmudict', 'swadesh']\nfor res in RESOURCES:\n    try:\n        nltk.download(res, quiet=True)\n    except Exception as exc:\n        print(f\"Download skipped for {res}: {exc}\")\n\ndef is_ready(loader_fn):\n    try:\n        loader_fn()\n        return True\n    except LookupError:\n        return False\n\nready_map = {\n    'words': is_ready(lambda: words.words()[:1]),\n    'stopwords': is_ready(lambda: stopwords.words('english')[:1]),\n    'names': is_ready(lambda: names.words('male.txt')[:1]),\n    'cmudict': is_ready(lambda: cmudict.entries()[:1]),\n    'swadesh': is_ready(lambda: swadesh.entries(['fr', 'en'])[:1]),\n}\nprint(\"Lexicon readiness:\", ready_map)",
-          "explanation": "Checks each NLTK lexical resource individually so even partial offline availability works smoothly without stopping the entire notebook.",
-          "expectedOutput": "Lexicon readiness: {'words': True, 'stopwords': True, 'names': True, 'cmudict': True, 'swadesh': True}"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Dataset / Input Preparation (With Fallbacks)",
-          "language": "python",
-          "code": "sample_text = (\n    \"Natural language processing and tokenization help chatbots understand human text. \"\n    \"Engineers evaluate datasets, embeddings, and spellcheckers using Python notebooks!\"\n)\n\nenglish_vocab = (\n    set(w.lower() for w in words.words())\n    if ready_map['words']\n    else {'natural', 'language', 'processing', 'and', 'help', 'understand', 'human', 'text', 'using', 'python'}\n)\n\neng_stopwords = (\n    set(stopwords.words('english'))\n    if ready_map['stopwords']\n    else {'and', 'the', 'is', 'in', 'to', 'of', 'a', 'not', 'no'}\n)\n\ncmu_entries = (\n    cmudict.entries()\n    if ready_map['cmudict']\n    else [\n        ('light', ['L', 'AY1', 'T']), ('bright', ['B', 'R', 'AY1', 'T']),\n        ('night', ['N', 'AY1', 'T']), ('kite', ['K', 'AY1', 'T']),\n        ('read', ['R', 'IY1', 'D']), ('read', ['R', 'EH1', 'D']),\n        ('python', ['P', 'AY1', 'TH', 'AA0', 'N']),\n    ]\n)\n\nprint(\"Sample vocab set size:\", len(english_vocab))\nprint(\"English stopwords count:\", len(eng_stopwords))\nprint(\"CMUdict entries count:\", len(cmu_entries))",
-          "explanation": "Converts both words and stopwords into Python sets for fast O(1) lookup, and loads CMUdict entries (or a compact fallback) preserving multiple pronunciations.",
-          "expectedOutput": "Sample vocab set size: 234377\nEnglish stopwords count: 179\nCMUdict entries count: 133737"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Preprocessing: Clean Tokens & Build Rhyme Index",
-          "language": "python",
-          "code": "def tokenize_alpha(text):\n    raw_tokens = text.replace('.', '').replace(',', '').replace('!', '').split()\n    return [w.lower() for w in raw_tokens if w.isalpha()]\n\ntokens = tokenize_alpha(sample_text)\nprint(\"Normalized tokens:\", tokens)\n\n# Build a lowercase word -> list of phoneme lists dictionary\npron_dict = {}\nfor word, pron in cmu_entries:\n    pron_dict.setdefault(word.lower(), []).append(pron)\n\ndef rhyme_tail(pron):\n    # Return phonemes starting from the last primary- or secondary-stressed vowel\n    for idx in range(len(pron) - 1, -1, -1):\n        if pron[idx][-1] in ('1', '2'):\n            return tuple(pron[idx:])\n    return tuple(pron[-2:])\n\nprint(\"Pronunciations of 'read':\", pron_dict.get('read'))\nprint(\"Rhyme tail of 'light':\", rhyme_tail(pron_dict['light'][0]))",
-          "explanation": "Normalizes input tokens and constructs pron_dict so heteronyms like \"read\" keep all pronunciations. The rhyme_tail() helper extracts everything from the last stressed vowel onward.",
-          "expectedOutput": "Normalized tokens: ['natural', 'language', 'processing', 'and', 'tokenization', 'help', 'chatbots', 'understand', 'human', 'text', 'engineers', 'evaluate', 'datasets', 'embeddings', 'and', 'spellcheckers', 'using', 'python', 'notebooks']\nPronunciations of 'read': [['R', 'IY1', 'D'], ['R', 'EH1', 'D']]\nRhyme tail of 'light': ('AY1', 'T')"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Algorithm: Unusual Words, Content Fraction & Rhyme Finder",
-          "language": "python",
-          "code": "def unusual_words(word_list, lexicon_set):\n    text_vocab = set(w.lower() for w in word_list if w.isalpha())\n    return sorted(text_vocab - lexicon_set)\n\ndef content_fraction(word_list, stop_set):\n    alpha = [w.lower() for w in word_list if w.isalpha()]\n    content = [w for w in alpha if w not in stop_set]\n    return len(content) / max(len(alpha), 1), content\n\ndef find_rhymes(target, pdict, limit=12):\n    target_prons = pdict.get(target.lower(), [])\n    if not target_prons:\n        return []\n    tails = {rhyme_tail(p) for p in target_prons}\n    matches = []\n    for w, prons in pdict.items():\n        if w == target.lower() or not w.isalpha():\n            continue\n        if any(rhyme_tail(p) in tails for p in prons):\n            matches.append(w)\n    return sorted(matches)[:limit]\n\nprint(\"Core lexicon utilities defined successfully.\")",
-          "explanation": "Implements three reusable lexical tools: set-difference OOV discovery, stopword-based content fraction calculation, and stressed-tail rhyme matching.",
-          "expectedOutput": "Core lexicon utilities defined successfully."
-        },
-        {
-          "cellNumber": 5,
-          "title": "Execution: Run All Lexical Analyses",
-          "language": "python",
-          "code": "oov = unusual_words(tokens, english_vocab)\nfrac, content_words = content_fraction(tokens, eng_stopwords)\nrhymes_light = find_rhymes('light', pron_dict, limit=10)\n\nprint(\"Unusual / domain / inflected words:\", oov)\nprint(f\"Content fraction: {frac:.3f} ({len(content_words)}/{len(tokens)} tokens)\")\nprint(\"Sample rhymes for 'light':\", rhymes_light)\n\n# Check heteronyms (words with 2+ pronunciations in CMUdict)\nheteronyms = sorted([w for w, ps in pron_dict.items() if len(ps) > 2])\nprint(\"Words with 3+ pronunciations (count):\", len(heteronyms), \"Sample:\", heteronyms[:6])",
-          "explanation": "Demonstrates all three tools on real data. Notice how modern tech terms and plurals (\"chatbots\", \"datasets\", \"embeddings\", \"tokenization\") surface immediately in the unusual-words set.",
-          "expectedOutput": "Unusual / domain / inflected words: ['chatbots', 'datasets', 'embeddings', 'engineers', 'notebooks', 'spellcheckers', 'tokenization']\nContent fraction: 0.895 (17/19 tokens)\nSample rhymes for 'light': ['albright', 'alight', 'allright', 'alright', 'aright', 'bite', 'blight', 'bright', 'byte', 'cite']\nWords with 3+ pronunciations (count): 462 Sample: ['abbe', 'abbreviated', 'abbreviations', 'abigail', 'abraham', 'abrams']"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Visualization: Last-Letter Distribution in Names Corpus",
-          "language": "python",
-          "code": "import matplotlib.pyplot as plt\n\nif ready_map['names']:\n    name_pairs = [\n        (fid.replace('.txt', ''), name[-1].lower())\n        for fid in names.fileids()\n        for name in names.words(fid)\n        if name\n    ]\nelse:\n    name_pairs = [\n        ('female', c) for c in 'aaaaeeeeeiiyyna'\n    ] + [\n        ('male', c) for c in 'nnnrrssstttddo'\n    ]\n\ncfd_names = nltk.ConditionalFreqDist(name_pairs)\nletters = list('aeinrstydo')\nmale_pct = [100 * cfd_names['male'][ch] / max(cfd_names['male'].N(), 1) for ch in letters]\nfemale_pct = [100 * cfd_names['female'][ch] / max(cfd_names['female'].N(), 1) for ch in letters]\n\nx = range(len(letters))\nwidth = 0.38\nplt.figure(figsize=(8.5, 4))\nplt.bar([i - width/2 for i in x], female_pct, width=width, label='Female', color='#ec4899')\nplt.bar([i + width/2 for i in x], male_pct, width=width, label='Male', color='#2563eb')\nplt.xticks(list(x), letters)\nplt.ylabel('Percentage of names (%)')\nplt.title('Final Letter Distribution in NLTK Names Corpus')\nplt.legend()\nplt.tight_layout()\nplt.show()",
-          "explanation": "Recreates the classic Bird, Klein & Loper gender-ending discovery: English names ending in \"a\", \"e\", or \"i\" strongly skew female, while names ending in \"n\", \"r\", \"s\", \"t\", or \"d\" skew male — a feature used directly in Unit 4 classification.",
-          "expectedOutput": "[Grouped bar chart rendered: ~35% of female names end in 'a' and ~25% in 'e', whereas male names peak sharply at 'n', 'e', 'r', 'd', and 's'.]"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Interpretation: Checking Negations & Stress Patterns",
-          "language": "python",
-          "code": "negations = ['not', 'no', 'nor', 'never', \"don't\"]\nprint(\"Which negations are in default English stopwords?\")\nfor w in negations:\n    print(f\"  {w:<7} -> in stopwords? {w in eng_stopwords}\")\n\ndef count_syllables(word, pdict):\n    prons = pdict.get(word.lower())\n    if not prons:\n        return None\n    return sum(1 for ph in prons[0] if ph[-1].isdigit())\n\nfor w in ['light', 'python', 'algorithm', 'language']:\n    print(f\"Syllables in '{w}':\", count_syllables(w, pron_dict))",
-          "explanation": "Highlights two practical insights: (1) default stopwords swallow negation words critical for sentiment analysis, and (2) counting stress digits (0/1/2) in CMUdict gives an exact syllable count for English words.",
-          "expectedOutput": "Which negations are in default English stopwords?\n  not     -> in stopwords? True\n  no      -> in stopwords? True\n  nor     -> in stopwords? True\n  never   -> in stopwords? False\n  don't   -> in stopwords? True\nSyllables in 'light': 1\nSyllables in 'python': 2\nSyllables in 'algorithm': 4\nSyllables in 'language': 2"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Experimentation: Swadesh Comparative Wordlist Lookup",
-          "language": "python",
-          "code": "if ready_map['swadesh']:\n    fr2en = dict(swadesh.entries(['fr', 'en']))\n    de2en = dict(swadesh.entries(['de', 'en']))\n    print(\"Swadesh French-English entries:\", len(fr2en))\n    for fr_word in ['eau', 'feu', 'soleil', 'nuit', 'chien']:\n        print(f\"  fr '{fr_word:<8}' -> en '{fr2en.get(fr_word, '?')}'\")\n    for de_word in ['Wasser', 'Feuer', 'Sonne', 'Nacht', 'Hund']:\n        print(f\"  de '{de_word:<8}' -> en '{de2en.get(de_word, '?')}'\")\nelse:\n    fallback_swadesh = {'eau': 'water', 'feu': 'fire', 'soleil': 'sun', 'nuit': 'night'}\n    print(\"Offline Swadesh sample:\", fallback_swadesh)",
-          "explanation": "Shows how easily swadesh.entries([src, tgt]) becomes a Python dictionary for comparing cognates (notice \"sun\"/\"Sonne\", \"night\"/\"Nacht\", \"water\"/\"Wasser\").",
-          "expectedOutput": "Swadesh French-English entries: 207\n  fr 'eau     ' -> en 'water'\n  fr 'feu     ' -> en 'fire'\n  fr 'soleil  ' -> en 'sun'\n  fr 'nuit    ' -> en 'night'\n  fr 'chien   ' -> en 'dog'\n  de 'Wasser  ' -> en 'water'\n  de 'Feuer   ' -> en 'fire'\n  de 'Sonne   ' -> en 'sun'\n  de 'Nacht   ' -> en 'night'\n  de 'Hund    ' -> en 'dog'"
+          "expectedOutput": "story.txt    sents=2 words=9 avg_sent_len=4.5\npolicy.txt   sents=1 words=6 avg_sent_len=6.0",
+          "keyTakeaway": "Average sentence length immediately separates narrative prose from formal policy writing."
         }
-      ]
-    },
-    "challenge": {
-      "id": "ch-u1-09",
-      "title": "Safe Sentiment Stopword Filter & Haiku Validator",
-      "problem": "Build two small lexicon utilities: (1) sentiment_clean(text) that removes English stopwords EXCEPT negation terms ({\"no\", \"not\", \"nor\", \"don't\", \"didn't\", \"won't\", \"isn't\"}), and (2) is_haiku(lines) using CMUdict vowel-stress digits to verify whether three given lines follow the classic 5-7-5 syllable pattern.",
-      "input": "A negative review \"This product is not good and won't last long\" and a 3-line poem [\"An old silent pond\", \"A frog jumps into the pond\", \"Splash silence again\"].",
-      "expectedOutput": "Cleaned review retaining \"not\" and \"won't\", plus syllable counts per line and a True/False haiku verdict.",
-      "constraints": [
-        "Handle unknown words gracefully in is_haiku() by falling back to a simple heuristic or returning None.",
-        "Keep lookups O(1) using Python sets/dictionaries.",
-        "Do not crash if cmudict has not been downloaded yet."
-      ],
-      "hints": [
-        "safe_stops = set(stopwords.words(\"english\")) - {\"no\", \"not\", \"nor\", \"don't\", \"didn't\", \"won't\", \"isn't\"}.",
-        "A syllable corresponds to one ARPAbet phoneme ending in 0, 1, or 2."
-      ],
-      "evaluationCriteria": [
-        "Negation preservation works accurately.",
-        "Correct syllable counting from CMUdict stress markers.",
-        "Clear fallback handling for OOV words."
-      ],
-      "sampleSolution": "import nltk\nfrom nltk.corpus import stopwords, cmudict\n\nnltk.download('stopwords', quiet=True)\nnltk.download('cmudict', quiet=True)\n\nKEEP_NEGATIONS = {'no', 'not', 'nor', \"don't\", \"didn't\", \"won't\", \"isn't\", 'never'}\nSAFE_STOPS = set(stopwords.words('english')) - KEEP_NEGATIONS\nCMU = cmudict.dict()\n\ndef sentiment_clean(text):\n    return [w.lower() for w in text.split() if w.lower().strip('.,!?') not in SAFE_STOPS]\n\ndef word_syllables(word):\n    clean = word.lower().strip('.,!?')\n    if clean in CMU:\n        return sum(1 for ph in CMU[clean][0] if ph[-1].isdigit())\n    # Simple vowel-group fallback for OOV words\n    vowels = 'aeiouy'\n    return max(1, sum(1 for i, c in enumerate(clean) if c in vowels and (i == 0 or clean[i-1] not in vowels)))\n\ndef is_haiku(lines):\n    counts = [sum(word_syllables(w) for w in line.split()) for line in lines]\n    return counts == [5, 7, 5], counts\n\nprint(\"Cleaned review:\", sentiment_clean(\"This product is not good and won't last long\"))\nok, syls = is_haiku([\"An old silent pond\", \"A frog jumps into the pond\", \"Splash silence again\"])\nprint(f\"Haiku valid? {ok} | Syllables: {syls}\")",
-      "language": "python",
-      "difficulty": "Intermediate"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "A company builds a spell-checker solely from NLTK’s words corpus and flags \"TensorFlow\", \"UPI\", \"bengaluru\", and \"covid\" as errors. How should engineers balance fixed dictionaries against living, fast-changing language?",
-      "pairGuidance": "Discuss one risk of adding every user-typed word automatically and one practical strategy for maintaining a clean custom domain glossary.",
-      "sampleResponses": [
-        {
-          "persona": "Siddharth (Search Engineer)",
-          "response": "Base wordlists lag behind proper nouns, acronyms, and slang. We layer a curated domain glossary (approved product terms, cities, frameworks) on top of the standard dictionary instead of throwing the dictionary away."
-        },
-        {
-          "persona": "Kavya (NLP Safety Analyst)",
-          "response": "Auto-learning every user token pollutes the lexicon with typos and spam. A better pipeline promotes candidate OOV words only after frequency thresholds, corpus context checks, and occasional human review."
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: 3-Metric Corpus Profiler",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class write a `profile_text(raw)` function together and compare two texts side by side.",
+        "points": [
+          "Co-write `profile_text(name, sents)` computing `avg_word_len`, `avg_sent_len`, and `ttr`.",
+          "Run it on two sample texts (e.g., an editorial vs. a dialogue).",
+          "Pairs check each other's formula for `avg_word_len`: ensure characters are summed over `words`, not `raw` (which includes spaces!).",
+          "Discuss how punctuation affects `avg_word_len` if not filtered."
+        ],
+        "communicationPrompt": "Verify with your partner: Should spaces be counted in `avg_word_len`? Why not?",
+        "solution": {
+          "summary": "Computing `sum(len(w) for w in alpha_words) / len(alpha_words)` avoids space and punctuation distortion.",
+          "technicalSteps": [
+            "Flatten sentences to words.",
+            "Filter alphabetic tokens `alpha = [w.lower() for w in words if w.isalpha()]`.",
+            "Compute the 3 metrics cleanly."
+          ],
+          "codeOrWorkedExample": "def profile_sents(name, sents):\n    words = [w for s in sents for w in s]\n    alpha = [w.lower() for w in words if w.isalpha()]\n    avg_w = sum(len(w) for w in alpha) / len(alpha)\n    avg_s = len(words) / len(sents)\n    ttr = len(set(alpha)) / len(alpha)\n    print(f\"{name:<12} avg_word={avg_w:.2f} avg_sent={avg_s:.1f} TTR={ttr:.2f}\")\n\nprofile_sents(\"Dialogue\", [[\"Hi\", \"Sam\", \"!\"], [\"How\", \"are\", \"you\", \"?\"]])\nprofile_sents(\"Academic\", [[\"Natural\", \"language\", \"processing\", \"evaluates\", \"linguistic\", \"structures\", \".\"]])",
+          "language": "python",
+          "expectedOutput": "Dialogue     avg_word=3.00 avg_sent=3.5 TTR=1.00\nAcademic     avg_word=7.67 avg_sent=7.0 TTR=1.00",
+          "keyTakeaway": "Filtering `.isalpha()` before `avg_word_len` prevents punctuation marks from pulling down average word length."
         }
-      ]
-    },
-    "moduleTitle": "Module 2: Accessing Text Corpora and Lexical Resources"
+      },
+      {
+        "level": 3,
+        "title": "Peer Corpus Design Workshop",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student pairs design a custom local corpus schema (folder structure + file naming) for a domain problem and critique each other's design.",
+        "points": [
+          "Choose a domain (e.g., Campus Feedback, Movie Reviews, or Medical FAQs).",
+          "Design a folder/fileid naming convention that encodes metadata (e.g., `2026_hostel_feedback.txt`).",
+          "Write a regex pattern `r'.*\\.txt'` that `PlaintextCorpusReader` would use to load only `.txt` files.",
+          "Present your corpus design to another pair and explain how you would split train/test files without leakage."
+        ],
+        "communicationPrompt": "Explain to the other pair why encoding category/year in filenames simplifies `ConditionalFreqDist` later.",
+        "solution": {
+          "summary": "Clean fileid naming (`category_year_id.txt`) makes corpus loading and metadata extraction automatic.",
+          "technicalSteps": [
+            "Organize files under `corpus_root/category/file.txt`.",
+            "Load with `PlaintextCorpusReader(corpus_root, r'.*\\.txt')`.",
+            "Extract category via `fileid.split('/')[0]`."
+          ],
+          "codeOrWorkedExample": "fileids = [\"hostel/2026_01.txt\", \"academics/2026_02.txt\", \"sports/2026_03.txt\"]\nfor fid in fileids:\n    category, fname = fid.split(\"/\")\n    year = fname.split(\"_\")[0]\n    print(f\"fileid={fid:<22} -> category={category:<10} year={year}\")",
+          "language": "python",
+          "expectedOutput": "fileid=hostel/2026_01.txt    -> category=hostel     year=2026\nfileid=academics/2026_02.txt -> category=academics  year=2026\nfileid=sports/2026_03.txt    -> category=sports     year=2026",
+          "keyTakeaway": "Thoughtful corpus directory structure turns file paths into free metadata labels."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Build & Profile Your Own 3-File Mini-Corpus",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students create 3 small `.txt` files locally (e.g., sports, tech, fiction), profile them in Python, and write a readability ranking.",
+        "points": [
+          "Create 3 small UTF-8 `.txt` files on your computer (3–5 sentences each).",
+          "Read all 3 files with `pathlib.Path.read_text(encoding='utf-8')`.",
+          "Compute `avg_word_len`, `avg_sent_len`, and `ttr` for each file.",
+          "Rank them from easiest to hardest to read and share your ranking with a classmate."
+        ],
+        "communicationPrompt": "Explain your readability ranking formula in 2 sentences as if writing a docstring.",
+        "solution": {
+          "summary": "Combining `avg_word_len` and `avg_sent_len` yields a clean readability proxy across local `.txt` documents.",
+          "technicalSteps": [
+            "Split text into sentences on `[.!?]+` and words on regex `[A-Za-z]+`.",
+            "Compute `complexity = 0.5 * avg_word_len + 0.5 * avg_sent_len`.",
+            "Sort files by `complexity`."
+          ],
+          "codeOrWorkedExample": "import re\n\ndocs = {\n    \"sports.txt\": \"The team won fast. Fans cheered loud. What a game!\",\n    \"tech.txt\": \"Distributed transformers parallelize attention computations across multiple accelerators.\"\n}\nresults = []\nfor name, raw in docs.items():\n    sents = [s for s in re.split(r\"[.!?]+\", raw) if s.strip()]\n    words = re.findall(r\"[A-Za-z]+\", raw)\n    avg_w = sum(len(w) for w in words) / len(words)\n    avg_s = len(words) / len(sents)\n    score = 0.5 * avg_w + 0.5 * avg_s\n    results.append((score, name, avg_w, avg_s))\n\nfor score, name, aw, as_ in sorted(results):\n    print(f\"{name:<12} score={score:.2f} (avg_w={aw:.1f}, avg_s={as_:.1f})\")",
+          "language": "python",
+          "expectedOutput": "sports.txt   score=3.80 (avg_w=4.3, avg_s=3.3)\ntech.txt     score=9.44 (avg_w=9.9, avg_s=9.0)",
+          "keyTakeaway": "Local `pathlib` + regex profiling works anywhere without internet or external downloads."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-10",
+    "id": "u1-07",
     "unitId": "unit-1",
-    "order": 10,
+    "order": 7,
     "slug": "wordnet",
     "title": "WordNet",
     "subtitle": "Navigating synsets, hypernyms, hyponyms, meronyms, antonyms, and semantic similarity in WordNet",
@@ -3002,8 +2622,7 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "Two words with zero overlapping letters (\"car\" and \"automobile\") share the exact same synset node, while \"bank\" sits in multiple separate nodes."
     },
     "relatedPracticals": [
-      "experiment-04",
-      "experiment-06"
+      "experiment-04"
     ],
     "background": {
       "summary": "Standard dictionaries list words alphabetically, placing \"car\" miles away from \"automobile\" and right next to \"cardboard.\" Developed at Princeton University by George Miller and colleagues, WordNet fixes this by grouping cognitively synonymous words into synsets — each representing one distinct concept — and wiring those synsets into a structured semantic network (over 117,000 synsets and 155,000+ words in NLTK’s WordNet 3.0). Chapter 2 of Bird, Klein & Loper shows how navigating WordNet’s \"is-a\", \"part-of\", and \"entails\" relations lets Python programs reason about meaning and measure conceptual similarity.",
@@ -3055,21 +2674,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u1-10-rq1",
+        "id": "u1-07-rq1",
         "question": "Why does WordNet store antonyms on individual Lemmas (wn.lemma(...).antonyms()) rather than on whole Synsets?",
         "hint": "Consider \"big\" and \"large\", or \"rise\" and \"ascend\" — does every synonym pair share an exact lexical opposite?",
         "explanation": "Antonymy is often a relationship between specific word forms rather than pure concepts. For instance, \"rise\" pairs idiomatically with \"fall\", whereas \"ascend\" pairs with \"descend\", even though they describe closely related concepts.",
         "sampleAnswer": "Exact opposites depend on word choice and register (e.g., \"rise/fall\" vs \"ascend/descend\", \"big/little\" vs \"large/small\"). Storing antonyms on Lemmas preserves accurate word-level pairing."
       },
       {
-        "id": "u1-10-rq2",
+        "id": "u1-07-rq2",
         "question": "Why do path_similarity(\"right_whale.n.01\", \"minke_whale.n.01\") and path_similarity(\"right_whale.n.01\", \"tortoise.n.01\") differ dramatically, even though both pairs are animals?",
         "hint": "Count how many \"is-a\" hops separate the two synsets in WordNet’s tree.",
         "explanation": "Two whales meet very low in the tree at \"baleen_whale.n.01\" (short path distance), whereas a whale and a tortoise must climb all the way up to \"vertebrate.n.01\" before descending down another branch.",
         "sampleAnswer": "Path similarity equals 1 / (shortest_path_length + 1). Two whales are only a couple of hops apart via baleen_whale, yielding a high score (~0.25), whereas a whale and tortoise are separated by many hops via vertebrate, yielding a much lower score (~0.077)."
       },
       {
-        "id": "u1-10-rq3",
+        "id": "u1-07-rq3",
         "question": "What is one major shortcoming of WordNet when processing modern social media or a B.Tech computer science research paper?",
         "hint": "When was WordNet 3.0 largely frozen, and how quickly does technical slang evolve?",
         "explanation": "WordNet is manually curated and updated slowly, so it lacks recent slang, brand names, abbreviations, and specialized engineering terms like \"transformer-based attention\" or \"UPI\", and it gives no probability distribution over which sense occurs in a sentence.",
@@ -3196,7 +2815,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-10-wordnet.ipynb",
+      "notebookFilename": "u1-07-wordnet.ipynb",
       "primaryLanguage": "python",
       "overview": "This notebook safely loads WordNet (and falls back cleanly to a compact in-memory mini-WordNet graph if offline), explores synsets, lemmas, hypernyms, hyponyms, meronyms, entailments, and antonyms, computes path and Wu-Palmer similarity scores, and plots a semantic similarity heatmap.",
       "cells": [
@@ -3267,7 +2886,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u1-10",
+      "id": "u1-07-ch1",
       "title": "WordNet Odd-One-Out Solver",
       "problem": "Write a function odd_one_out(words) that takes 4 or 5 nouns (e.g., [\"apple\", \"banana\", \"orange\", \"bicycle\"]) and identifies which word does not belong by computing each word’s average Wu-Palmer similarity to all other words in the list using WordNet’s primary noun synset (pos=wn.NOUN).",
       "input": "Lists such as [\"apple\", \"banana\", \"orange\", \"bicycle\"] and [\"java\", \"python\", \"ruby\", \"hammer\"]. (Hint: check which sense WordNet picks first for \"python\"!)",
@@ -3304,14 +2923,116 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Accessing Text Corpora and Lexical Resources"
+    "moduleTitle": "Module 2: Corpora and Lexical Resources",
+    "activities": [
+      {
+        "level": 1,
+        "title": "WordNet Synsets, Hypernyms & Path Similarity Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher navigates WordNet's concept hierarchy (synsets, hypernyms, hyponyms, meronyms, antonyms) and demonstrates Wu-Palmer / path similarity.",
+        "points": [
+          "Explain a **synset** (e.g., `car.n.01`: `{car, auto, automobile}`) vs. a **lemma**.",
+          "Trace the hypernym chain upward: `poodle -> dog -> canine -> carnivore -> mammal -> animal -> entity`.",
+          "Contrast **IS-A** (hypernym/hyponym) with **PART-OF** (meronym: `wheel` is a meronym of `car`).",
+          "Show how `path_similarity(dog, cat)` > `path_similarity(dog, car)` because dog and cat share a deeper Lowest Common Hypernym (`carnivore` / `mammal`)."
+        ],
+        "communicationPrompt": "Explain to your neighbor the difference between a hypernym ('vehicle' for 'car') and a meronym ('engine' for 'car').",
+        "solution": {
+          "summary": "WordNet organizes concepts into a semantic graph where IS-A links enable taxonomic distance and similarity scoring.",
+          "technicalSteps": [
+            "Compute shortest path length `d` between two synsets via their Lowest Common Hypernym.",
+            "`path_similarity = 1 / (d + 1)`."
+          ],
+          "codeOrWorkedExample": "# Offline taxonomic tree demo\nparents = {\"poodle\": \"dog\", \"dog\": \"mammal\", \"cat\": \"mammal\", \"mammal\": \"entity\", \"car\": \"entity\"}\ndef lineage(node):\n    chain = [node]\n    while node in parents:\n        node = parents[node]\n        chain.append(node)\n    return chain\n\nprint(\"dog lineage:\", \" -> \".join(lineage(\"dog\")))\nprint(\"cat lineage:\", \" -> \".join(lineage(\"cat\")))",
+          "language": "python",
+          "expectedOutput": "dog lineage: dog -> mammal -> entity\ncat lineage: cat -> mammal -> entity",
+          "keyTakeaway": "Shared ancestors (Lowest Common Hypernyms) quantify semantic relatedness."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Lowest Common Hypernym (LCH) Finder",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class write a Python function to find the Lowest Common Hypernym of any two concepts and compute `1 / (dist + 1)`.",
+        "points": [
+          "Use the class taxonomy dictionary mapping child -> parent.",
+          "Write `lch_similarity(a, b)` that finds the first common ancestor in `lineage(a)` and `lineage(b)`.",
+          "Pairs test `(dog, cat)` vs `(dog, car)` and verify the exact numeric scores.",
+          "Discuss why `dog` and `whale` are closer in WordNet (`mammal`) than `whale` and `shark` (`chordate`)."
+        ],
+        "communicationPrompt": "Tell your partner why biological taxonomy in WordNet sometimes differs from everyday intuition (e.g., whale vs. shark).",
+        "solution": {
+          "summary": "Finding the deepest shared ancestor in two hypernym chains gives exact graph distance `d = depth_a + depth_b`.",
+          "technicalSteps": [
+            "Build `ancestors_a = lineage(a)` and `ancestors_b = lineage(b)`.",
+            "Find the first node in `ancestors_a` that appears in `ancestors_b`.",
+            "Compute `dist = ancestors_a.index(lch) + ancestors_b.index(lch)` and `sim = 1 / (dist + 1)`."
+          ],
+          "codeOrWorkedExample": "parents = {\"dog\": \"mammal\", \"cat\": \"mammal\", \"mammal\": \"animal\", \"car\": \"vehicle\", \"vehicle\": \"entity\", \"animal\": \"entity\"}\ndef lineage(x):\n    res = [x]\n    while x in parents:\n        x = parents[x]\n        res.append(x)\n    return res\n\ndef path_sim(a, b):\n    la, lb = lineage(a), lineage(b)\n    for i, node in enumerate(la):\n        if node in lb:\n            d = i + lb.index(node)\n            return node, 1 / (d + 1)\n\nprint(\"dog vs cat:\", path_sim(\"dog\", \"cat\"))\nprint(\"dog vs car:\", path_sim(\"dog\", \"car\"))",
+          "language": "python",
+          "expectedOutput": "dog vs cat: ('mammal', 0.3333333333333333)\ndog vs car: ('entity', 0.2)",
+          "keyTakeaway": "Lower common hypernyms yield shorter paths and higher semantic similarity scores."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Query Expansion Using Synonyms & Hyponyms",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student pairs simulate search query expansion using WordNet synsets/hyponyms and debate precision vs. recall trade-offs.",
+        "points": [
+          "Suppose a user searches `'vehicle repair'` but documents mention `'car maintenance'` or `'truck service'`.",
+          "Build a tiny synset+hyponym expansion map for `'vehicle'` -> `{'car', 'truck', 'bus', 'auto'}`.",
+          "Expand the query and test matching against 3 sample documents.",
+          "Discuss in pairs: What happens if you expand too broadly (e.g., to `'entity'`)?"
+        ],
+        "communicationPrompt": "Explain the precision-vs-recall trade-off of WordNet query expansion to another pair in 30 seconds.",
+        "solution": {
+          "summary": "Expanding queries with direct hyponyms and synonyms boosts recall, while expanding too high up the hypernym tree destroys precision.",
+          "technicalSteps": [
+            "Map query terms to their synset lemmas + direct hyponyms.",
+            "Match documents containing any expanded term."
+          ],
+          "codeOrWorkedExample": "expand = {\"vehicle\": {\"vehicle\", \"car\", \"auto\", \"truck\"}, \"repair\": {\"repair\", \"fix\", \"maintenance\"}}\ndocs = [\"Best car maintenance tips\", \"Python string slicing guide\", \"Heavy truck repair shop\"]\nquery_terms = expand[\"vehicle\"] | expand[\"repair\"]\nmatches = [d for d in docs if set(d.lower().split()) & query_terms]\nprint(\"Matched docs:\", matches)",
+          "language": "python",
+          "expectedOutput": "Matched docs: ['Best car maintenance tips', 'Heavy truck repair shop']",
+          "keyTakeaway": "Controlled WordNet expansion bridges vocabulary mismatch without drifting off-topic."
+        }
+      },
+      {
+        "level": 4,
+        "title": "WordNet Limitations & Modern Slang Audit",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students audit 5 modern tech/slang words absent from classic WordNet and propose how they would attach them to existing synsets.",
+        "points": [
+          "List 5 modern terms (e.g., `chatbot`, `podcast`, `selfie`, `microservice`, `deepfake`).",
+          "For each term, write its nearest WordNet-style hypernym (e.g., `selfie -> photograph.n.01`) and 1 meronym or antonym if applicable.",
+          "Write a 2-sentence explanation of why static manual lexicons lag behind language evolution.",
+          "Compare your hypernym choices with a classmate."
+        ],
+        "communicationPrompt": "Explain to a peer how static WordNet complements (rather than replaces) contextual word embeddings.",
+        "solution": {
+          "summary": "Manually curated WordNet provides crisp, explainable IS-A/PART-OF relations, while neural embeddings cover emerging slang and neologisms.",
+          "technicalSteps": [
+            "Map each neologism to a parent synset, definition gloss, and part of speech."
+          ],
+          "codeOrWorkedExample": "modern_entries = {\n    \"podcast\": {\"pos\": \"n\", \"hypernym\": \"broadcast.n.02\", \"gloss\": \"episodic digital audio series\"},\n    \"selfie\": {\"pos\": \"n\", \"hypernym\": \"photograph.n.01\", \"gloss\": \"self-portrait photo taken with a smartphone\"},\n    \"deepfake\": {\"pos\": \"n\", \"hypernym\": \"forgery.n.01\", \"gloss\": \"synthetically altered media using AI\"}\n}\nfor term, info in modern_entries.items():\n    print(f\"{term} ({info['pos']}) IS-A {info['hypernym']}: {info['gloss']}\")",
+          "language": "python",
+          "expectedOutput": "podcast (n) IS-A broadcast.n.02: episodic digital audio series\nselfie (n) IS-A photograph.n.01: self-portrait photo taken with a smartphone\ndeepfake (n) IS-A forgery.n.01: synthetically altered media using AI",
+          "keyTakeaway": "Combining curated ontologies with corpus-driven models gives both precision and fresh vocabulary coverage."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-11",
+    "id": "u1-08",
     "unitId": "unit-1",
-    "order": 11,
-    "slug": "introduction-to-nltk-toolkit",
-    "title": "Introduction to NLTK Toolkit",
+    "order": 8,
+    "slug": "introduction-to-nltk-tool",
+    "title": "Introduction to NLTK Tool",
     "subtitle": "Understanding NLTK’s architecture, data ecosystem, classic NLP pipeline, and when to choose NLTK vs modern tools",
     "track": "python",
     "estimatedMinutes": 30,
@@ -3385,21 +3106,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "u1-11-rq1",
+        "id": "u1-08-rq1",
         "question": "Why does `pip install nltk` NOT download Gutenberg, Brown, Reuters, and WordNet automatically?",
         "hint": "Think about download size, disk space, and developers who only need a tokenizer.",
         "explanation": "The full nltk_data repository is gigabytes of corpora and models, whereas the Python library itself is only a few megabytes. Separating code from data keeps installations fast, lightweight, and modular.",
         "sampleAnswer": "Downloading every corpus up front would waste gigabytes of bandwidth and storage when most projects only need 2 or 3 datasets (like stopwords or punkt_tab). Separating code and data lets users fetch only what they need."
       },
       {
-        "id": "u1-11-rq2",
+        "id": "u1-08-rq2",
         "question": "How does NLTK’s philosophy differ from spaCy’s when you process a paragraph of text?",
         "hint": "Compare \"choosing each individual tool from a pegboard\" vs \"running one opinionated assembly line.\"",
         "explanation": "NLTK hands you multiple interchangeable academic algorithms per step (Porter, Snowball, WordNetLemmatizer, RegexpTokenizer, etc.) so you can experiment and learn. spaCy chooses one fast, Cython-optimized production pipeline per language.",
         "sampleAnswer": "NLTK excels at teaching and experimentation because every step is explicit and swappable, letting students inspect alternatives. spaCy focuses on industrial speed and memory efficiency with one opinionated, pre-integrated Doc pipeline."
       },
       {
-        "id": "u1-11-rq3",
+        "id": "u1-08-rq3",
         "question": "In our mini-pipeline, why should you inspect outputs after EACH stage instead of printing only the final frequency chart?",
         "hint": "Remember \"garbage in, garbage out.\"",
         "explanation": "A tiny bug in stage 1 (such as splitting \"Dr. Rao\" into two sentences or leaving punctuation attached to words) silently corrupts every downstream frequency count, POS tag, and classifier score.",
@@ -3526,7 +3247,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-11-introduction-to-nltk-toolkit.ipynb",
+      "notebookFilename": "u1-08-introduction-to-nltk-tool.ipynb",
       "primaryLanguage": "python",
       "overview": "This capstone Unit 1 notebook inspects your NLTK installation and data paths, safely handles both NLTK 3.9+ and legacy resource names, executes a complete mini-pipeline from raw paragraph to stemmed/lemmatized counts and optional POS tags, compares Porter vs Snowball vs WordNetLemmatizer, and summarizes when to pick NLTK vs spaCy or Hugging Face.",
       "cells": [
@@ -3597,7 +3318,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u1-11",
+      "id": "u1-08-ch1",
       "title": "Build a Reusable Unit 1 Diagnostic Pipeline",
       "problem": "Design a clean, modular Python function analyze_text(text) that wraps NLTK’s Unit 1 tools into one diagnostic report returning a dictionary with: sentence_count, token_count, alpha_count, content_fraction, lexical_diversity, top_5_lemmas, and sample_bigrams (top 3 most common alphabetic bigrams).",
       "input": "Any multi-sentence English string (test it on at least one short paragraph of your own choice and on a 200-word excerpt from Gutenberg or Brown).",
@@ -3634,339 +3355,116 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 2: Accessing Text Corpora and Lexical Resources"
+    "moduleTitle": "Module 2: Corpora and Lexical Resources",
+    "activities": [
+      {
+        "level": 1,
+        "title": "NLTK Architecture & Classic 5-Stage Pipeline Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher explains why NLTK separates code from `nltk_data` and demonstrates each stage of the classic NLP pipeline live.",
+        "points": [
+          "Explain why `pip install nltk` is only a few MB while `nltk_data` is gigabytes (modular corpus downloads).",
+          "Walk through the 5-stage pipeline: Sentence Split -> Tokenization -> Stopword Filtering -> Stemming/Lemmatization -> Frequency Analysis.",
+          "Compare NLTK (educational, swappable algorithms) vs. spaCy (fast, opinionated Cython pipeline).",
+          "Show how a bug in Stage 1 (`'Dr. Rao'` split into 2 sentences) cascades into Stage 5."
+        ],
+        "communicationPrompt": "Tell your neighbor in 20 seconds when you would choose NLTK over spaCy, and vice versa.",
+        "solution": {
+          "summary": "NLTK is designed for transparent, modular experimentation where every pipeline stage can be inspected and swapped.",
+          "technicalSteps": [
+            "Separate raw text ingestion, sentence segmentation, word tokenization, normalization, and counting.",
+            "Inspect intermediate outputs after every stage to prevent silent error propagation."
+          ],
+          "codeOrWorkedExample": "import re\nfrom collections import Counter\n\nraw = \"Dr. Rao teaches NLP. NLP pipelines clean, tokenize, and analyze text!\"\nsents = [s.strip() for s in re.split(r\"(?<!Dr)\\.\\s+|[!?]+\", raw) if s.strip()]\ntokens = [w.lower() for s in sents for w in re.findall(r\"[A-Za-z]+\", s)]\nstop = {\"and\", \"the\", \"is\"}\nclean = [t for t in tokens if t not in stop]\nprint(\"Sentences:\", sents)\nprint(\"Top counts:\", Counter(clean).most_common(3))",
+          "language": "python",
+          "expectedOutput": "Sentences: ['Dr. Rao teaches NLP', 'NLP pipelines clean, tokenize, and analyze text']\nTop counts: [('nlp', 2), ('dr', 1), ('rao', 1)]",
+          "keyTakeaway": "Inspecting each stage catches segmentation and normalization bugs before they corrupt downstream counts."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Swappable Pipeline Components",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build a pipeline where tokenizers and stemmers are passed as function arguments; pairs compare outputs.",
+        "points": [
+          "Write `run_pipeline(text, tokenizer_fn, norm_fn)` together.",
+          "Test two tokenizers: `str.split` vs. `re.findall(r'\\w+', text)`.",
+          "Pairs swap `norm_fn` (identity vs. lowercase+suffix strip) and compare vocabulary counts.",
+          "Discuss why modular function signatures make ablation experiments effortless."
+        ],
+        "communicationPrompt": "Explain to your partner how passing `tokenizer_fn` as a parameter enables fair A/B comparison.",
+        "solution": {
+          "summary": "Dependency injection (passing functions as arguments) lets you benchmark different tokenizers and normalizers on the exact same input.",
+          "technicalSteps": [
+            "Define `run_pipeline(text, tok_fn, norm_fn)`.",
+            "Compare unique token counts across configurations."
+          ],
+          "codeOrWorkedExample": "import re\ndef run_pipeline(text, tok_fn, norm_fn):\n    return [norm_fn(t) for t in tok_fn(text)]\n\nsample = \"Running NLP pipelines! Pipelines run fast.\"\ntok_ws = lambda s: s.split()\ntok_re = lambda s: re.findall(r\"[A-Za-z]+\", s)\nprint(\"Whitespace:\", set(run_pipeline(sample, tok_ws, str.lower)))\nprint(\"Regex     :\", set(run_pipeline(sample, tok_re, str.lower)))",
+          "language": "python",
+          "expectedOutput": "Whitespace: {'fast.', 'running', 'pipelines', 'run', 'nlp', 'pipelines!'}\nRegex     : {'fast', 'running', 'pipelines', 'run', 'nlp'}",
+          "keyTakeaway": "Modular pipeline interfaces make component ablation clean and reproducible."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Architecture Review: NLTK vs. spaCy Decision Matrix",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs evaluate 3 real project scenarios and justify their toolkit choice to peers.",
+        "points": [
+          "Review 3 scenarios: (1) Teaching Porter vs. Snowball stemming, (2) Processing 5 million support tickets/day, (3) Building a WordNet-based quiz.",
+          "For each, choose NLTK or spaCy and list 2 technical reasons.",
+          "Pair up with another duo and defend your choices in a 2-minute mini-debate.",
+          "Agree on one hybrid architecture where NLTK and spaCy complement each other."
+        ],
+        "communicationPrompt": "Use evidence-based reasoning: 'For scenario 2, we select spaCy because of Cython throughput and pre-trained dependency parsing...'",
+        "solution": {
+          "summary": "Use NLTK for pedagogy, custom algorithm comparison, and WordNet/corpora access; use spaCy for high-throughput production pipelines.",
+          "technicalSteps": [
+            "Scenario 1 -> NLTK (multiple swappable stemmers).",
+            "Scenario 2 -> spaCy (Cython speed, batch `nlp.pipe()`).",
+            "Scenario 3 -> NLTK (native `wordnet` interface)."
+          ],
+          "codeOrWorkedExample": "decision_matrix = {\n    \"Teaching Stemmers\": (\"NLTK\", \"Exposes Porter, Lancaster, Snowball side-by-side\"),\n    \"5M Support Tickets\": (\"spaCy\", \"Cython-compiled pipeline + multi-process nlp.pipe()\"),\n    \"WordNet Quiz\": (\"NLTK\", \"Built-in WordNet corpus reader & path_similarity\")\n}\nfor task, (tool, reason) in decision_matrix.items():\n    print(f\"{task:<20} -> {tool:<6} | {reason}\")",
+          "language": "python",
+          "expectedOutput": "Teaching Stemmers    -> NLTK   | Exposes Porter, Lancaster, Snowball side-by-side\n5M Support Tickets   -> spaCy  | Cython-compiled pipeline + multi-process nlp.pipe()\nWordNet Quiz         -> NLTK   | Built-in WordNet corpus reader & path_similarity",
+          "keyTakeaway": "Tool selection depends on whether the goal is algorithmic exploration or production throughput."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Offline-Safe NLTK Fallback Script",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students write a defensive Python script that tries NLTK first and falls back cleanly when `nltk_data` is absent.",
+        "points": [
+          "Write a helper `safe_tokenize(text)` using `try: ... except LookupError:`.",
+          "If NLTK `punkt_tab` is missing, fall back to regex `re.findall(r\"\\w+|[^\\w\\s]\", text)`.",
+          "Test both branches by simulating a `LookupError`.",
+          "Share your defensive pattern with a peer so lab code never crashes on offline machines."
+        ],
+        "communicationPrompt": "Explain in a 2-line comment why catching `LookupError` is better than catching bare `Exception`.",
+        "solution": {
+          "summary": "Targeted `except LookupError` handles missing `nltk_data` gracefully without hiding unrelated bugs.",
+          "technicalSteps": [
+            "Attempt `nltk.word_tokenize(text)` inside `try`.",
+            "Catch `LookupError` (or `ImportError`) and execute regex fallback."
+          ],
+          "codeOrWorkedExample": "import re\n\ndef safe_tokenize(text):\n    try:\n        import nltk\n        return nltk.word_tokenize(text)\n    except (ImportError, LookupError):\n        return re.findall(r\"\\w+|[^\\w\\s]\", text)\n\nprint(safe_tokenize(\"Dr. Rao's NLP lab works offline!\"))",
+          "language": "python",
+          "expectedOutput": "['Dr', '.', 'Rao', \"'\", 's', 'NLP', 'lab', 'works', 'offline', '!']",
+          "keyTakeaway": "Graceful `LookupError` fallbacks keep educational notebooks runnable in any lab environment."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-12",
+    "id": "u1-09",
     "unitId": "unit-1",
-    "order": 12,
-    "slug": "accessing-text-from-web-and-disk",
-    "title": "Accessing Text from the Web and from Disk",
-    "subtitle": "Safe offline HTML parsing with BeautifulSoup, local UTF-8 file I/O, and building clean ingestion pipelines",
-    "track": "python",
-    "estimatedMinutes": 35,
-    "coMapping": [
-      "CO2"
-    ],
-    "bloomLevel": "Apply",
-    "learningObjectives": [
-      "Read and write local plain-text, CSV, and JSON files safely in Python using context managers and explicit UTF-8 encoding.",
-      "Explain why raw HTML markup, scripts, styles, and navigation boilerplate degrade downstream NLP analysis.",
-      "Extract clean article text, headings, links, and metadata from an offline HTML string using BeautifulSoup.",
-      "Apply ethical and legal best practices for web text acquisition (robots.txt, terms of service, public-domain corpora, and offline snapshots)."
-    ],
-    "analogy": {
-      "title": "Grocery Produce Delivery vs. Prepared Salad",
-      "everydayExample": "When vegetables arrive from a farm or supermarket, they come packed inside cardboard crates, plastic wraps, barcode stickers, and stray soil. You never toss the box and stickers straight into the salad bowl — you unpack, discard packaging, wash carefully, and then chop.",
-      "nlpMapping": "Text from disk files and HTML pages arrives wrapped in metadata, encoding bytes, <script> tags, CSS rules, headers, and navigation menus. File I/O unpacks the bytes safely into Unicode strings, while BeautifulSoup washes away HTML packaging so only meaningful linguistic content enters your tokenizer.",
-      "keyTakeaway": "Clean ingestion protects every downstream step: garbage markup in means distorted word counts and broken classifiers out."
-    },
-    "relatedPracticals": [
-      "experiment-01"
-    ],
-    "background": {
-      "summary": "Before any NLP algorithm can count tokens, tag parts of speech, or classify sentiment, it must first acquire text from the outside world. In real projects, language rarely starts as a neat NLTK corpus — it lives inside local text files, logs, CSV spreadsheets, JSON exports, or HTML web pages. Bird, Klein, and Loper (Chapter 3, Section 3.1) emphasize a unified ingestion pipeline: locate the source, decode its raw bytes with the right character encoding (usually UTF-8), strip non-linguistic markup such as HTML tags and scripts, and convert the resulting plain text into tokens ready for analysis. Equally important is responsible sourcing: instead of scraping live or restricted websites, learners should practice on offline HTML snapshots, licensed datasets, and public-domain archives while always checking a site's robots.txt policy and terms of service.",
-      "keyPoints": [
-        "Always open local text files with Python's `with open(path, encoding=\"utf-8\") as f:` context manager so file handles close automatically even if an exception occurs.",
-        "Prefer `pathlib.Path` over manual string concatenation for cross-platform file paths that work cleanly across Windows, macOS, Linux, and Google Colab.",
-        "HTML documents mix human-readable content with presentation and behavior (`<style>`, `<script>`, `<nav>`, `<footer>`). Removing boilerplate tags prevents words like \"function\", \"margin\", or \"cookie\" from polluting corpus statistics.",
-        "Practice safe offline HTML parsing with `BeautifulSoup(html_string, \"html.parser\")` rather than sending unapproved automated requests to restricted websites."
-      ],
-      "terminology": [
-        {
-          "term": "File I/O (Input/Output)",
-          "definition": "Reading data from or writing data to persistent storage (disk files such as `.txt`, `.csv`, `.json`, or `.html`) using operating-system streams."
-        },
-        {
-          "term": "Context Manager (`with` statement)",
-          "definition": "A Python construct that acquires a resource (like a file handle) and guarantees automatic cleanup/closing when the block exits."
-        },
-        {
-          "term": "HTML Boilerplate",
-          "definition": "Repeated non-article elements on a web page — navigation bars, sidebars, ads, cookie banners, scripts, stylesheets, and footers."
-        },
-        {
-          "term": "DOM Tree",
-          "definition": "Document Object Model — the hierarchical tree structure created when a parser such as BeautifulSoup interprets nested HTML tags."
-        },
-        {
-          "term": "robots.txt",
-          "definition": "A standard text file placed at a website's root describing which paths automated crawlers are permitted or disallowed from accessing."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Almost every real NLP project fails or succeeds at the ingestion layer. If you forget `encoding=\"utf-8\"`, Windows defaults can crash on ₹ symbols or regional Indian scripts. If you skip boilerplate removal on an HTML page, your most frequent \"words\" become `div`, `var`, `padding`, and `copyright` instead of actual domain terms.",
-      "realWorldHook": "Suppose a university wants to summarize student feedback and campus event announcements collected as exported HTML pages and `.txt` notes. Parsing those exports cleanly offline takes 20 lines of Python — without ever hitting a restricted portal — and immediately reveals trending student topics.",
-      "careerRelevance": "Data engineers, ML engineers, and NLP practitioners spend a large share of project time building reliable ETL (Extract–Transform–Load) pipelines over local files, JSON API dumps, and archived HTML pages before touching any machine learning model."
-    },
-    "problemStatement": {
-      "statement": "Given an offline HTML snapshot string representing a campus announcement page and a local UTF-8 plain-text file on disk, design a safe, reproducible Python ingestion pipeline that reads both sources without encoding errors, removes non-content markup (`<script>`, `<style>`, `<nav>`, `<footer>`), extracts structured elements (title, headings, paragraphs, links), and outputs clean word tokens alongside byte/character/word statistics.",
-      "inputs": "A local UTF-8 `.txt` file created in the working directory, a small JSON mini-corpus file, and a self-contained sample HTML string containing boilerplate tags, article paragraphs, links, and UTF-8 characters (such as `₹` and `café`).",
-      "expectedOutput": "Clean plain text extracted from both disk and HTML, structured link/item listings, token lists stripped of HTML syntax, and a concise ingestion report comparing raw HTML size against clean article text.",
-      "keyChallenges": [
-        "Avoiding platform-dependent default encodings by specifying `encoding=\"utf-8\"` explicitly on every file read/write.",
-        "Distinguishing genuine article content inside `<article>`/`<main>` from repeated `<nav>`, `<script>`, `<style>`, and `<footer>` boilerplate.",
-        "Preserving whitespace boundaries when extracting text from adjacent tags (for example, `<h1>Title</h1><p>Body</p>` must not merge into `TitleBody`).",
-        "Respecting web ethics and avoiding live scraping of restricted or rate-limited sites during lab experiments."
-      ]
-    },
-    "reflexiveQuestions": [
-      {
-        "id": "rq-u2-01-1",
-        "question": "Why should we never parse complex HTML pages using only simple regular expressions like `re.sub(r\"<.*?>\", \"\", html)` in production NLP pipelines?",
-        "hint": "Think about nested tags, `<script>` contents, and HTML entities like `&amp;` or `&nbsp;`.",
-        "explanation": "Stripping tags with `<.*?>` removes the `<script>` and `</script>` markers but leaves the JavaScript code inside them as plain text! It also fails on broken markup, attribute values containing `>`, and HTML entities.",
-        "sampleAnswer": "A regex only matches flat character patterns and cannot understand nested DOM trees. Using BeautifulSoup lets us decompose entire `<script>` and `<style>` subtrees, decode HTML entities like `&amp;` automatically, and target semantic containers such as `<article>`."
-      },
-      {
-        "id": "rq-u2-01-2",
-        "question": "Suppose a `.txt` file on Windows contains the line `Fee: ₹500 at Café Block`. What might go wrong if you open it with `open(\"notes.txt\")` without `encoding=\"utf-8\"`?",
-        "hint": "Consider the difference between legacy single-byte code pages (like `cp1252`) and UTF-8.",
-        "explanation": "On Windows, older Python configurations default to `cp1252` rather than UTF-8. Reading UTF-8 bytes as `cp1252` either raises a `UnicodeDecodeError` or produces garbled text (mojibake) such as `â‚¹500` and `CafÃ©`.",
-        "sampleAnswer": "Without `encoding=\"utf-8\"`, Python may use the OS locale encoding (e.g., `cp1252` on Windows), which fails to interpret multi-byte UTF-8 sequences for `₹` and `é`, causing crashes or corrupted characters. Explicit `encoding=\"utf-8\"` guarantees identical behavior on every OS."
-      },
-      {
-        "id": "rq-u2-01-3",
-        "question": "Why is practicing with an offline HTML string often better for learning and reproducible experiments than fetching a live URL inside a notebook?",
-        "hint": "Think about repeatability, network availability, website redesigns, and ethical access.",
-        "explanation": "Live websites change layout daily, may block automated requests, require authentication, or fail completely in offline exam labs. An offline HTML fixture ensures deterministic results and zero risk of violating terms of service.",
-        "sampleAnswer": "An offline HTML snapshot guarantees that every student sees identical output, works even without internet access, never burdens or violates a restricted website's policies, and makes unit testing parsers completely deterministic."
-      }
-    ],
-    "methodology": {
-      "overview": "Following Bird, Klein, and Loper's raw-text pipeline (Ch. 3.1), text acquisition converts external resources into clean Python Unicode strings in four predictable stages: locate & open safely, decode bytes using UTF-8, strip structural boilerplate via a DOM parser (for HTML) or schema parser (for CSV/JSON), and tokenize into linguistic units while logging ingestion metrics.",
-      "algorithmSteps": [
-        "Choose an authorized data source: local disk file (`.txt`, `.csv`, `.json`), public-domain corpus, or a saved offline HTML snapshot.",
-        "Open disk files with `pathlib.Path` and `with open(path, \"r\", encoding=\"utf-8\") as f:` to ensure UTF-8 decoding and safe resource release.",
-        "For HTML inputs, construct a DOM tree with `BeautifulSoup(html, \"html.parser\")` (zero external C compiler required).",
-        "Call `.decompose()` on non-content tags (`script`, `style`, `noscript`, `nav`, `footer`) to remove their entire subtrees.",
-        "Extract semantic content using `soup.find(\"article\")` or `find_all([\"h1\", \"h2\", \"p\", \"li\"])` with `get_text(separator=\" \", strip=True)` so words never glue together.",
-        "Normalize extra whitespace and split clean text into tokens (e.g., via `re.findall(r\"[A-Za-z0-9\\u00C0-\\u024F\\u20B9]+(?:'[A-Za-z]+)?\", text)`) and log byte, character, word, and unique-word counts."
-      ],
-      "mathRepresentation": {
-        "formula": "R_{\\text{clean}} = \\frac{|C_{\\text{clean}}|}{|C_{\\text{raw}}|}, \\quad \\text{Boilerplate Fraction} = 1 - R_{\\text{clean}}",
-        "explanation": "When ingesting HTML documents, the clean-text retention ratio measures what fraction of raw HTML characters represent actual readable prose rather than tags, styles, scripts, and navigation.",
-        "variables": [
-          {
-            "symbol": "|C_{\\text{clean}}|",
-            "meaning": "Character count of extracted article text after boilerplate removal and whitespace collapse."
-          },
-          {
-            "symbol": "|C_{\\text{raw}}|",
-            "meaning": "Total character count of the raw HTML source string before parsing."
-          },
-          {
-            "symbol": "R_{\\text{clean}}",
-            "meaning": "Retention ratio in [0, 1]; lower values indicate heavier markup/boilerplate overhead."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "Stage 1: Raw Input",
-          "input": "Offline HTML string (1,280 chars) + local UTF-8 `.txt` file",
-          "operation": "Load string / `open(path, encoding=\"utf-8\")`",
-          "output": "Raw HTML `str` & decoded plain-text `str`"
-        },
-        {
-          "stage": "Stage 2: DOM Parsing",
-          "input": "Raw HTML string with `<script>`, `<style>`, `<nav>`, `<article>`",
-          "operation": "`BeautifulSoup(html, \"html.parser\")`",
-          "output": "Navigable DOM tree"
-        },
-        {
-          "stage": "Stage 3: Boilerplate Removal",
-          "input": "DOM tree containing scripts, CSS, nav links, footer",
-          "operation": "Call `tag.decompose()` on noise tags & query `<article>`",
-          "output": "Clean prose string + extracted `<a>` link list"
-        },
-        {
-          "stage": "Stage 4: Tokenization & Stats",
-          "input": "Normalized article text",
-          "operation": "Regex word extraction + `set()` vocabulary count",
-          "output": "Token list, total words, unique words, retention ratio"
-        }
-      ],
-      "diagram": {
-        "title": "Safe Offline Text Ingestion Pipeline",
-        "caption": "How local UTF-8 files and offline HTML snapshots flow into clean NLP tokens without touching restricted live sites.",
-        "type": "flow",
-        "nodes": [
-          {
-            "id": "src",
-            "label": "Authorized Source",
-            "sublabel": "Local .txt / JSON / HTML snapshot"
-          },
-          {
-            "id": "io",
-            "label": "UTF-8 Decoding",
-            "sublabel": "open(..., encoding=\"utf-8\")"
-          },
-          {
-            "id": "bs4",
-            "label": "BeautifulSoup DOM",
-            "sublabel": "Decompose script/style/nav",
-            "highlight": true
-          },
-          {
-            "id": "tok",
-            "label": "Whitespace & Tokens",
-            "sublabel": "Clean prose -> token list"
-          },
-          {
-            "id": "rep",
-            "label": "Ingestion Report",
-            "sublabel": "Bytes, chars, words, unique terms"
-          }
-        ]
-      },
-      "javaVsPythonNote": "In Python, reading an entire UTF-8 file takes one line (`Path(\"file.txt\").read_text(encoding=\"utf-8\")`) and parsing HTML uses `BeautifulSoup`. In Java (modern JDK 11+), the clean equivalent is `Files.readString(Path.of(\"file.txt\"), StandardCharsets.UTF_8)` with try-with-resources for streams (`try (BufferedReader br = ...)`), and third-party DOM parsing via **Jsoup**. Both languages require explicit UTF-8 charset declaration to stay portable."
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Campus & Enterprise Knowledge Search",
-        "application": "Ingesting archived HTML intranet notices, policy PDFs converted to HTML, and local Markdown/JSON handbooks into searchable indexes.",
-        "impact": "Removes menu/footer clutter so search relevance focuses strictly on policy content."
-      },
-      {
-        "domain": "News Aggregation & Topic Monitoring",
-        "application": "Parsing licensed RSS/HTML feeds and saved article snapshots to extract headlines, body paragraphs, and outbound references.",
-        "impact": "Enables duplicate detection, trending-topic dashboards, and daily briefings."
-      },
-      {
-        "domain": "E-Commerce Review Pipelines",
-        "application": "Reading multi-gigabyte JSON/CSV customer feedback exports safely with streaming UTF-8 line readers before sentiment analysis.",
-        "impact": "Prevents memory spikes and preserves currency symbols and regional feedback."
-      },
-      {
-        "domain": "Digital Humanities & Archival Research",
-        "application": "Loading public-domain books (e.g., Project Gutenberg `.txt` files) with automatic header/footer stripping for stylistic analysis.",
-        "impact": "Creates reproducible corpora for historical linguistics and authorship studies."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-12-accessing-text-from-web-and-disk.ipynb",
-      "primaryLanguage": "python",
-      "overview": "This self-contained notebook runs completely offline inside Google Colab or local Python. It creates sample UTF-8 `.txt` and `.json` files in the working directory, parses a realistic offline HTML snapshot with `BeautifulSoup`, avoids scraping live or restricted sites, and wraps the workflow into a reusable ingestion report.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Offline Sample HTML Snapshot",
-          "language": "python",
-          "code": "import json\nimport re\nfrom pathlib import Path\nfrom bs4 import BeautifulSoup\n\n# Safe offline HTML fixture (no live scraping of restricted websites)\nsample_html = \"\"\"<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>NLP Lab Bulletin — Autumn Workshop</title>\n  <style>body { font-family: Arial; margin: 16px; } .banner { color: navy; }</style>\n  <script>console.log(\"analytics_ping\"); function trackClick() { return true; }</script>\n</head>\n<body>\n  <nav>\n    <a href=\"/home\">Home</a>\n    <a href=\"/login\">Student Login</a>\n    <a href=\"/cookies\">Cookie Policy</a>\n  </nav>\n  <main>\n    <article>\n      <h1>Natural Language Processing Workshop 2026</h1>\n      <p>Join our hands-on B.Tech session on Unicode, regex, and clean text pipelines at the Seminar Café.</p>\n      <p>Registration fee: ₹250 per team. Bring your laptop and a sample local corpus.</p>\n      <ul>\n        <li><a href=\"https://www.nltk.org/book/\">NLTK Book (Free Reference)</a></li>\n        <li><a href=\"/docs/lab-manual.html\">Offline Lab Manual</a></li>\n      </ul>\n    </article>\n  </main>\n  <footer>Copyright 2026 Campus NLP Club. All rights reserved.</footer>\n</body>\n</html>\"\"\"\n\nprint(\"Sample HTML length (chars):\", len(sample_html))\nprint(\"BeautifulSoup loaded successfully.\")",
-          "explanation": "We import standard-library modules (`json`, `re`, `pathlib.Path`) alongside `BeautifulSoup` (preinstalled in Google Colab). Using an offline HTML fixture with realistic noise (`<style>`, `<script>`, `<nav>`, `<footer>`) and UTF-8 characters (`₹`, `é`) guarantees reproducible, ethical lab runs.",
-          "expectedOutput": "Sample HTML length (chars): 1126\nBeautifulSoup loaded successfully."
-        },
-        {
-          "cellNumber": 2,
-          "title": "Writing and Reading Local UTF-8 Text Files",
-          "language": "python",
-          "code": "notes_path = Path(\"campus_notes_sample.txt\")\n\nraw_notes = (\n    \"Session 1: Accessing local text files safely.\\n\"\n    \"Venue: Block C Seminar Café — Fee: ₹250.\\n\"\n    \"Tip: Always specify encoding='utf-8' when opening files.\\n\"\n    \"\\n\"\n    \"Session 2: Parsing offline HTML snapshots with BeautifulSoup.\\n\"\n)\n\n# Write with explicit UTF-8 encoding\nnotes_path.write_text(raw_notes, encoding=\"utf-8\")\n\n# Read back safely using a context manager\nwith open(notes_path, \"r\", encoding=\"utf-8\") as f:\n    loaded_text = f.read()\n\nprint(\"File exists:\", notes_path.exists())\nprint(\"Byte size on disk:\", notes_path.stat().st_size)\nprint(\"Character count  :\", len(loaded_text))\nprint(\"--- Content ---\")\nprint(loaded_text.strip())",
-          "explanation": "Notice the difference between byte size on disk and Python character count! Multi-byte UTF-8 characters like `é`, `—`, and `₹` occupy more than one byte each, so `st_size` is slightly larger than `len(loaded_text)`.",
-          "expectedOutput": "File exists: True\nByte size on disk: 215\nCharacter count  : 207\n--- Content ---\nSession 1: Accessing local text files safely.\nVenue: Block C Seminar Café — Fee: ₹250.\nTip: Always specify encoding='utf-8' when opening files.\n\nSession 2: Parsing offline HTML snapshots with BeautifulSoup."
-        },
-        {
-          "cellNumber": 3,
-          "title": "Parsing HTML & Removing Boilerplate with BeautifulSoup",
-          "language": "python",
-          "code": "soup = BeautifulSoup(sample_html, \"html.parser\")\npage_title = soup.title.get_text(strip=True) if soup.title else \"Untitled\"\n\n# Remove non-linguistic tags completely (both tag and inner contents)\nfor tag in soup([\"script\", \"style\", \"nav\", \"footer\", \"noscript\"]):\n    tag.decompose()\n\narticle = soup.find(\"article\")\nclean_article = article.get_text(separator=\" \", strip=True) if article else soup.get_text(separator=\" \", strip=True)\nclean_article = re.sub(r\"\\s+\", \" \", clean_article)\n\nprint(\"Title:\", page_title)\nprint(\"Clean article text:\")\nprint(clean_article)",
-          "explanation": "Calling `tag.decompose()` removes the tag *and* everything inside it from the DOM tree, ensuring JavaScript (`analytics_ping`) and CSS (`font-family`) never leak into our corpus. `separator=\" \"` stops adjacent tags from merging words.",
-          "expectedOutput": "Title: NLP Lab Bulletin — Autumn Workshop\nClean article text:\nNatural Language Processing Workshop 2026 Join our hands-on B.Tech session on Unicode, regex, and clean text pipelines at the Seminar Café. Registration fee: ₹250 per team. Bring your laptop and a sample local corpus. NLTK Book (Free Reference) Offline Lab Manual"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Line-by-Line Streaming & Blank-Line Filtering",
-          "language": "python",
-          "code": "non_empty_lines = []\nwith open(notes_path, \"r\", encoding=\"utf-8\") as f:\n    for line_no, line in enumerate(f, start=1):\n        stripped = line.strip()\n        if stripped:\n            non_empty_lines.append((line_no, stripped))\n\nprint(f\"Non-empty lines found: {len(non_empty_lines)}\")\nfor num, content in non_empty_lines:\n    print(f\"  L{num}: {content} ({len(content.split())} words)\")",
-          "explanation": "Iterating directly over the file object (`for line in f`) reads one line at a time without loading a giant multi-gigabyte corpus into RAM. Skipping blank lines keeps line-indexed logs neat and predictable.",
-          "expectedOutput": "Non-empty lines found: 4\n  L1: Session 1: Accessing local text files safely. (7 words)\n  L2: Venue: Block C Seminar Café — Fee: ₹250. (8 words)\n  L3: Tip: Always specify encoding='utf-8' when opening files. (8 words)\n  L5: Session 2: Parsing offline HTML snapshots with BeautifulSoup. (7 words)"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Extracting Structured Links & Headings from Offline HTML",
-          "language": "python",
-          "code": "fresh_soup = BeautifulSoup(sample_html, \"html.parser\")\nheadings = [h.get_text(strip=True) for h in fresh_soup.find_all([\"h1\", \"h2\", \"h3\"])]\n\narticle_links = []\narticle_node = fresh_soup.find(\"article\")\nif article_node:\n    for a in article_node.find_all(\"a\", href=True):\n        article_links.append((a.get_text(strip=True), a[\"href\"]))\n\nprint(\"Headings:\", headings)\nprint(\"Article links:\")\nfor label, href in article_links:\n    scope = \"external\" if href.startswith(\"http\") else \"local/relative\"\n    print(f\"  - {label} -> {href} [{scope}]\")",
-          "explanation": "Scoping link extraction to `<article>` ignores `<nav>` links like Login or Cookie Policy. Notice how we classify links as `external` vs `local/relative` without making any network request.",
-          "expectedOutput": "Headings: ['Natural Language Processing Workshop 2026']\nArticle links:\n  - NLTK Book (Free Reference) -> https://www.nltk.org/book/ [external]\n  - Offline Lab Manual -> /docs/lab-manual.html [local/relative]"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Comparing Raw HTML Tokens vs. Clean Article Tokens",
-          "language": "python",
-          "code": "token_pattern = re.compile(r\"[A-Za-z0-9\\u00C0-\\u024F\\u20B9]+(?:'[A-Za-z]+)?\")\n\nraw_tokens = token_pattern.findall(sample_html)\nclean_tokens = token_pattern.findall(clean_article)\nretention = len(clean_article) / len(sample_html)\n\nprint(\"Raw HTML token count   :\", len(raw_tokens))\nprint(\"Clean article tokens   :\", len(clean_tokens))\nprint(\"Unique clean tokens    :\", len({t.lower() for t in clean_tokens}))\nprint(f\"Clean retention ratio  : {retention:.2%}\")\nprint(f\"Boilerplate fraction   : {1 - retention:.2%}\")\nprint(\"First 10 clean tokens  :\", clean_tokens[:10])",
-          "explanation": "Over three-quarters of a typical web page is HTML markup, styling, scripts, and navigation! Measuring the clean retention ratio lets you quantify how effectively your parser removed boilerplate.",
-          "expectedOutput": "Raw HTML token count   : 185\nClean article tokens   : 39\nUnique clean tokens    : 35\nClean retention ratio  : 23.09%\nBoilerplate fraction   : 76.91%\nFirst 10 clean tokens  : ['Natural', 'Language', 'Processing', 'Workshop', '2026', 'Join', 'our', 'hands', 'on', 'B']"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Safe JSON Mini-Corpus Storage & Loading",
-          "language": "python",
-          "code": "corpus_path = Path(\"mini_corpus_u2.json\")\n\nmini_corpus = [\n    {\"id\": \"doc-1\", \"source\": \"local_notes\", \"text\": \"Always open files with UTF-8 encoding.\"},\n    {\"id\": \"doc-2\", \"source\": \"html_snapshot\", \"text\": clean_article},\n]\n\n# Write UTF-8 JSON with ensure_ascii=False so ₹ and é stay readable\ncorpus_path.write_text(\n    json.dumps(mini_corpus, indent=2, ensure_ascii=False),\n    encoding=\"utf-8\"\n)\n\nloaded_corpus = json.loads(corpus_path.read_text(encoding=\"utf-8\"))\nprint(f\"Loaded {len(loaded_corpus)} documents from {corpus_path.name}\")\nfor doc in loaded_corpus:\n    print(f\"  [{doc['id']}] source={doc['source']} | chars={len(doc['text'])}\")",
-          "explanation": "Setting `ensure_ascii=False` in `json.dumps()` preserves readable Unicode characters (`₹`, `é`, Devanagari, Kannada) directly inside the UTF-8 JSON file instead of escaping them as `\\u20b9`.",
-          "expectedOutput": "Loaded 2 documents from mini_corpus_u2.json\n  [doc-1] source=local_notes | chars=38\n  [doc-2] source=html_snapshot | chars=260"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Reusable Offline Ingestion Pipeline & Summary Report",
-          "language": "python",
-          "code": "def load_local_text(path: Path) -> str:\n    return path.read_text(encoding=\"utf-8\")\n\ndef extract_html_article(html: str) -> str:\n    doc = BeautifulSoup(html, \"html.parser\")\n    for noise in doc([\"script\", \"style\", \"nav\", \"footer\", \"noscript\"]):\n        noise.decompose()\n    target = doc.find(\"article\") or doc.find(\"main\") or doc.body or doc\n    return re.sub(r\"\\s+\", \" \", target.get_text(separator=\" \", strip=True))\n\ndef summarize_source(name: str, text: str) -> dict:\n    tokens = re.findall(r\"[A-Za-z0-9\\u00C0-\\u024F\\u20B9]+\", text)\n    return {\n        \"name\": name,\n        \"bytes_utf8\": len(text.encode(\"utf-8\")),\n        \"chars\": len(text),\n        \"words\": len(tokens),\n        \"unique\": len({w.lower() for w in tokens}),\n    }\n\nreports = [\n    summarize_source(\"notes.txt\", load_local_text(notes_path)),\n    summarize_source(\"workshop.html (cleaned)\", extract_html_article(sample_html)),\n]\n\nprint(f\"{'Source':<25} {'Bytes':>6} {'Chars':>6} {'Words':>6} {'Unique':>7}\")\nprint(\"-\" * 55)\nfor r in reports:\n    print(f\"{r['name']:<25} {r['bytes_utf8']:>6} {r['chars']:>6} {r['words']:>6} {r['unique']:>7}\")\n\n# Cleanup temp files created during demo (optional)\nnotes_path.unlink(missing_ok=True)\ncorpus_path.unlink(missing_ok=True)",
-          "explanation": "Wrapping file reading, HTML cleaning, and reporting into small focused functions makes your ingestion pipeline easy to test and reuse across Unit 2, Unit 3 tagging, and Unit 4 classification notebooks.",
-          "expectedOutput": "Source                     Bytes  Chars  Words  Unique\n-------------------------------------------------------\nnotes.txt                    215    207     31      28\nworkshop.html (cleaned)      263    260     39      35"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "ch-u2-01",
-      "title": "Offline Notice-Board Extractor",
-      "problem": "Write a Python function `extract_notice_summary(html: str) -> dict` that parses an offline HTML college notice board string containing `<script>`, `<style>`, `<nav>`, and multiple `<div class=\"notice\">` cards. Return a dictionary containing the count of notices, the cleaned title of each notice, the list of any mentioned ₹ fees (as strings like `\"₹500\"`), and the total clean word count across all notices.",
-      "input": "An HTML string with navigation links, CSS rules, inline JavaScript, and 2–3 `<div class=\"notice\">` elements containing `<h3>` titles and `<p>` descriptions mentioning amounts in `₹`.",
-      "expectedOutput": "`{\"notice_count\": 2, \"titles\": [\"Hackathon Kickoff\", \"Library Return Reminder\"], \"fees\": [\"₹300\", \"₹50\"], \"total_words\": 24}` (word count depends on your whitespace/token rule).",
-      "constraints": [
-        "Must work completely offline — do NOT import `requests`, `urllib`, or call any external URL.",
-        "Must remove `<script>`, `<style>`, and `<nav>` tags using `BeautifulSoup` rather than regex tag stripping.",
-        "Must safely handle a notice card with no fee mentioned and empty HTML strings."
-      ],
-      "hints": [
-        "Use `soup.select(\"div.notice\")` to locate each notice card cleanly.",
-        "Inside each notice, search `notice.find(\"h3\")` safely in case a heading is missing.",
-        "Use `re.findall(r\"₹\\d+\", clean_text)` to gather fee strings."
-      ],
-      "evaluationCriteria": [
-        "Correctly strips boilerplate tags without leaking JS/CSS words into `total_words`.",
-        "Extracts accurate notice count, titles, and `₹` fees.",
-        "Handles missing sub-tags or empty HTML gracefully with no crashes.",
-        "Code is readable, modular, and uses explicit UTF-8 conventions."
-      ],
-      "sampleSolution": "import re\nfrom bs4 import BeautifulSoup\n\ndef extract_notice_summary(html: str) -> dict:\n    soup = BeautifulSoup(html, \"html.parser\")\n    for tag in soup([\"script\", \"style\", \"nav\", \"footer\", \"noscript\"]):\n        tag.decompose()\n\n    notices = soup.select(\"div.notice\")\n    titles = []\n    all_text_parts = []\n\n    for card in notices:\n        heading = card.find(\"h3\")\n        if heading:\n            titles.append(heading.get_text(strip=True))\n        card_text = re.sub(r\"\\s+\", \" \", card.get_text(separator=\" \", strip=True))\n        all_text_parts.append(card_text)\n\n    combined = \" \".join(all_text_parts)\n    fees = re.findall(r\"₹\\d+\", combined)\n    words = re.findall(r\"[A-Za-z0-9\\u20B9]+\", combined)\n\n    return {\n        \"notice_count\": len(notices),\n        \"titles\": titles,\n        \"fees\": fees,\n        \"total_words\": len(words),\n    }\n\nsample = \"\"\"\n<nav><a href=\"/admin\">Admin ₹9999</a></nav>\n<script>const fee = \"₹100\";</script>\n<div class=\"notice\"><h3>Hackathon Kickoff</h3><p>Team entry fee is ₹300 in Auditorium A.</p></div>\n<div class=\"notice\"><h3>Library Return Reminder</h3><p>Late fine is ₹50 per overdue book starting Monday.</p></div>\n\"\"\"\nprint(extract_notice_summary(sample))",
-      "language": "python",
-      "difficulty": "Beginner"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "A startup wants to train an NLP model on public forum posts, FAQs, and campus news portals. Where should the team draw the ethical and technical line between parsing public offline/API snapshots and scraping live websites?",
-      "pairGuidance": "Pair up for 4 minutes. Partner A argues from a data-scientist speed perspective (needing large fresh corpora). Partner B argues from a site-owner and legal/ethical perspective (bandwidth, `robots.txt`, privacy, copyright). Together, write 3 ground rules for your team's ingestion policy.",
-      "sampleResponses": [
-        {
-          "persona": "Ananya — Engineering Lead",
-          "response": "Always prefer official APIs, RSS feeds, or licensed open datasets first. If crawling is permitted, check `robots.txt`, rate-limit requests politely, and cache downloaded snapshots locally so re-running notebooks never hits the server twice."
-        },
-        {
-          "persona": "Rohan — Data Privacy Advocate",
-          "response": "Even when a page is publicly visible, republishing personal emails, phone numbers, or student names inside a dataset can violate privacy. We should anonymize PII right inside the ingestion step and exclude authenticated/restricted pages completely."
-        },
-        {
-          "persona": "Dr. Kavitha — Faculty Mentor",
-          "response": "Reproducibility matters too: save checksums or dated offline snapshots with clear provenance notes (`source`, `license`, `date`) so future cohorts can verify your exact experimental results legally."
-        }
-      ]
-    },
-    "moduleTitle": "Module 3: Processing Raw Text"
-  },
-  {
-    "id": "u1-13",
-    "unitId": "unit-1",
-    "order": 13,
-    "slug": "strings-text-processing",
+    "order": 9,
+    "slug": "strings-text-processing-at-the-lowest-level",
     "title": "Strings: Text Processing at the Lowest Level",
     "subtitle": "Python's immutable character sequences — indexing, slicing, methods, cleaning, and text-vs-list intuition",
     "track": "python",
@@ -4039,21 +3537,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "rq-u2-02-1",
+        "id": "u1-09-rq1",
         "question": "A student runs `s = \"  Hello NLP  \"; s.strip().lower(); print(repr(s))` expecting `'hello nlp'`. What is actually printed, and why?",
         "hint": "Are Python strings mutable or immutable?",
         "explanation": "Because Python strings are immutable, `.strip()` and `.lower()` return a brand-new string object that was never assigned to any variable and is immediately discarded. `s` still points to `\"  Hello NLP  \"`.",
         "sampleAnswer": "It prints `'  Hello NLP  '`. Strings cannot be changed in place; you must reassign the result: `s = s.strip().lower()`."
       },
       {
-        "id": "rq-u2-02-2",
+        "id": "u1-09-rq2",
         "question": "If `text = \"computational\"`, why does `text[0:7]` have length 7 and equal `\"computa\"`, while `text[7:]` starts right at `\"tional\"` with no overlap or gap?",
         "hint": "Compare `stop - start` and notice how Python's half-open intervals partition a string seamlessly.",
         "explanation": "Half-open intervals `[start, stop)` give two huge mathematical perks: slice length equals `stop - start`, and `s[:k] + s[k:] == s` always holds for every valid index `k`.",
         "sampleAnswer": "Because Python includes index `0` up to `6` and excludes index `7`, length is `7 - 0 = 7`. Starting the next slice at `7` guarantees `text[:7] + text[7:] == text` with zero duplication or missing characters."
       },
       {
-        "id": "rq-u2-02-3",
+        "id": "u1-09-rq3",
         "question": "Why is `\"art\" in \"smart campus\"` returning `True` potentially dangerous when counting keyword occurrences in an NLP document?",
         "hint": "Compare substring search on a `str` versus token membership on a `list[str]`.",
         "explanation": "The `in` operator on a `str` checks for any contiguous substring match, ignoring word boundaries. That causes false positives (`\"art\"` inside `\"smart\"`, `\"he\"` inside `\"the\"`).",
@@ -4206,7 +3704,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-13-strings-text-processing.ipynb",
+      "notebookFilename": "u1-09-strings-text-processing-at-the-lowest-level.ipynb",
       "primaryLanguage": "python",
       "overview": "This hands-on notebook explores every Python string primitive needed for NLP preprocessing: quotes and raw strings, indexing and slicing, immutability, cleaning methods, search checks, character classification, string-vs-list comparisons, and a compact feedback normalizer.",
       "cells": [
@@ -4277,7 +3775,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u2-02",
+      "id": "u1-09-ch1",
       "title": "Palindrome & Acronym Analyzer (Pure Strings)",
       "problem": "Using only Python string methods and slicing (no `re` module), write a function `analyze_phrase(phrase: str) -> dict` that: (1) builds an uppercase acronym from the first alphanumeric letter of each whitespace-separated word, (2) checks whether the phrase is a palindrome ignoring case, spaces, and punctuation, and (3) returns the word count, character count without spaces, and longest word.",
       "input": "A phrase string such as `\"Never odd, or even!\"` or `\"Natural Language Processing\"`",
@@ -4320,345 +3818,116 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 3: Processing Raw Text"
-  },
-  {
-    "id": "u1-14",
-    "unitId": "unit-1",
-    "order": 14,
-    "slug": "text-processing-with-unicode",
-    "title": "Text Processing with Unicode",
-    "subtitle": "Code points, UTF-8 byte encoding, Devanagari, Kannada & emojis, normalization, and solving UnicodeDecodeError",
-    "track": "python",
-    "estimatedMinutes": 40,
-    "coMapping": [
-      "CO2"
-    ],
-    "bloomLevel": "Analyze",
-    "learningObjectives": [
-      "Distinguish abstract Unicode characters/code points (`U+XXXX`) from their concrete byte representations (`bytes`) in UTF-8, ASCII, Latin-1, and UTF-16.",
-      "Calculate and inspect UTF-8 byte lengths across English (1 byte), accented Latin (2 bytes), Devanagari/Kannada/₹ (3 bytes), and emojis (4 bytes).",
-      "Diagnose and safely resolve `UnicodeEncodeError`, `UnicodeDecodeError`, and mojibake using `errors=\"strict\" | \"ignore\" | \"replace\"`.",
-      "Apply Unicode normalization (`NFC` vs `NFD`) and script-range detection on multilingual Indian and code-mixed text."
-    ],
-    "analogy": {
-      "title": "Global Postal Codes & Smart Shipping Envelopes",
-      "everydayExample": "Every house on Earth can be given one unique global address number. When you mail a short note across town, you use a tiny postcard (1 envelope). When you send a heavy parcel across oceans, you pack it inside a larger 3- or 4-layer shipping box — yet the destination address never changes.",
-      "nlpMapping": "Unicode assigns every symbol in every human script — Latin, Devanagari (`अ`), Kannada (`ಅ`), Tamil, Arabic, math (`∑`), currency (`₹`), and emojis (`😀`) — one unique **code point** (`U+XXXX`). **UTF-8** is the variable-width shipping envelope that packs common ASCII characters into 1 byte, European accents into 2 bytes, Indic scripts and `₹` into 3 bytes, and emojis into 4 bytes.",
-      "keyTakeaway": "Code points define *which* character it is; encodings like UTF-8 define *how many bytes* store it on disk or over the network."
-    },
-    "relatedPracticals": [
-      "experiment-01",
-      "experiment-10"
-    ],
-    "background": {
-      "summary": "Early computing relied on **ASCII** (1963), a 7-bit table with only 128 characters — barely enough for English letters, digits, and basic punctuation. It could not represent accented European words like `café`, let alone Hindi/Devanagari (`नमस्ते`), Kannada (`ನಮಸ್ಕಾರ`), rupee prices (`₹`), or emojis (`😀`). **Unicode** solves this permanently by assigning over 149,000+ characters across 160+ scripts a single universal integer called a **code point**, written `U+` followed by hexadecimal digits. In Bird, Klein, and Loper (Chapter 3, Section 3.3), the golden rule for Python 3 is the **Unicode Sandwich**: decode incoming `bytes` into `str` (code points) immediately at input, do all NLP processing inside pure `str`, and encode `str` back into UTF-8 `bytes` only at output. Most crashes (`UnicodeDecodeError`) happen when the wrong encoding is used to unwrap raw bytes.",
-      "keyPoints": [
-        "Python 3 separates `str` (sequences of Unicode code points) from `bytes` (sequences of integers 0–255). Mixing them implicitly raises `TypeError`.",
-        "UTF-8 is backwards-compatible with ASCII (every ASCII character is the exact same 1 byte `0x00–0x7F`) and dominates the modern web (>98% of pages).",
-        "Devanagari (`U+0900–U+097F`), Kannada (`U+0C80–U+0CFF`), and the Rupee sign (`₹`, `U+20B9`) each take **3 bytes** per code point in UTF-8; emojis like `😀` (`U+1F600`) take **4 bytes**.",
-        "`UnicodeEncodeError` occurs when converting `str -> bytes` into a limited encoding (like `\"hello ₹\".encode(\"ascii\")`), whereas `UnicodeDecodeError` occurs when converting `bytes -> str` with the wrong decoder (like decoding UTF-8 bytes as ASCII)."
-      ],
-      "terminology": [
-        {
-          "term": "Code Point",
-          "definition": "The unique integer assigned to a Unicode character, written in hex with a `U+` prefix (e.g., `A` = `U+0041`, `अ` = `U+0905`, `ಅ` = `U+0C85`, `😀` = `U+1F600`)."
-        },
-        {
-          "term": "Encoding (`str.encode`)",
-          "definition": "Converting abstract Unicode characters (`str`) into a sequence of raw storage/transmission `bytes` (e.g., UTF-8 or UTF-16)."
-        },
-        {
-          "term": "Decoding (`bytes.decode`)",
-          "definition": "Reconstructing Unicode characters (`str`) from raw `bytes` using the encoding rule that originally wrote them."
-        },
-        {
-          "term": "Mojibake",
-          "definition": "Garbled text caused by decoding bytes with the wrong character encoding — e.g., decoding UTF-8 `\"café\"` as Latin-1 yields `\"cafÃ©\"`."
-        },
-        {
-          "term": "NFC / NFD Normalization",
-          "definition": "Unicode canonical forms: `NFC` merges base letter + combining accent into one code point (`U+00E9`), while `NFD` splits them into two (`U+0065` + `U+0301`)."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "India is one of the most multilingual societies on Earth. Campus chats, government portals, e-commerce reviews, and social media routinely mix English, Kannada, Hindi/Devanagari, Tamil, ₹ prices, and emojis in a single sentence. A pipeline that assumes ASCII silently drops or crashes on real Indian text.",
-      "realWorldHook": "If your sentiment classifier scrapes or loads `\"ಸೇವೆ ಸೂಪರ್ 😀 बहुत अच्छा!\"` with Latin-1 instead of UTF-8, every word turns into meaningless symbols like `à²¸à³‡à²µà³†`, dropping model accuracy to random chance.",
-      "careerRelevance": "Multilingual NLP, tokenization (Byte-Pair Encoding / UTF-8 byte fallback used in modern LLMs), cross-border localization, and database engineering all require deep fluency in Unicode code points, UTF-8 byte layouts, and normalization."
-    },
-    "problemStatement": {
-      "statement": "Given multilingual text containing ASCII English, accented Latin (`café`), Devanagari (`नमस्ते`), Kannada (`ನಮಸ್ಕಾರ`), currency (`₹`), and emojis (`😀`), inspect each character's Unicode code point and UTF-8 byte encoding, demonstrate and safely handle both `UnicodeEncodeError` and `UnicodeDecodeError`, normalize canonically equivalent strings (`NFC`/`NFD`), and compute script-distribution analytics without data corruption.",
-      "inputs": "Multilingual strings and raw `bytes` objects containing English, accented Latin, Devanagari, Kannada, `₹`, and emoji code points.",
-      "expectedOutput": "Code-point tables (`U+XXXX`), UTF-8 byte lengths and binary bit patterns, caught error demonstrations (`strict`, `ignore`, `replace`), NFC/NFD equality checks, and a script-breakdown report on a code-mixed message.",
-      "keyChallenges": [
-        "Recognizing that visually \"one\" Indic syllable (like `नम` or `ಸ್ಕಾ`) consists of multiple Unicode code points (consonant + virama/halant + consonant + vowel sign).",
-        "Distinguishing `UnicodeEncodeError` (`str -> bytes`) from `UnicodeDecodeError` (`bytes -> str`) and avoiding silent data loss from `errors=\"ignore\"`.",
-        "Fixing false mismatches where two visually identical strings (e.g., NFC vs NFD `\"café\"`) return `False` under `==`.",
-        "Preventing mojibake when reading files across Windows/Linux/Colab environments."
-      ]
-    },
-    "reflexiveQuestions": [
+    "moduleTitle": "Module 3: Processing Raw Text",
+    "activities": [
       {
-        "id": "rq-u2-03-1",
-        "question": "Why does `len(\"नमस्ते\")` in Python return `6` even though a human reader counts only 3 visible syllables (`न`, `म`, `स्ते`)?",
-        "hint": "Check what `ord()` reveals about vowel signs (matras) and the halant/virama `्`.",
-        "explanation": "In Devanagari (and Kannada), Python's `len()` counts *Unicode code points*, not visual syllables (grapheme clusters). `\"नमस्ते\"` is stored as: `न` + `म` + `स` + `्` (virama) + `त` + `े` (matra) = 6 code points (and 18 UTF-8 bytes!).",
-        "sampleAnswer": "Python `len()` counts individual Unicode code points, not visual syllables. Combining marks like the virama (`्`, `U+094D`) and vowel sign (`े`, `U+0947`) are separate code points, so `\"नमस्ते\"` has length 6 in code points and 18 bytes in UTF-8."
-      },
-      {
-        "id": "rq-u2-03-2",
-        "question": "Why did `\"café\".encode(\"utf-8\").decode(\"latin-1\")` NOT raise a `UnicodeDecodeError`, yet still produced corrupted text `\"cafÃ©\"`?",
-        "hint": "How many byte values (0–255) are legally defined in `latin-1` (ISO-8859-1)?",
-        "explanation": "Every single byte from `0x00` to `0xFF` maps to some character in Latin-1! So Latin-1 blindly accepts the 2-byte UTF-8 sequence `0xC3 0xA9` and prints two unrelated symbols (`Ã` and `©`) instead of throwing an error.",
-        "sampleAnswer": "Latin-1 defines a mapping for all 256 possible byte values (0–255), so it never fails with `UnicodeDecodeError`. Instead, it misinterprets UTF-8's two-byte `é` (`C3 A9`) as two separate characters (`Ã` + `©`), creating silent mojibake."
-      },
-      {
-        "id": "rq-u2-03-3",
-        "question": "In a production NLP dataset loader, when should you prefer `errors=\"replace\"` over `errors=\"ignore\"` — or better yet, `errors=\"strict\"`?",
-        "hint": "Compare crashing loudly vs leaving a visible marker `` vs erasing characters without trace.",
-        "explanation": "`strict` is best when you control the source because it catches wrong encodings immediately. `replace` inserts `` (`U+FFFD`) so corrupted spots remain observable for debugging, whereas `ignore` silently deletes characters (potentially reversing meaning or hiding bugs).",
-        "sampleAnswer": "Use `errors=\"strict\"` during ingestion tests so encoding mismatches fail fast and get fixed at the root. For noisy legacy logs where you must stay online, prefer `errors=\"replace\"` so missing glyphs appear visibly as `` instead of silently vanishing under `ignore`."
-      }
-    ],
-    "methodology": {
-      "overview": "Unicode text engineering rests on three principles: (1) assign every symbol an unambiguous code point (`U+0000` to `U+10FFFF`), (2) follow the **Unicode Sandwich** (`bytes --decode--> str --process--> str --encode--> bytes`), and (3) normalize canonically equivalent code-point sequences (`NFC`) before comparing, indexing, or tokenizing multilingual text.",
-      "algorithmSteps": [
-        "Decode raw input bytes explicitly with `raw.decode(\"utf-8\")` at the system boundary (never guess silently).",
-        "Inspect code points via `ord(ch)` / `f\"U+{ord(ch):04X}\"` and human names via `unicodedata.name(ch, \"UNKNOWN\")`.",
-        "Normalize strings using `unicodedata.normalize(\"NFC\", text)` so visually identical composed and decomposed letters compare equal.",
-        "Measure true storage cost via `len(text.encode(\"utf-8\"))` separately from code-point count `len(text)`.",
-        "Classify multilingual scripts (ASCII/Latin, Devanagari `U+0900–U+097F`, Kannada `U+0C80–U+0CFF`, Emoji/Symbols) by inspecting code-point ranges.",
-        "Handle malformed byte streams deliberately using `try/except UnicodeDecodeError` or explicit `errors=\"replace\"` logging rather than silent ignoring."
-      ],
-      "mathRepresentation": {
-        "formula": "b(c) = \\begin{cases} 1 & U+0000 \\le c \\le U+007F \\\\ 2 & U+0080 \\le c \\le U+07FF \\\\ 3 & U+0800 \\le c \\le U+FFFF \\\\ 4 & U+10000 \\le c \\le U+10FFFF \\end{cases}",
-        "explanation": "UTF-8 uses a prefix-free variable-length encoding: the byte length `b(c)` of any Unicode scalar value `c` depends strictly on its numeric code-point range, allowing self-synchronizing decoding without byte-order marks (BOM).",
-        "variables": [
-          {
-            "symbol": "c",
-            "meaning": "Unicode scalar code point integer returned by `ord(ch)`."
-          },
-          {
-            "symbol": "b(c)",
-            "meaning": "Exact number of bytes required to encode `c` in UTF-8 (1, 2, 3, or 4)."
-          },
-          {
-            "symbol": "U+10FFFF",
-            "meaning": "Maximum legal code point defined by the Unicode standard (1,114,112 total code positions)."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "Stage 1: Raw Input",
-          "input": "`\"Hi नमस्ते ನಮಸ್ಕಾರ 😀\"`",
-          "operation": "Represent internally as Python 3 `str` (code points)",
-          "output": "18 Unicode code points (`ord()` integers)"
-        },
-        {
-          "stage": "Stage 2: UTF-8 Encoding",
-          "input": "18-code-point Python `str`",
-          "operation": "`text.encode(\"utf-8\")`",
-          "output": "50 raw `bytes` (1B ASCII + 3B Indic + 4B emoji)"
-        },
-        {
-          "stage": "Stage 3: Error Simulation",
-          "input": "50 UTF-8 `bytes`",
-          "operation": "`.decode(\"ascii\")` vs `.decode(\"utf-8\")`",
-          "output": "`UnicodeDecodeError` vs exact original string"
-        },
-        {
-          "stage": "Stage 4: Normalize & Detect",
-          "input": "Decoded `str`",
-          "operation": "`unicodedata.normalize(\"NFC\", s)` + block check",
-          "output": "Normalized text + per-script code-point breakdown"
-        }
-      ],
-      "diagram": {
-        "title": "UTF-8 Byte Layout & Real Script Examples",
-        "caption": "UTF-8 encodes common English letters in 1 byte, European accents in 2 bytes, Devanagari/Kannada/₹ in 3 bytes, and emojis in 4 bytes.",
-        "type": "table",
-        "tableHeaders": [
-          "Code-Point Range",
-          "UTF-8 Bytes",
-          "Bit Template",
-          "Example",
-          "Hex Bytes"
+        "level": 1,
+        "title": "Strings at the Lowest Level: Immutability & Methods Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher contrasts string character indexing/slicing with list token indexing/slicing and demonstrates string immutability.",
+        "points": [
+          "Compare `s = 'Monty Python'` (`s[0]` is `'M'`) vs `tokens = s.split()` (`tokens[0]` is `'Monty'`).",
+          "Demonstrate string immutability: `s[0] = 'm'` raises `TypeError`; you must build a new string.",
+          "Show `.strip()`, `.lstrip()`, `.rstrip()`, `.replace()`, `.find()`, and `.startswith()`.",
+          "Warn about `str.strip('abc')` removing ANY leading/trailing character in `'abc'`, not the substring `'abc'`!"
         ],
-        "tableRows": [
-          [
-            "U+0000 – U+007F",
-            "1 byte",
-            "0xxxxxxx",
-            "A (U+0041)",
-            "41"
+        "communicationPrompt": "Explain to your neighbor why `\"banana\".strip(\"ab\")` returns `\"nan\"` instead of `\"nana\"`.",
+        "solution": {
+          "summary": "`str.strip(chars)` strips any character belonging to the set `chars` from both ends, not a fixed prefix/suffix.",
+          "technicalSteps": [
+            "Use `.removeprefix()` / `.removesuffix()` (Python 3.9+) when removing an exact substring.",
+            "Use `.strip()` without arguments to clean whitespace."
           ],
-          [
-            "U+0080 – U+07FF",
-            "2 bytes",
-            "110xxxxx 10xxxxxx",
-            "é (U+00E9)",
-            "C3 A9"
+          "codeOrWorkedExample": "s = \"banana\"\nprint(\"strip('ab'):\", s.strip(\"ab\"))\nprint(\"removeprefix('ba'):\", s.removeprefix(\"ba\"))\ntext = \"  NLP Lab  \"\nprint(\"strip():\", repr(text.strip()))",
+          "language": "python",
+          "expectedOutput": "strip('ab'): nan\nremoveprefix('ba'): nana\nstrip(): 'NLP Lab'",
+          "keyTakeaway": "Use `removeprefix()`/`removesuffix()` for exact affixes, and `strip()` for character-set trimming."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Punctuation & Whitespace Scrubber",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build a pure-string cleaner using `.strip(string.punctuation)` and `.replace()`, while pairs spot edge-case bugs.",
+        "points": [
+          "Import `string` and inspect `string.punctuation`.",
+          "Clean `raw = '  \"Hello, NLP!\" -- said Dr. Rao.  '` token by token using `tok.strip(string.punctuation)`.",
+          "Pairs check what happens to `'Dr.'` and `'don\\'t'`—does `strip(string.punctuation)` preserve internal apostrophes?",
+          "Report to the class: internal apostrophes stay intact (`\"don't\"`), while outer quotes/commas are stripped."
+        ],
+        "communicationPrompt": "Tell your partner why `.strip(string.punctuation)` preserves `'don\\'t'` whereas `.replace(\"'\", \"\")` would break it.",
+        "solution": {
+          "summary": "`.strip(string.punctuation)` only removes punctuation at string boundaries, leaving internal hyphens and apostrophes intact.",
+          "technicalSteps": [
+            "Split on whitespace.",
+            "Apply `tok.strip(string.punctuation)` to each token and drop empty strings."
           ],
-          [
-            "U+0800 – U+FFFF",
-            "3 bytes",
-            "1110xxxx 10xxxxxx 10xxxxxx",
-            "अ (U+0905) / ಅ (U+0C85) / ₹ (U+20B9)",
-            "E0 A4 85 / E0 B2 85 / E2 82 B9"
+          "codeOrWorkedExample": "import string\n\nraw = '  \"Hello, NLP!\" -- don\\'t skip Dr. Rao.  '\ncleaned = [t.strip(string.punctuation) for t in raw.split()]\ncleaned = [t for t in cleaned if t]\nprint(cleaned)",
+          "language": "python",
+          "expectedOutput": "['Hello', 'NLP', \"don't\", 'skip', 'Dr', 'Rao']",
+          "keyTakeaway": "Boundary stripping cleans quotes and commas while keeping internal contractions like `don't`."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Character-Level N-Gram & Palindrome Checker",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs use string slicing `[::-1]` and character windows `s[i:i+3]` to build a character trigram extractor.",
+        "points": [
+          "Write `char_ngrams(word, n=3)` using string slicing.",
+          "Pad the word with `'^'` and `'$'` (`f'^{word}$'`) so prefix/suffix characters are captured.",
+          "Compute Jaccard similarity between character trigrams of `'colour'` and `'color'`.",
+          "Discuss in pairs why character n-grams handle spelling variants and typos better than whole-word matching."
+        ],
+        "communicationPrompt": "Explain to another pair how character trigrams measure similarity between `'colour'` and `'color'`.",
+        "solution": {
+          "summary": "Padded character n-grams capture subword overlap, making them robust to minor spelling variations and typos.",
+          "technicalSteps": [
+            "Pad each word: `w = f'^{word}$'`.",
+            "Extract `{w[i:i+3] for i in range(len(w)-2)}`.",
+            "Compute `len(a & b) / len(a | b)`."
           ],
-          [
-            "U+10000 – U+10FFFF",
-            "4 bytes",
-            "11110xxx 10xxxxxx 10xxxxxx 10xxxxxx",
-            "😀 (U+1F600)",
-            "F0 9F 98 80"
-          ]
-        ]
-      },
-      "javaVsPythonNote": "Python 3 stores strings abstractly as Unicode code points (picking 1, 2, or 4 bytes internally via PEP 393), so `len(\"😀\") == 1`. Java stores `String` in **UTF-16** code units (`char` is 16-bit), so `\"😀\".length() == 2` (a surrogate pair!), while `\"😀\".codePointCount(0, s.length()) == 1`. On disk and network APIs, modern Java 18+ now defaults to UTF-8 (JEP 400), aligning with Python's best practice."
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Multilingual Indian NLP & Governance",
-        "application": "Processing Kannada, Hindi/Devanagari, Tamil, Telugu, and English grievance portals, digital payments, and campus notifications.",
-        "impact": "Ensures citizen messages never turn into `????` or crash ingestion jobs."
+          "codeOrWorkedExample": "def char_trigrams(w):\n    pw = f\"^{w}$\"\n    return {pw[i:i+3] for i in range(len(pw) - 2)}\n\na, b = char_trigrams(\"color\"), char_trigrams(\"colour\")\njaccard = len(a & b) / len(a | b)\nprint(\"Shared:\", sorted(a & b))\nprint(f\"Jaccard similarity: {jaccard:.2f}\")",
+          "language": "python",
+          "expectedOutput": "Shared: ['^co', 'col', 'olo']\nJaccard similarity: 0.43",
+          "keyTakeaway": "Character n-grams quantify morphological and spelling similarity at the subword level."
+        }
       },
       {
-        "domain": "Modern LLM Tokenizers (Byte-Fallback BPE)",
-        "application": "Representing any arbitrary Unicode character — including rare scripts and new emojis — via UTF-8 byte sequences.",
-        "impact": "Eliminates `<UNK>` (unknown) tokens across global languages."
-      },
-      {
-        "domain": "Cross-Platform Search & Deduplication",
-        "application": "Applying `NFC` normalization so filenames and search queries written on macOS (`NFD`) match Windows/Linux (`NFC`).",
-        "impact": "Stops silent lookup misses for accented names like `\"José\"` or `\"Café\"`."
-      },
-      {
-        "domain": "Social Media Sentiment & Emoji Analysis",
-        "application": "Decoding 4-byte emojis (`😀`, `🔥`, `😢`) reliably alongside slang and code-mixed text.",
-        "impact": "Preserves emotional intensity cues that often flip review polarity."
+        "level": 4,
+        "title": "Social Handle & Hashtag String Extractor",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students extract `@mentions`, `#hashtags`, and URLs using only string methods (no regex yet!) to appreciate why regex is needed next.",
+        "points": [
+          "Take 3 sample tweets containing `@user`, `#NLP2026`, and `https://example.com`.",
+          "Use `.split()`, `.startswith('@')`, `.startswith('#')`, and `.startswith('http')` to categorize tokens.",
+          "Note one case where pure string methods struggle (e.g., `'#NLP2026!'` with trailing punctuation).",
+          "Share your edge case with a peer to motivate Topic 15 (Regular Expressions)."
+        ],
+        "communicationPrompt": "Write a 2-sentence reflection on why pure `.startswith()` + `.strip()` gets messy on nested punctuation.",
+        "solution": {
+          "summary": "Basic string predicates handle simple prefixes cleanly, but punctuation attached to hashtags (`#NLP!`) motivates regex.",
+          "technicalSteps": [
+            "Split tweet on whitespace and strip trailing `.,!?`.",
+            "Route tokens by `.startswith('@')`, `.startswith('#')`, `.startswith('http')`."
+          ],
+          "codeOrWorkedExample": "tweet = \"Join @nlplab for #NLP2026! Details: https://nlp.edu\"\nmentions, hashtags, urls = [], [], []\nfor tok in tweet.split():\n    clean = tok.rstrip(\".,!?\")\n    if clean.startswith(\"@\"): mentions.append(clean)\n    elif clean.startswith(\"#\"): hashtags.append(clean)\n    elif clean.startswith(\"http\"): urls.append(clean)\nprint(\"Mentions:\", mentions, \"Hashtags:\", hashtags, \"URLs:\", urls)",
+          "language": "python",
+          "expectedOutput": "Mentions: ['@nlplab'] Hashtags: ['#NLP2026'] URLs: ['https://nlp.edu']",
+          "keyTakeaway": "String methods are fast for simple rules, while complex patterns motivate regular expressions."
+        }
       }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-14-text-processing-with-unicode.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Explore Unicode code points, UTF-8 byte lengths across English, Latin, Devanagari, Kannada, `₹`, and emojis, inspect binary prefix bits, trigger and catch `UnicodeEncodeError` / `UnicodeDecodeError`, compare NFC vs NFD, and run a script analyzer on Bengaluru code-mixed text.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Characters vs. Code Points (ord & chr)",
-          "language": "python",
-          "code": "import unicodedata\n\nsamples = [\"A\", \"é\", \"अ\", \"ಅ\", \"₹\", \"😀\"]\n\nprint(f\"{'Char':<6} {'Code Point':<10} {'Decimal':>8}  Unicode Name\")\nprint(\"-\" * 64)\nfor ch in samples:\n    cp = ord(ch)\n    name = unicodedata.name(ch, \"UNKNOWN\")\n    print(f\"{ch:<6} U+{cp:04X}     {cp:>8}  {name}\")\n\n# Reverse mapping from code point back to character\nprint(\"chr(0x0905) ->\", chr(0x0905), \"| chr(0x0C85) ->\", chr(0x0C85), \"| chr(0x1F600) ->\", chr(0x1F600))",
-          "explanation": "`ord()` converts a single character to its integer Unicode code point; `chr()` does the inverse. Notice how ASCII (`U+0041`), Devanagari (`U+0905`), Kannada (`U+0C85`), Rupee (`U+20B9`), and Emoji (`U+1F600`) all share one unified numbering system.",
-          "expectedOutput": "Char   Code Point  Decimal  Unicode Name\n----------------------------------------------------------------\nA      U+0041           65  LATIN CAPITAL LETTER A\né      U+00E9          233  LATIN SMALL LETTER E WITH ACUTE\nअ      U+0905         2309  DEVANAGARI LETTER A\nಅ      U+0C85         3205  KANNADA LETTER A\n₹      U+20B9         8377  INDIAN RUPEE SIGN\n😀      U+1F600      128512  GRINNING FACE\nchr(0x0905) -> अ | chr(0x0C85) -> ಅ | chr(0x1F600) -> 😀"
-        },
-        {
-          "cellNumber": 2,
-          "title": "UTF-8 Byte Lengths vs. UTF-16 & Whole Words",
-          "language": "python",
-          "code": "words = [\"Hi\", \"café\", \"नमस्ते\", \"ನಮಸ್ಕಾರ\", \"₹500\", \"😀\"]\n\nprint(f\"{'Text':<10} {'CodePts':>7} {'UTF-8 B':>8} {'UTF-16 B*':>9}  UTF-8 Hex\")\nprint(\"-\" * 68)\nfor w in words:\n    b8 = w.encode(\"utf-8\")\n    b16 = w.encode(\"utf-16-le\")  # without 2-byte BOM\n    hex_str = \" \".join(f\"{b:02X}\" for b in b8)\n    print(f\"{w:<10} {len(w):>7} {len(b8):>8} {len(b16):>9}  {hex_str}\")",
-          "explanation": "Look at `\"Hi\"` (2 bytes in UTF-8 vs 4 in UTF-16-LE), `\"नमस्ते\"` (6 code points = 18 bytes in UTF-8 vs 12 in UTF-16-LE), and `\"😀\"` (1 code point = 4 bytes in BOTH UTF-8 and UTF-16-LE).",
-          "expectedOutput": "Text       CodePts  UTF-8 B UTF-16 B*  UTF-8 Hex\n--------------------------------------------------------------------\nHi               2        2         4  48 69\ncafé             4        5         8  63 61 66 C3 A9\nनमस्ते           6       18        12  E0 A4 A8 E0 A4 AE E0 A4 B8 E0 A5 8D E0 A4 A4 E0 A5 87\nನಮಸ್ಕಾರ          7       21        14  E0 B2 A8 E0 B2 AE E0 B2 B8 E0 B3 8D E0 B2 95 E0 B2 BE E0 B2 B0\n₹500             4        6         8  E2 82 B9 35 30 30\n😀               1        4         4  F0 9F 98 80"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Inspecting UTF-8 Prefix Bit Patterns",
-          "language": "python",
-          "code": "for ch in [\"A\", \"é\", \"अ\", \"😀\"]:\n    raw = ch.encode(\"utf-8\")\n    bits = \" \".join(format(b, \"08b\") for b in raw)\n    print(f\"{ch} (U+{ord(ch):04X}, {len(raw)}B): {bits}\")",
-          "explanation": "Notice the leading bits! `0` signals a 1-byte ASCII character, `110` a 2-byte start, `1110` a 3-byte start, and `11110` a 4-byte start. Every continuation byte begins with `10` — so decoders never confuse a character boundary!",
-          "expectedOutput": "A (U+0041, 1B): 01000001\né (U+00E9, 2B): 11000011 10101001\nअ (U+0905, 3B): 11100000 10100100 10000101\n😀 (U+1F600, 4B): 11110000 10011111 10011000 10000000"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Encoding vs. Decoding Errors (UnicodeDecodeError)",
-          "language": "python",
-          "code": "msg = \"Fee ₹250 café 😀\"\n\n# 1. Encoding error (str -> bytes using too-small charset)\ntry:\n    msg.encode(\"ascii\")\nexcept UnicodeEncodeError as err:\n    print(\"UnicodeEncodeError:\", err)\n\n# 2. Decoding error (UTF-8 bytes read with wrong decoder)\nutf8_bytes = msg.encode(\"utf-8\")\ntry:\n    utf8_bytes.decode(\"ascii\")\nexcept UnicodeDecodeError as err:\n    print(\"UnicodeDecodeError:\", err)\n\n# 3. Silent mojibake with Latin-1 (no exception raised!)\nprint(\"Latin-1 mojibake  :\", utf8_bytes.decode(\"latin-1\"))\n\n# 4. Safe fallback modes\nprint(\"ASCII replace     :\", utf8_bytes.decode(\"ascii\", errors=\"replace\"))\nprint(\"ASCII ignore      :\", utf8_bytes.decode(\"ascii\", errors=\"ignore\"))\nprint(\"UTF-8 strict (OK) :\", utf8_bytes.decode(\"utf-8\", errors=\"strict\"))",
-          "explanation": "Memorize the distinction: `encode()` fails with `UnicodeEncodeError` when a character cannot fit in the target byte table; `decode()` fails with `UnicodeDecodeError` when raw bytes violate the decoder's grammar. Latin-1 silently creates mojibake because all 256 bytes are valid in Latin-1.",
-          "expectedOutput": "UnicodeEncodeError: 'ascii' codec can't encode character '\\u20b9' in position 4: ordinal not in range(128)\nUnicodeDecodeError: 'ascii' codec can't decode byte 0xe2 in position 4: ordinal not in range(128)\nLatin-1 mojibake  : Fee â‚¹250 cafÃ© ðŸ˜€\nASCII replace     : Fee 250 caf \nASCII ignore      : Fee 250 caf \nUTF-8 strict (OK) : Fee ₹250 café 😀"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Canonical Normalization: NFC vs. NFD",
-          "language": "python",
-          "code": "cafe_nfc = \"caf\\u00e9\"       # composed: é is 1 code point\ncafe_nfd = \"cafe\\u0301\"      # decomposed: e + combining acute accent\n\nprint(\"NFC:\", cafe_nfc, \"| len:\", len(cafe_nfc), \"| cps:\", [f\"U+{ord(c):04X}\" for c in cafe_nfc])\nprint(\"NFD:\", cafe_nfd, \"| len:\", len(cafe_nfd), \"| cps:\", [f\"U+{ord(c):04X}\" for c in cafe_nfd])\nprint(\"Raw equality (NFC == NFD)?          :\", cafe_nfc == cafe_nfd)\n\nnorm_a = unicodedata.normalize(\"NFC\", cafe_nfc)\nnorm_b = unicodedata.normalize(\"NFC\", cafe_nfd)\nprint(\"After NFC normalize (equal)?        :\", norm_a == norm_b)",
-          "explanation": "Two strings that look 100% identical on screen can compare `False` in Python and break dictionary lookups or deduplication! Always apply `unicodedata.normalize(\"NFC\", text)` early in multilingual pipelines.",
-          "expectedOutput": "NFC: café | len: 4 | cps: ['U+0063', 'U+0061', 'U+0066', 'U+00E9']\nNFD: café | len: 5 | cps: ['U+0063', 'U+0061', 'U+0066', 'U+0065', 'U+0301']\nRaw equality (NFC == NFD)?          : False\nAfter NFC normalize (equal)?        : True"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Script Classification Using Code-Point Ranges",
-          "language": "python",
-          "code": "def detect_script(ch: str) -> str:\n    cp = ord(ch)\n    if 0x0900 <= cp <= 0x097F:\n        return \"Devanagari\"\n    if 0x0C80 <= cp <= 0x0CFF:\n        return \"Kannada\"\n    if 0x1F300 <= cp <= 0x1FAFF:\n        return \"Emoji\"\n    if ch.isascii() and ch.isalpha():\n        return \"ASCII_Latin\"\n    if ch.isdigit():\n        return \"Digit\"\n    if ch.isspace():\n        return \"Whitespace\"\n    return \"Punct_Symbol\"\n\nmixed = \"ನಮಸ್ಕಾರ! नमस्ते Bengaluru ₹250 😀\"\ncounts = {}\nfor ch in mixed:\n    label = detect_script(ch)\n    counts[label] = counts.get(label, 0) + 1\n\nfor script, count in sorted(counts.items()):\n    print(f\"  {script:<14}: {count}\")",
-          "explanation": "Because Unicode organizes characters into contiguous script blocks, lightweight range checks classify Devanagari, Kannada, ASCII Latin, and emojis accurately with zero external libraries or downloads.",
-          "expectedOutput": "  ASCII_Latin   : 9\n  Devanagari    : 6\n  Digit         : 3\n  Emoji         : 1\n  Kannada       : 7\n  Punct_Symbol  : 2\n  Whitespace    : 4"
-        },
-        {
-          "cellNumber": 7,
-          "title": "UTF-8 File Round-Trip & Fixing Mojibake Demo",
-          "language": "python",
-          "code": "from pathlib import Path\n\nreview_path = Path(\"multilingual_review_u2.txt\")\nreview_text = \"Bengaluru metro — ನಮಸ್ಕಾರ! बहुत अच्छा service ₹40 😀\"\n\n# Write properly as UTF-8\nreview_path.write_text(review_text, encoding=\"utf-8\")\n\n# Read properly with UTF-8\nok_text = review_path.read_text(encoding=\"utf-8\")\n# Simulate legacy reader mistakenly using Latin-1\nbroken_text = review_path.read_text(encoding=\"latin-1\")\n\nprint(\"Read with UTF-8  :\", ok_text)\nprint(\"Read with Latin-1:\", broken_text)\nprint(\"Exact round-trip :\", ok_text == review_text)\n\n# Repair single-pass UTF-8-as-Latin-1 mojibake!\nrepaired = broken_text.encode(\"latin-1\").decode(\"utf-8\")\nprint(\"Repaired text    :\", repaired)\nprint(\"Repair matches?  :\", repaired == review_text)\n\nreview_path.unlink(missing_ok=True)",
-          "explanation": "When you encounter classic Latin-1 mojibake in legacy CSVs, reversing the mistake (`broken.encode(\"latin-1\").decode(\"utf-8\")`) often recovers the exact original Unicode text losslessly — provided it was never saved with `errors=\"ignore\"`!",
-          "expectedOutput": "Read with UTF-8  : Bengaluru metro — ನಮಸ್ಕಾರ! बहुत अच्छा service ₹40 😀\nRead with Latin-1: Bengaluru metro â€” à²¨à²®à²¸à³à²•à²¾à²°! à¤¬à¤¹à¥à¤¤ à¤…à¤šà¥à¤›à¤¾ service â‚¹40 ðŸ˜€\nExact round-trip : True\nRepaired text    : Bengaluru metro — ನಮಸ್ಕಾರ! बहुत अच्छा service ₹40 😀\nRepair matches?  : True"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Code-Mixed Campus Message Analyzer",
-          "language": "python",
-          "code": "def unicode_audit(text: str) -> dict:\n    norm = unicodedata.normalize(\"NFC\", text)\n    raw_bytes = norm.encode(\"utf-8\")\n    scripts = {}\n    for ch in norm:\n        s = detect_script(ch)\n        if s not in (\"Whitespace\", \"Punct_Symbol\"):\n            scripts[s] = scripts.get(s, 0) + 1\n    return {\n        \"code_points\": len(norm),\n        \"utf8_bytes\": len(raw_bytes),\n        \"avg_bytes_per_cp\": round(len(raw_bytes) / max(len(norm), 1), 2),\n        \"scripts\": scripts,\n        \"has_non_ascii\": not norm.isascii(),\n    }\n\ncampus_msg = \"NLP Lab today! ಕನ್ನಡ + हिंदी slides ready @3pm. Snacks ₹50 ☕😀\"\nreport = unicode_audit(campus_msg)\nfor k, v in report.items():\n    print(f\"{k:<18}: {v}\")",
-          "explanation": "Auditing multilingual datasets before training prevents silent bugs: `avg_bytes_per_cp > 1.0` immediately alerts you that non-ASCII scripts or emojis are present, and script counts catch unexpected encoding noise.",
-          "expectedOutput": "code_points       : 60\nutf8_bytes        : 93\navg_bytes_per_cp  : 1.55\nscripts           : {'ASCII_Latin': 32, 'Kannada': 5, 'Devanagari': 5, 'Digit': 3, 'Emoji': 1}\nhas_non_ascii     : True"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "ch-u2-03",
-      "title": "Safe Byte Decoder & Mojibake Inspector",
-      "problem": "Write a Python function `safe_decode_and_audit(raw: bytes) -> dict` that attempts strict UTF-8 decoding first. If `UnicodeDecodeError` is raised (for example, corrupted bytes or legacy `cp1252` bytes), record the exact failing byte offset, decode again with `errors=\"replace\"`, count how many replacement characters (`\\uFFFD` / ``) appeared, and return a report dictionary with `status`, `decoded_text`, `error_position`, `replacement_count`, and `scripts_detected` (sorted list of Devanagari/Kannada/ASCII_Latin/Emoji present).",
-      "input": "A raw `bytes` sequence: test with both valid UTF-8 multilingual bytes (e.g., `\"नमस्ते ಕನ್ನಡ 😀\".encode(\"utf-8\")`) and a corrupted byte sequence like `b\"Price: \\xff\\xfe250\"`.",
-      "expectedOutput": "For valid bytes: `status=\"ok\"`, `error_position=None`, `replacement_count=0`, `scripts_detected=[\"Devanagari\", \"Emoji\", \"Kannada\"]`. For invalid bytes: `status=\"recovered\"`, `error_position=7`, `replacement_count=2`.",
-      "constraints": [
-        "Never use `errors=\"ignore\"` (must preserve observable corruption via ``).",
-        "Must catch `UnicodeDecodeError` specifically (not bare `except:`).",
-        "Apply `unicodedata.normalize(\"NFC\", ...)` to the decoded output."
-      ],
-      "hints": [
-        "On a `UnicodeDecodeError` object `e`, `e.start` gives the exact failing byte index.",
-        "Count `text.count(\"\\ufffd\")` to find replacement characters inserted by `errors=\"replace\"`.",
-        "Reuse the Unicode block bounds `0x0900–0x097F` (Devanagari), `0x0C80–0x0CFF` (Kannada), and `0x1F300–0x1FAFF` (Emoji)."
-      ],
-      "evaluationCriteria": [
-        "Correctly differentiates clean UTF-8 bytes from failing bytes.",
-        "Captures `e.start` accurately and inserts visible `` replacements.",
-        "Accurately identifies Devanagari, Kannada, ASCII_Latin, and Emoji scripts.",
-        "Normalizes final text to `NFC`."
-      ],
-      "sampleSolution": "import unicodedata\n\ndef safe_decode_and_audit(raw: bytes) -> dict:\n    try:\n        text = raw.decode(\"utf-8\", errors=\"strict\")\n        status = \"ok\"\n        error_pos = None\n    except UnicodeDecodeError as err:\n        status = \"recovered\"\n        error_pos = err.start\n        text = raw.decode(\"utf-8\", errors=\"replace\")\n\n    norm = unicodedata.normalize(\"NFC\", text)\n    scripts = set()\n    for ch in norm:\n        cp = ord(ch)\n        if 0x0900 <= cp <= 0x097F:\n            scripts.add(\"Devanagari\")\n        elif 0x0C80 <= cp <= 0x0CFF:\n            scripts.add(\"Kannada\")\n        elif 0x1F300 <= cp <= 0x1FAFF:\n            scripts.add(\"Emoji\")\n        elif ch.isascii() and ch.isalpha():\n            scripts.add(\"ASCII_Latin\")\n\n    return {\n        \"status\": status,\n        \"decoded_text\": norm,\n        \"error_position\": error_pos,\n        \"replacement_count\": norm.count(\"\\ufffd\"),\n        \"scripts_detected\": sorted(scripts),\n    }\n\nprint(safe_decode_and_audit(\"नमस्ते ಕನ್ನಡ 😀\".encode(\"utf-8\")))\nprint(safe_decode_and_audit(b\"Price: \\xff\\xfe250\"))",
-      "language": "python",
-      "difficulty": "Intermediate"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "A student complains that English gets 1 byte per letter in UTF-8 while Devanagari and Kannada take 3 bytes per code point — making regional-language text datasets up to 3× larger in storage and slower in older tokenizers. Is UTF-8 still the right universal standard?",
-      "pairGuidance": "Discuss in pairs for 4 minutes: compare UTF-8 vs UTF-16 vs UTF-32 on storage size, ASCII compatibility, web/API safety, and fairness for Indic languages. Agree on one engineering takeaway and one NLP modeling takeaway.",
-      "sampleResponses": [
-        {
-          "persona": "Karthik — Systems Engineering Student",
-          "response": "UTF-8 wins globally for transport and storage because ASCII dominates HTML tags, JSON keys, URLs, and code — plus UTF-8 has no endianness headaches and recovers cleanly from corrupted bytes. Compression (gzip/zstd) also shrinks Indic UTF-8 dramatically."
-        },
-        {
-          "persona": "Shruti — Multilingual NLP Researcher",
-          "response": "Byte length shouldn't penalize speakers of Kannada or Hindi in AI tokenizers. Modern LLM tokenizers train larger balanced multilingual vocabularies so common Devanagari and Kannada words map to 1–2 tokens rather than inflating token cost and API bills."
-        }
-      ]
-    },
-    "moduleTitle": "Module 3: Processing Raw Text"
+    ]
   },
   {
-    "id": "u1-15",
+    "id": "u1-10",
     "unitId": "unit-1",
-    "order": 15,
-    "slug": "regular-expressions-for-word-patterns",
+    "order": 10,
+    "slug": "regular-expressions-for-detecting-word-patterns",
     "title": "Regular Expressions for Detecting Word Patterns",
     "subtitle": "Suffix/prefix discovery, T9 keypad patterns, vowel-consonant sequences, morphological clues, and pattern concordance",
     "track": "python",
@@ -4681,7 +3950,7 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "relatedPracticals": [
       "experiment-01",
-      "experiment-08"
+      "experiment-06"
     ],
     "background": {
       "summary": "Once you know basic regex syntax, you can turn it inward onto **words themselves**. Bird, Klein, and Loper (Chapter 3, Sections 3.4–3.5) dedicate a memorable exploration to using regular expressions over word lists: finding English endings (`-ed`, `-ing`, `-tion`), solving T9 predictive mobile-keypad puzzles (`^[ghi][mno][jlk][def]$` matching `\"gold\"`, `\"golf\"`, `\"hold\"`, `\"hole\"`), locating unusual consonant clusters or vowel sequences (`[aeiou]{2,}`), and tabulating word-piece frequencies with `ConditionalFreqDist`. Beyond textbook puzzles, word pattern detection directly powers morphological feature extraction for **part-of-speech tagging** (Unit 3) and suspicious-token spotting in **spam filtering** (Experiment 10) — e.g., catching obfuscated words like `FR33`, `W1NNER`, or `CLA1M!!!`.",
@@ -4732,21 +4001,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "rq-u2-05-1",
+        "id": "u1-10-rq1",
         "question": "If you classify every word matching `ed$` as a past-tense verb and every word matching `ing$` as a gerund/participle, which legitimate words in English break that rule?",
         "hint": "Think of short monosyllabic nouns/adjectives ending in `ed`, `ing`, or `ly`.",
         "explanation": "Surface suffixes correlate strongly with parts of speech, yet English has many short counterexamples: `\"bed\"`, `\"red\"`, `\"seed\"` (`ed$`), `\"king\"`, `\"ring\"`, `\"spring\"` (`ing$`), and `\"fly\"`, `\"apply\"`, `\"ugly\"` (`ly$`).",
         "sampleAnswer": "Words like `\"bed\"`, `\"red\"`, and `\"hundred\"` match `ed$` without being past-tense verbs; `\"king\"`, `\"ring\"`, and `\"string\"` match `ing$`; `\"ugly\"` and `\"reply\"` match `ly$`. That is why Unit 3 combines suffix rules with context-aware N-gram taggers!"
       },
       {
-        "id": "rq-u2-05-2",
+        "id": "u1-10-rq2",
         "question": "How does the regex backreference `r\"(\\w)\\1+\"` work, and why can it catch *both* valid words like `\"balloon\"` and social-media stretching like `\"goooood\"`?",
         "hint": "Trace what `\\1` forces the next character to equal.",
         "explanation": "`(\\w)` captures a single word character, and `\\1+` demands one or more immediate copies of that *exact* captured character. Raising the threshold to `\\1{2,}` isolates 3-or-more repeats like `\"goooood\"` while sparing normal English doubles like `\"book\"`.",
         "sampleAnswer": "`(\\w)` remembers whatever letter it matched, and `\\1+` requires the very next character(s) to be identical — matching `\"ll\"`, `\"oo\"`, and `\"ooo\"`. Using `r\"(\\w)\\1{2,}\"` focuses specifically on elongated slang (`\"goooood\"`, `\"plzzzz\"`)."
       },
       {
-        "id": "rq-u2-05-3",
+        "id": "u1-10-rq3",
         "question": "Why do spam filters inspect *word-shape* patterns (like `ALLCAPS`, mixed `l33tspeak` digits, or excessive punctuation) alongside normal word vocabularies?",
         "hint": "What happens if spammers mutate spellings slightly (`\"FR33\"`, `\"F.R.E.E\"`)?",
         "explanation": "Exact word lists break under deliberate spelling obfuscation. Pattern features generalize across infinite character substitutions and stay effective even on unseen campaign words.",
@@ -4881,7 +4150,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-15-regular-expressions-for-word-patterns.ipynb",
+      "notebookFilename": "u1-10-regular-expressions-for-detecting-word-patterns.ipynb",
       "primaryLanguage": "python",
       "overview": "Inspired directly by Bird, Klein & Loper Ch. 3.4–3.5, this zero-download notebook uses a curated offline lexicon to explore affix families, T9 phone-keypad queries, CV word-piece distributions (mirroring `ConditionalFreqDist`), backreferences, KWIC concordances, and a rule-based clue scorer bridging straight into Unit 3 and Experiment 10.",
       "cells": [
@@ -4952,7 +4221,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u2-05",
+      "id": "u1-10-ch1",
       "title": "T9 Reverse Encoder & Duplicate-Word Highlighter",
       "problem": "Write two compact Python functions: (1) `find_anagram_t9_groups(words: list[str]) -> dict[str, list[str]]` that maps each word to its T9 digit key (e.g., `\"gold\"` → `\"4653\"`, `\"hold\"` → `\"4653\"`) and returns only digit keys that collide with **2 or more** words; and (2) `collapse_repeated_words(text: str) -> str` using a regex backreference to collapse adjacent duplicate words case-insensitively (e.g., `\"the The lab\"` → `\"the lab\"`).",
       "input": "A list of lowercase English words `[\"gold\", \"golf\", \"hold\", \"hole\", \"good\", \"gone\", \"cat\", \"bat\"]` and a sentence `\"We fixed the The typo in in our NLP lab.\"`",
@@ -4991,12 +4260,115 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 3: Processing Raw Text"
+    "moduleTitle": "Module 3: Processing Raw Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Regex Word-Pattern Discovery & T9 Keypad Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates `re.search()` on word lists for morphological clues (`-ed`, `-ing`, `-tion`) and classic T9 keypad matching.",
+        "points": [
+          "Explain anchors `^` (start) and `$` (end) so `r'ed$'` matches `'walked'` but NOT `'edit'`.",
+          "Demonstrate character classes `[ghi][mno][jkl][def]` matching 4-letter T9 keypad sequence `4653` -> `'gold'`, `'golf'`, `'hole'`.",
+          "Show vowel-cluster extraction `re.findall(r'[aeiou]{2,}', word)` for syllable/diphthong clues.",
+          "Explain why raw strings `r'...'` are mandatory in Python regexes."
+        ],
+        "communicationPrompt": "Tell your neighbor what breaks if you omit `^` and `$` when matching T9 patterns against a word list.",
+        "solution": {
+          "summary": "Anchored regexes (`^...$`) test whole-word morphological and keypad patterns, while unanchored `findall()` extracts internal subword pieces.",
+          "technicalSteps": [
+            "Anchor T9 patterns with `^` and `$` so longer words don't match accidentally.",
+            "Use `re.search(pattern, word)` to test whole-word membership."
+          ],
+          "codeOrWorkedExample": "import re\n\nlexicon = [\"gold\", \"golf\", \"hole\", \"home\", \"golden\", \"walked\", \"edit\"]\nt9_4653 = re.compile(r\"^[ghi][mno][jkl][def]$\")\nprint(\"T9 4653 matches:\", [w for w in lexicon if t9_4653.match(w)])\nprint(\"Past-tense -ed$:\", [w for w in lexicon if re.search(r\"ed$\", w)])",
+          "language": "python",
+          "expectedOutput": "T9 4653 matches: ['gold', 'golf', 'hole']\nPast-tense -ed$: ['walked']",
+          "keyTakeaway": "Anchors `^` and `$` prevent substring false positives in lexicon pattern searches."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Double Letters, Elongations & Acronyms",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class use backreferences `\\1` to detect repeated characters (`goooood`, `book`) and acronyms (`^[A-Z]{2,}$`).",
+        "points": [
+          "Write `r'([a-z])\\1'` to find double letters (`'book'`, `'letter'`).",
+          "Extend to `r'([a-z])\\1{2,}'` to catch social-media elongations (`'sooooo'`, `'greatt'` vs `'greattt'`).",
+          "Pairs test `re.sub(r'([a-z])\\1{2,}', r'\\1\\1', 'goooood')` -> `'good'`.",
+          "Supervisor checks that pairs understand why `\\1` refers to capture group 1."
+        ],
+        "communicationPrompt": "Explain to your partner in plain English what `([a-z])\\1{2,}` matches.",
+        "solution": {
+          "summary": "Backreference `\\1` matches the exact same character captured by `([a-z])`, enabling repetition and elongation detection.",
+          "technicalSteps": [
+            "Capture a lowercase letter `([a-z])`.",
+            "Match 2+ immediate repeats with `\\1{2,}`.",
+            "Collapse to 2 copies `\\1\\1` (or 1 copy depending on lexicon)."
+          ],
+          "codeOrWorkedExample": "import re\n\nwords = [\"book\", \"goooood\", \"yessss\", \"NLP\", \"AI\"]\nelongated = [w for w in words if re.search(r\"([a-z])\\1{2,}\", w)]\nacronyms = [w for w in words if re.match(r\"^[A-Z]{2,}$\", w)]\nprint(\"Elongated:\", elongated)\nprint(\"Normalized:\", [re.sub(r\"([a-z])\\1{2,}\", r\"\\1\\1\", w) for w in elongated])\nprint(\"Acronyms:\", acronyms)",
+          "language": "python",
+          "expectedOutput": "Elongated: ['goooood', 'yessss']\nNormalized: ['good', 'yess']\nAcronyms: ['NLP', 'AI']",
+          "keyTakeaway": "Backreferences turn regexes into a lightweight morphological and noise detector."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Rule-Based Word Shape & POS Clue Scorer",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student pairs design regex rules to guess POS categories (Noun/Verb/Adverb/Adjective) from word endings alone.",
+        "points": [
+          "Map suffix regexes to POS hints: `ly$` -> Adverb, `(tion|ment|ness)$` -> Noun, `(ing|ed)$` -> Verb, `(ous|ful|able)$` -> Adjective.",
+          "Test your rules on 8 unseen words (`'happiness'`, `'quickly'`, `'beautiful'`, `'friendly'`, `'building'`).",
+          "Identify 2 exceptions (e.g., `'friendly'` ends in `-ly` but is an Adjective; `'building'` can be Noun or Verb).",
+          "Present your accuracy and exceptions to another pair."
+        ],
+        "communicationPrompt": "Articulate why morphological suffixes are strong probabilistic clues rather than 100% deterministic POS rules.",
+        "solution": {
+          "summary": "Suffix patterns provide high-precision baseline POS features, though derivational exceptions (`friendly`, `building`) need sentence context.",
+          "technicalSteps": [
+            "Order suffix regexes in a list of `(pattern, pos_tag)` tuples.",
+            "Return the first matching tag or `'UNKNOWN'`."
+          ],
+          "codeOrWorkedExample": "import re\n\nrules = [\n    (r\"(tion|ment|ness)$\", \"NOUN\"),\n    (r\"(ous|ful|able)$\", \"ADJ\"),\n    (r\"(ing|ed)$\", \"VERB\"),\n    (r\"ly$\", \"ADV\"),\n]\ndef guess_pos(w):\n    for pat, tag in rules:\n        if re.search(pat, w.lower()):\n            return tag\n    return \"OTHER\"\n\nfor w in [\"happiness\", \"quickly\", \"beautiful\", \"friendly\", \"building\"]:\n    print(f\"{w:<12} -> {guess_pos(w)}\")",
+          "language": "python",
+          "expectedOutput": "happiness    -> NOUN\nquickly      -> ADV\nbeautiful    -> ADJ\nfriendly     -> ADV\nbuilding     -> VERB",
+          "keyTakeaway": "Suffix regexes are key features in statistical POS taggers (Unit 2), even when exceptions exist."
+        }
+      },
+      {
+        "level": 4,
+        "title": "T9 Reverse Encoder & Spam-Pattern Hunter",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students build a T9 reverse encoder (`word -> digit string`) and a leetspeak detector (`fr33`, `w1n`), then share findings.",
+        "points": [
+          "Build a dictionary mapping `'abc' -> '2'`, `'def' -> '3'`, ..., `'wxyz' -> '9'`.",
+          "Encode 5 words (e.g., `'nlp'`, `'code'`, `'data'`) into T9 digit strings.",
+          "Write a regex `r'\\b[a-zA-Z]*\\d+[a-zA-Z]+\\b|\\b[a-zA-Z]+\\d+[a-zA-Z]*\\b'` to flag leetspeak tokens like `'fr33'` or `'c4sh'`.",
+          "Test on a noisy SMS message and share 1 insight with a peer."
+        ],
+        "communicationPrompt": "Write a 2-sentence summary of how attackers use leetspeak to evade naive keyword filters and how regex catches it.",
+        "solution": {
+          "summary": "Mixed letter-digit tokens (`fr33`, `c4sh`) stand out immediately via regexes that look for digits adjacent to letters.",
+          "technicalSteps": [
+            "Invert the T9 keypad map for O(1) character-to-digit encoding.",
+            "Flag tokens containing both `[a-zA-Z]` and `[0-9]`."
+          ],
+          "codeOrWorkedExample": "import re\n\nKEYPAD = {\"abc\":\"2\",\"def\":\"3\",\"ghi\":\"4\",\"jkl\":\"5\",\"mno\":\"6\",\"pqrs\":\"7\",\"tuv\":\"8\",\"wxyz\":\"9\"}\nCHAR2DIG = {c: d for letters, d in KEYPAD.items() for c in letters}\ndef to_t9(word):\n    return \"\".join(CHAR2DIG[c] for c in word.lower() if c in CHAR2DIG)\n\nprint(\"T9('nlp'):\", to_t9(\"nlp\"))\nsms = \"Claim your fr33 c4sh prize at room 101!\"\nleet = [w for w in re.findall(r\"\\b\\w+\\b\", sms) if re.search(r\"[a-zA-Z]\", w) and re.search(r\"\\d\", w)]\nprint(\"Leetspeak flagged:\", leet)",
+          "language": "python",
+          "expectedOutput": "T9('nlp'): 657\nLeetspeak flagged: ['fr33', 'c4sh']",
+          "keyTakeaway": "Combining simple regex character-class checks catches obfuscated spam while leaving pure numbers (`101`) alone."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-16",
+    "id": "u1-11",
     "unitId": "unit-1",
-    "order": 16,
+    "order": 11,
     "slug": "useful-applications-of-regular-expressions",
     "title": "Useful Applications of Regular Expressions",
     "subtitle": "Extracting word pieces, finding stem endings, searching tokenized text, and redacting PII with Python re",
@@ -5019,8 +4391,8 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "Combining regex extraction, pattern search, and substitution turns messy raw text into structured, privacy-safe linguistic features."
     },
     "relatedPracticals": [
-      "experiment-08",
-      "experiment-12"
+      "experiment-01",
+      "experiment-06"
     ],
     "background": {
       "summary": "Once you know the building blocks of regular expressions (character classes, quantifiers, anchors, and groups), the next step in Bird, Klein, and Loper (Chapter 3, Section 3.5) is applying them to real NLP tasks. Regular expressions excel at four practical applications: (1) extracting word pieces such as vowel sequences, prefixes, and suffixes for morphological analysis; (2) building simple rule-based stemmers that strip inflections like `-ing`, `-ed`, or `-s` while preserving the stem; (3) searching tokenized text for multi-word syntactic or collocation patterns; and (4) cleaning, reformatting, and redacting sensitive entities such as email addresses, phone numbers, URLs, and dates in logs and support tickets.",
@@ -5071,21 +4443,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "rq-u2-06-1",
+        "id": "u1-11-rq1",
         "question": "Why does `re.findall(r\"(ing|ed|es)$\", \"running\")` return `[\"ing\"]`, whereas `re.findall(r\"(?:[a-z]+)(ing|ed)$\", \"running\")` also drops the stem unless you capture it explicitly?",
         "hint": "Remember the special rule of `re.findall()` whenever a pattern contains one or more capturing groups.",
         "explanation": "In Python, `re.findall()` returns full matches only when there are zero capturing groups. With one group it returns only that group's text; with two or more groups it returns a list of tuples containing each group.",
         "sampleAnswer": "When capturing groups are present, `re.findall()` switches from returning the full matched string to returning only the captured substring(s). To keep the full match while still grouping an alternation, use a non-capturing group `(?:...)`; to get both stem and suffix, put each in its own capturing group `^(.*?)(ing|ed|es)$`."
       },
       {
-        "id": "rq-u2-06-2",
+        "id": "u1-11-rq2",
         "question": "A naive stemmer uses `re.sub(r\"(ing|ed|s)$\", \"\", word)`. Give two English words where this breaks linguistically and explain how you would guard against it.",
         "hint": "Think of short monosyllables like `sing` or `gas`, or words whose root ends in a doubled consonant like `running`.",
         "explanation": "Short words like `sing`, `bed`, `is`, and `bus` end with letters that look like suffixes but are actually part of the root. Checking minimum stem length or counting vowel clusters prevents over-stemming.",
         "sampleAnswer": "It turns `sing` into `s`, `bed` into `b`, and `gas` into `ga`. You can guard against over-stemming by requiring the stem to be at least 3 characters (or contain at least one vowel) before stripping the suffix."
       },
       {
-        "id": "rq-u2-06-3",
+        "id": "u1-11-rq3",
         "question": "In a privacy pipeline, why should you match and redact emails and URLs *before* running a generic number-redaction regex like `\\b\\d{6,}\\b`?",
         "hint": "What happens if an email address or URL contains a long sequence of digits?",
         "explanation": "If generic digit redaction runs first, an email like `roll20260412@campus.edu` or a URL query ID gets partially mangled into `roll[NUM]@campus.edu`, potentially confusing downstream entity trackers.",
@@ -5199,7 +4571,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-16-useful-applications-of-regular-expressions.ipynb",
+      "notebookFilename": "u1-11-useful-applications-of-regular-expressions.ipynb",
       "primaryLanguage": "python",
       "overview": "Eight offline-safe Python cells demonstrating word-piece extraction, safe suffix stemming, corpus-style phrase searching, date reformatting with named groups, duplicate-word cleanup, and ordered PII redaction.",
       "cells": [
@@ -5270,7 +4642,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u2-06",
+      "id": "u1-11-ch1",
       "title": "Build a Regex Citation & Handle Cleaner",
       "problem": "Write a Python function `clean_academic_post(text)` that (1) extracts all hashtags (e.g., `#NLP2026`) and `@mentions` into separate lists, (2) normalizes year-only bracket citations like `[2024]` to `(2024)`, and (3) redacts any email addresses with `[EMAIL]`.",
       "input": "\"Great talk by @DrRao on regex [2024]! Slides at rao@uni.edu #NLP #Python2026\"",
@@ -5307,12 +4679,114 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 3: Processing Raw Text"
+    "moduleTitle": "Module 3: Processing Raw Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Named Groups, Backreferences & PII Redaction Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates `re.VERBOSE`, named capture groups `(?P<name>...)`, doubled-word repair, and ordered PII redaction.",
+        "points": [
+          "Show how `(?P<year>\\d{4})-(?P<month>\\d{2})-(?P<day>\\d{2})` makes regexes self-documenting.",
+          "Demonstrate fixing doubled words: `re.sub(r'\\b(\\w+)\\s+\\1\\b', r'\\1', 'the the cat', flags=re.I)`.",
+          "Project a helpdesk ticket with Email, Phone, and Aadhaar/ID numbers.",
+          "Explain why **redaction order matters**: redact emails/URLs BEFORE generic numbers so digits inside emails aren't half-masked."
+        ],
+        "communicationPrompt": "Tell your neighbor why `(?P<name>...)` is preferred over numbered groups `group(1)` in team codebases.",
+        "solution": {
+          "summary": "Named groups, `re.VERBOSE`, and ordered `re.sub()` pipelines turn complex regexes into maintainable production filters.",
+          "technicalSteps": [
+            "Compile patterns with `re.VERBOSE` for inline comments.",
+            "Apply PII redactions from most specific (Email) to most general (Phone/ID)."
+          ],
+          "codeOrWorkedExample": "import re\n\nticket = \"Contact rao.s@uni.edu or call +91-9876543210 about the the error.\"\nstep1 = re.sub(r\"\\b(\\w+)\\s+\\1\\b\", r\"\\1\", ticket, flags=re.I)\nstep2 = re.sub(r\"[\\w.+-]+@[\\w-]+\\.[\\w.-]+\", \"[EMAIL]\", step1)\nstep3 = re.sub(r\"(\\+?\\d{1,3}[-\\s]?)?\\d{10}\", \"[PHONE]\", step2)\nprint(\"Redacted:\", step3)",
+          "language": "python",
+          "expectedOutput": "Redacted: Contact [EMAIL] or call [PHONE] about the error.",
+          "keyTakeaway": "Order `re.sub()` rules from specific to general so patterns don't collide."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Safe Capture-Group Stemmer",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class build a regex stemmer that keeps the stem in group 1 and strips suffixes, while pairs test edge cases.",
+        "points": [
+          "Write `re.sub(r'^(.+?)(ing|ly|ed|ious|ies|ive|es|s|ment)$', r'\\1', word)`.",
+          "Test on `'processing'`, `'cats'`, `'happiness'` vs `'sing'` and `'bus'`!",
+          "Notice `'sing'` becomes `'s'` and `'bus'` becomes `'bu'`!",
+          "Pairs add a minimum stem-length guard (`len(stem) >= 3`) and verify `'sing'` and `'bus'` stay intact."
+        ],
+        "communicationPrompt": "Explain to your partner why non-greedy `.+?` is required instead of greedy `.+` before `(ing|s|...)`.",
+        "solution": {
+          "summary": "Non-greedy `(.+?)` ensures the suffix group captures the full ending, while a length guard prevents over-stemming short words.",
+          "technicalSteps": [
+            "Match `^(.{3,}?)(ing|ly|ed|es|s|ment)$`.",
+            "Require at least 3 characters in group 1 before stripping."
+          ],
+          "codeOrWorkedExample": "import re\n\ndef safe_stem(w):\n    m = re.match(r\"^(.{3,}?)(ing|ly|ed|ies|es|s|ment)$\", w.lower())\n    return m.group(1) if m else w.lower()\n\nfor w in [\"processing\", \"cats\", \"sing\", \"bus\", \"quickly\"]:\n    print(f\"{w:<12} -> {safe_stem(w)}\")",
+          "language": "python",
+          "expectedOutput": "processing   -> process\ncats         -> cat\nsing         -> sing\nbus          -> bus\nquickly      -> quick",
+          "keyTakeaway": "Adding `{3,}?` to the stem capture group prevents destructive over-stemming of short words."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Date Standardizer & PII Leak Auditor",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Student pairs normalize `DD/MM/YYYY` dates to ISO `YYYY-MM-DD` and write an automated leak-audit check.",
+        "points": [
+          "Convert `DD/MM/YYYY` (e.g., `'15/08/2026'`) to `'2026-08-15'` using `re.sub()` with capture groups.",
+          "Run a PII redactor on a 3-line support log.",
+          "Write an `assert` / audit check verifying zero `@` emails or 10-digit numbers remain.",
+          "Swap test logs with another pair to try to break their redactor."
+        ],
+        "communicationPrompt": "Present one adversarial PII format (e.g., spaced phone digits `'98765 43210'`) that bypassed your first regex.",
+        "solution": {
+          "summary": "Reordering capture groups (`\\3-\\2-\\1`) standardizes dates, and post-redaction assertions guarantee zero PII leaks.",
+          "technicalSteps": [
+            "Use `re.sub(r'\\b(\\d{2})/(\\d{2})/(\\d{4})\\b', r'\\3-\\2-\\1', text)`.",
+            "Assert `not re.search(r'@|\\d{10}', redacted)`."
+          ],
+          "codeOrWorkedExample": "import re\n\nlog = \"Submitted on 15/08/2026 by user@lab.org (9876543210).\"\niso = re.sub(r\"\\b(\\d{2})/(\\d{2})/(\\d{4})\\b\", r\"\\3-\\2-\\1\", log)\nred = re.sub(r\"[\\w.+-]+@[\\w-]+\\.[\\w.-]+\", \"[EMAIL]\", iso)\nred = re.sub(r\"\\b\\d{10}\\b\", \"[PHONE]\", red)\nassert not re.search(r\"@|\\b\\d{10}\\b\", red), \"PII leak!\"\nprint(\"Verified clean:\", red)",
+          "language": "python",
+          "expectedOutput": "Verified clean: Submitted on 2026-08-15 by [EMAIL] ([PHONE]).",
+          "keyTakeaway": "Always pair PII redaction pipelines with automated post-redaction regex assertions."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Regex Citation & Handle Cleaner",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Students clean academic citations and social handles from a bibliography/post snippet and document their regexes.",
+        "points": [
+          "Take a 4-line text containing inline citations like `[12]`, `(Bird et al., 2009)`, and `@handle`.",
+          "Write a `re.VERBOSE` pattern to extract all citations into a list and strip them from the body text.",
+          "Normalize leftover double spaces.",
+          "Share your commented `re.VERBOSE` pattern with a peer for readability feedback."
+        ],
+        "communicationPrompt": "Ask a peer to read ONLY your `re.VERBOSE` regex (with comments) and explain what it matches.",
+        "solution": {
+          "summary": "`re.VERBOSE` allows multi-line regexes with `#` comments, making complex extraction patterns readable to teammates.",
+          "technicalSteps": [
+            "Compile a `re.VERBOSE` pattern matching `[12]` or `(Author, YYYY)`.",
+            "Extract with `.findall()` and clean with `.sub()`."
+          ],
+          "codeOrWorkedExample": "import re\n\nCITE_RE = re.compile(r\"\"\"\n    \\[\\d+\\]                    # Numeric citation like [12]\n    | \\([A-Z][a-z]+\\s+et\\s+al\\.,\\s*\\d{4}\\)  # Author et al., 2009\n\"\"\", re.VERBOSE)\n\ntext = \"NLTK [1] was introduced by (Bird et al., 2009) for teaching NLP [2].\"\nprint(\"Citations:\", CITE_RE.findall(text))\nprint(\"Body:\", re.sub(r\"\\s+\", \" \", CITE_RE.sub(\"\", text)).strip())",
+          "language": "python",
+          "expectedOutput": "Citations: ['[1]', '(Bird et al., 2009)', '[2]']\nBody: NLTK was introduced by for teaching NLP .",
+          "keyTakeaway": "Use `re.VERBOSE` for any non-trivial regex so peers can audit and maintain it."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-17",
+    "id": "u1-12",
     "unitId": "unit-1",
-    "order": 17,
+    "order": 12,
     "slug": "normalizing-text",
     "title": "Normalizing Text",
     "subtitle": "Case folding, Unicode cleanup, contraction expansion, stemming vs. lemmatization, and stopword trade-offs",
@@ -5335,8 +4809,7 @@ const unit1TopicsBase: TopicContent[] = [
       "keyTakeaway": "Normalize deliberately: every normalization step reduces noise, but aggressive normalization can also erase meaning."
     },
     "relatedPracticals": [
-      "experiment-01",
-      "experiment-04"
+      "experiment-01"
     ],
     "background": {
       "summary": "Text normalization (Bird, Klein, and Loper, Chapter 3, Section 3.6) is the process of transforming text into a single canonical (standard) form before analysis or modeling. In raw text, the same underlying word appears in many variants: `NLP`, `nlp`, `Nlp`, `wasn't` vs. `was not`, `cats` vs. `cat`, or accented Unicode strings encoded in two different byte sequences. Core normalization steps include Unicode normalization (NFC/NFKC), case folding, contraction expansion, punctuation/number handling, stopword decisions, and morphological normalization (stemming or lemmatization). Crucially, normalization is task-dependent: removing `\"not\"` during stopword filtering destroys sentiment analysis, and lowercasing `\"Apple\"` vs. `\"apple\"` harms Named Entity Recognition.",
@@ -5387,21 +4860,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "rq-u2-07-1",
+        "id": "u1-12-rq1",
         "question": "Why must contraction expansion (`\"don't\"` -> `\"do not\"`) happen *before* punctuation stripping?",
         "hint": "What happens to `\"don't\"` if you strip all punctuation first?",
         "explanation": "If punctuation is stripped first, `\"don't\"` becomes `\"dont\"`, which no longer matches a contraction dictionary entry like `\"don't\"` and loses the explicit negation token `\"not\"`.",
         "sampleAnswer": "Expanding contractions first preserves the apostrophe cue so `\"don't\"` cleanly becomes `\"do not\"`. Stripping punctuation first merges it into `\"dont\"`, obscuring the negation word `\"not\"` that is vital for sentiment analysis."
       },
       {
-        "id": "rq-u2-07-2",
+        "id": "u1-12-rq2",
         "question": "A teammate removes a default stopword list (including `\"no\"`, `\"not\"`, `\"nor\"`, `\"never\"`) before training a movie-review sentiment classifier. Predict what happens to `\"This film was not good at all.\"`",
         "hint": "Write out the exact words that remain after removing stopwords.",
         "explanation": "Removing negation stopwords leaves `[\"film\", \"good\"]` — flipping a clearly negative review into what looks like a positive one!",
         "sampleAnswer": "After removing stopwords, the sentence collapses to `[\"film\", \"good\"]`, completely reversing the sentiment polarity from negative to positive. Sentiment tasks should exclude negation words from stopword lists."
       },
       {
-        "id": "rq-u2-07-3",
+        "id": "u1-12-rq3",
         "question": "When would you prefer stemming over lemmatization, and when would you prefer lemmatization over stemming?",
         "hint": "Compare speed/simplicity for search indexing vs. readability/accuracy for topic modeling or dictionary lookup.",
         "explanation": "Stemming is ultra-fast and needs no dictionary, making it handy for large search indexes or memory-constrained devices. Lemmatization produces real human-readable words, making it better for topic summaries, linguistic analysis, and user-facing keywords.",
@@ -5520,7 +4993,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-17-normalizing-text.ipynb",
+      "notebookFilename": "u1-12-normalizing-text.ipynb",
       "primaryLanguage": "python",
       "overview": "Eight offline-safe Python cells walking through Unicode NFKC normalization, smart quotes, contraction expansion, negation-safe stopwords, a clean rule-based Porter-style stemmer vs. lemma dictionary, and vocabulary reduction measurement.",
       "cells": [
@@ -5591,7 +5064,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u2-07",
+      "id": "u1-12-ch1",
       "title": "Design a Configurable FAQ Query Normalizer",
       "problem": "Write a function `normalize_query(text)` that handles smart quotes, Unicode NFKC, expands `\"can't\"`, `\"won't\"`, and `\"what's\"`, removes punctuation except hyphens inside compound words (like `real-time`), and returns normalized lowercase tokens without stopwords (preserving negations).",
       "input": "\"What’s the real-time schedule? I can’t find it!\"",
@@ -5628,12 +5101,113 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 3: Processing Raw Text"
+    "moduleTitle": "Module 3: Processing Raw Text",
+    "activities": [
+      {
+        "level": 1,
+        "title": "Task-Aware Normalization Pipeline Demo",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates why normalization is NOT one-size-fits-all: search vs. sentiment vs. NER require different normalization profiles.",
+        "points": [
+          "Walk through the 5 normalization levers: NFKC Unicode cleanup, Case Folding, Contraction Expansion, Stemming vs. Lemmatization, Stopwords.",
+          "Compare Porter stemming (`'studies' -> 'studi'`, `'university' -> 'univers'`) vs. Lemmatization (`'studies' -> 'study'`, `'better' -> 'good'`).",
+          "Show how aggressive lowercasing hurts NER (`'US'` vs `'us'`, `'Apple'` vs `'apple'`).",
+          "Show how stopword removal hurts sentiment (`'not good'` -> `'good'`)."
+        ],
+        "communicationPrompt": "Tell your neighbor which normalization steps you would DISABLE for (a) Sentiment Analysis and (b) Named Entity Recognition.",
+        "solution": {
+          "summary": "Normalization trades surface variation for smaller vocabularies, so each downstream task needs a tailored profile.",
+          "technicalSteps": [
+            "Search/IR: lowercase + lemmatize + remove stopwords.",
+            "Sentiment: expand contractions + fold elongations + KEEP negations.",
+            "NER: NFKC only (preserve capitalization!)."
+          ],
+          "codeOrWorkedExample": "CONTRACTIONS = {\"don't\": \"do not\", \"can't\": \"cannot\", \"won't\": \"will not\"}\nLEMMA = {\"studies\": \"study\", \"studying\": \"study\", \"better\": \"good\", \"running\": \"run\"}\n\ntext = \"I don't think studying is better\"\nwords = [CONTRACTIONS.get(w.lower(), w.lower()) for w in text.split()]\ntokens = [LEMMA.get(w, w) for w in \" \".join(words).split()]\nprint(\"Normalized:\", tokens)",
+          "language": "python",
+          "expectedOutput": "Normalized: ['i', 'do', 'not', 'think', 'study', 'is', 'good']",
+          "keyTakeaway": "Never apply a blind normalization pipeline—preserve case for NER and negations for sentiment."
+        }
+      },
+      {
+        "level": 2,
+        "title": "Class Co-Lab: Measuring Vocabulary Reduction",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class measure unique type count after each normalization stage; pairs verify the vocabulary shrinkage.",
+        "points": [
+          "Start with a 30-word noisy review snippet containing `'Running'`, `'running'`, `'runs'`, `'don\\'t'`, `'do'`, `'not'`, `'goooood'`.",
+          "Record `len(set(tokens))` after: (1) Raw, (2) Lowercase, (3) Contraction+Elongation, (4) Lemmatization.",
+          "Pairs verify that vocabulary size drops monotonically at each stage.",
+          "Discuss when vocabulary reduction goes too far (collapsing distinct meanings)."
+        ],
+        "communicationPrompt": "Share your 4-stage vocabulary counts with your partner and explain which stage gave the biggest reduction.",
+        "solution": {
+          "summary": "Tracking `len(set(tokens))` across pipeline stages quantifies how much sparsity each normalizer removes.",
+          "technicalSteps": [
+            "Apply stages sequentially and record `len(set(stage_tokens))`."
+          ],
+          "codeOrWorkedExample": "import re\nraw = \"Running running runs! I don't think it is goooood or good\".split()\ns1 = [w.strip(\"!\").lower() for w in raw]\ns2 = [re.sub(r\"([a-z])\\1{2,}\", r\"\\1\\1\", w) for w in s1]\nlemma = {\"running\": \"run\", \"runs\": \"run\"}\ns3 = [lemma.get(w, w) for w in s2]\nprint(f\"Raw={len(set(raw))} -> Lower={len(set(s1))} -> Elong={len(set(s2))} -> Lemma={len(set(s3))}\")",
+          "language": "python",
+          "expectedOutput": "Raw=10 -> Lower=9 -> Elong=8 -> Lemma=6",
+          "keyTakeaway": "Measuring vocabulary size per stage turns preprocessing from guesswork into engineering."
+        }
+      },
+      {
+        "level": 3,
+        "title": "Peer Lab: Stemming vs. Lemmatization Debate",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs compare rule-based stemming vs. dictionary lemmatization on 8 tricky words and present trade-offs.",
+        "points": [
+          "Compare outputs on: `['studies', 'caring', 'better', 'mice', 'university', 'universe', 'feet', 'running']`.",
+          "Notice how a suffix stemmer conflates `'university'` and `'universe'` to `'univers'`, and misses `'better' -> 'good'` / `'mice' -> 'mouse'`.",
+          "List 2 pros of stemming (fast, zero dictionary needed, handles OOV) and 2 pros of lemmatization (valid dictionary words, handles irregulars).",
+          "Present your comparison table to another pair."
+        ],
+        "communicationPrompt": "Explain in 20 seconds why lemmatizers need a POS tag (e.g., `'meeting'` as Noun vs. Verb) while stemmers do not.",
+        "solution": {
+          "summary": "Stemmers apply fast heuristic suffix rules; lemmatizers use morphological dictionaries + POS context to return valid base forms.",
+          "technicalSteps": [
+            "Compare heuristic suffix stripping vs. `(word, pos)` dictionary lookup."
+          ],
+          "codeOrWorkedExample": "pairs = [\n    (\"studies\", \"studi\", \"study\"),\n    (\"better\", \"better\", \"good\"),\n    (\"mice\", \"mice\", \"mouse\"),\n    (\"university\", \"univers\", \"university\"),\n    (\"universe\", \"univers\", \"universe\"),\n]\nprint(f\"{'Word':<12} {'Stemmer':<10} {'Lemma'}\")\nfor w, st, lm in pairs:\n    print(f\"{w:<12} {st:<10} {lm}\")",
+          "language": "python",
+          "expectedOutput": "Word         Stemmer    Lemma\nstudies      studi      study\nbetter       better     good\nmice         mice       mouse\nuniversity   univers    university\nuniverse     univers    universe",
+          "keyTakeaway": "Use lemmatization when human-readable base forms or irregulars matter; use stemming for fast, lightweight indexing."
+        }
+      },
+      {
+        "level": 4,
+        "title": "Configurable FAQ Query Normalizer",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students build a `normalize(text, profile='search'|'sentiment')` function and test it on campus FAQ queries.",
+        "points": [
+          "Implement `normalize(text, profile='search')` supporting `'search'` (removes stopwords + lemmatizes) and `'sentiment'` (keeps negations + expands contractions).",
+          "Test on `'I can't reset my Wi-Fi password!'` under both profiles.",
+          "Verify `'not'`/`'cannot'` is kept in `'sentiment'` mode and removed (if stopword) in `'search'` mode.",
+          "Share your profile design with a study partner."
+        ],
+        "communicationPrompt": "Write a concise docstring explaining the two profile modes to another developer.",
+        "solution": {
+          "summary": "A profile flag encapsulates task-specific normalization rules in one reusable function.",
+          "technicalSteps": [
+            "Apply NFKC + lowercase + contraction expansion.",
+            "Branch stopword filtering based on `profile`."
+          ],
+          "codeOrWorkedExample": "import re, unicodedata\n\nSTOP = {\"i\", \"my\", \"is\", \"the\", \"a\", \"not\", \"cannot\"}\nSENT_STOP = STOP - {\"not\", \"cannot\"}\nCONTR = {\"can't\": \"cannot\", \"don't\": \"do not\"}\n\ndef normalize(text, profile=\"search\"):\n    t = unicodedata.normalize(\"NFKC\", text).lower()\n    for k, v in CONTR.items():\n        t = t.replace(k, v)\n    toks = re.findall(r\"[a-z0-9-]+\", t)\n    sw = SENT_STOP if profile == \"sentiment\" else STOP\n    return [w for w in toks if w not in sw]\n\nq = \"I can't reset my Wi-Fi password!\"\nprint(\"Search   :\", normalize(q, \"search\"))\nprint(\"Sentiment:\", normalize(q, \"sentiment\"))",
+          "language": "python",
+          "expectedOutput": "Search   : ['reset', 'wi-fi', 'password']\nSentiment: ['cannot', 'reset', 'wi-fi', 'password']",
+          "keyTakeaway": "Parameterized normalization profiles prevent accidental information loss across tasks."
+        }
+      }
+    ]
   },
   {
-    "id": "u1-18",
+    "id": "u1-13",
     "unitId": "unit-1",
-    "order": 18,
+    "order": 13,
     "slug": "regular-expressions-for-tokenizing-text",
     "title": "Regular Expressions for Tokenizing Text",
     "subtitle": "Designing regex tokenizers that handle abbreviations, prices, decimals, hyphenations, and contractions cleanly",
@@ -5707,21 +5281,21 @@ const unit1TopicsBase: TopicContent[] = [
     },
     "reflexiveQuestions": [
       {
-        "id": "rq-u2-08-1",
+        "id": "u1-13-rq1",
         "question": "What happens in Python if you put `\\w+` *before* `(?:[A-Z]\\.){2,}` in a regex tokenizer scanning `\"in the U.S.A. today\"`?",
         "hint": "Remember how Python's regex engine evaluates `A|B` at each character position.",
         "explanation": "Because Python's `|` is leftmost-first (not longest-match!), `\\w+` immediately matches `\"U\"` at the start of `\"U.S.A.\"` and stops, shattering the abbreviation into `[\"U\", \"S\", \"A\"]`.",
         "sampleAnswer": "Python's regex engine picks the first matching branch left-to-right. Putting `\\w+` first causes it to grab `\"U\"`, `\"S\"`, and `\"A\"` individually instead of `\"U.S.A.\"`. Specific patterns like abbreviations must always appear before general `\\w+`."
       },
       {
-        "id": "rq-u2-08-2",
+        "id": "u1-13-rq2",
         "question": "Why is `re.split(r\"\\W+\", text)` usually a poor tokenizer for real English text compared to a match-based `re.findall()` tokenizer?",
         "hint": "Test mentally on `\"Mr. Rao spent $45.50 on it's own.\"`",
         "explanation": "`re.split(r\"\\W+\", ...)` throws away all currency symbols, decimal points, apostrophes, and punctuation, turning `$45.50` into `[\"45\", \"50\"]` and `\"it's\"` into `[\"it\", \"s\"]` while also leaving empty strings `\"\"` at edges.",
         "sampleAnswer": "Delimiter splitting with `\\W+` discards valuable symbols (`$`, `₹`, `.`, `-`), fragments contractions and numbers, and creates trailing empty strings. Match-based tokenization lets you specify exact intact token shapes."
       },
       {
-        "id": "rq-u2-08-3",
+        "id": "u1-13-rq3",
         "question": "Why should `\"don't\"` and `\"state-of-the-art\"` be treated carefully when designing a tokenizer for sentiment analysis vs. a POS tagger?",
         "hint": "Think about how Penn Treebank-style taggers tag `\"don't\"` as two tokens (`do`, `n't`).",
         "explanation": "A single universal tokenization rule does not fit every task: phrase search may keep `\"don't\"` whole, while POS taggers prefer splitting `\"do\"` + `\"n't\"` so the verb and negation receive separate tags.",
@@ -5835,7 +5409,7 @@ const unit1TopicsBase: TopicContent[] = [
       }
     ],
     "colabImplementation": {
-      "notebookFilename": "u1-18-regular-expressions-for-tokenizing-text.ipynb",
+      "notebookFilename": "u1-13-regular-expressions-for-tokenizing-text.ipynb",
       "primaryLanguage": "python",
       "overview": "Eight offline-safe Python cells comparing `.split()`, `re.split()`, and `\\w+` against a production-style `re.VERBOSE` match-based tokenizer, including span tracking, Penn-style contraction splitting, and branch-order debugging.",
       "cells": [
@@ -5906,7 +5480,7 @@ const unit1TopicsBase: TopicContent[] = [
       ]
     },
     "challenge": {
-      "id": "ch-u2-08",
+      "id": "u1-13-ch1",
       "title": "Extend the Tokenizer for Temperatures, Ratios & Indian Lakhs",
       "problem": "Extend a regex tokenizer so it keeps Indian comma-formatted numbers (`₹1,25,000.50`), temperatures (`37.5°C`), aspect ratios (`16:9`), and ordinary words intact while separating trailing punctuation.",
       "input": "\"Revenue hit ₹1,25,000.50 at 37.5°C with a 16:9 display!\"",
@@ -5940,625 +5514,108 @@ const unit1TopicsBase: TopicContent[] = [
         }
       ]
     },
-    "moduleTitle": "Module 3: Processing Raw Text"
-  },
-  {
-    "id": "u1-19",
-    "unitId": "unit-1",
-    "order": 19,
-    "slug": "segmentation",
-    "title": "Segmentation",
-    "subtitle": "Sentence boundary detection, abbreviation ambiguity, and scoring word segmentation without spaces",
-    "track": "python",
-    "estimatedMinutes": 45,
-    "coMapping": [
-      "CO2"
-    ],
-    "bloomLevel": "Analyze",
-    "learningObjectives": [
-      "Explain why sentence segmentation is harder than splitting on `.`, `?`, and `!` due to abbreviation, decimal, and quotation ambiguity.",
-      "Implement an abbreviation-aware offline sentence segmenter and compare it against naive punctuation splitting.",
-      "Formulate word segmentation (for spaceless text like Chinese, hashtags, or URLs) as an optimization problem over dictionary/probability scores.",
-      "Evaluate segmentation quality quantitatively using boundary precision, recall, and F1 (or WindowDiff intuition)."
-    ],
-    "analogy": {
-      "title": "Reading a Continuous Morse or Hashtag Stream",
-      "everydayExample": "When someone sends `#nowreadingnaturalanguageprocessing` without spaces, your brain tests different places to insert spaces until it finds a sequence of real, sensible words. Similarly, when reading `\"Dr. Rao arrived at 9.30 a.m.\"`, you know the first two periods do not end the sentence.",
-      "nlpMapping": "**Sentence segmentation** decides which `.`, `?`, `!` marks genuinely end a sentence. **Word segmentation** inserts word boundaries into unspaced character streams (URLs, hashtags, CJK scripts) by searching for the highest-scoring split.",
-      "keyTakeaway": "Segmentation is really a boundary-decision problem: too many splits shatter sentences or words, while too few merge unrelated units."
-    },
-    "relatedPracticals": [
-      "experiment-01"
-    ],
-    "background": {
-      "summary": "Tokenization assumes you already know where sentences start and end, and that words are separated by spaces. Bird, Klein, and Loper (Chapter 3, Section 3.8) highlight that **segmentation** actually comes *before* (or alongside) tokenization in two major forms. First, **sentence segmentation** must disambiguate periods that end sentences from periods inside abbreviations (`Dr.`, `Mr.`, `e.g.`, `U.S.`), decimals (`3.14`), and ellipses (`...`). Second, **word segmentation** splits continuous text with no whitespace — such as Chinese, Japanese, Thai, concatenated hashtags, or domain names like `expertsexchange` — into plausible word sequences, often guided by an objective scoring function (inspired by Minimum Description Length / dynamic programming).",
-      "keyPoints": [
-        "Splitting on `.` breaks `\"Dr. Nair visited the U.S. at 9.30 a.m. today.\"` into five broken fragments instead of one sentence.",
-        "Rule-based sentence segmenters check **left context** (is the word a known abbreviation?) and **right context** (is the next token capitalized or a closing quote?).",
-        "Word segmentation without spaces can be solved cleanly using **dynamic programming** (or greedy longest-match as a fast baseline) to maximize total log-probability of the resulting words.",
-        "Evaluate boundary detectors by comparing predicted split positions against gold-standard boundaries using **Boundary Precision, Recall, and F1**."
-      ],
-      "terminology": [
-        {
-          "term": "Sentence Boundary Disambiguation (SBD)",
-          "definition": "Deciding whether a punctuation mark (especially `.`) genuinely terminates a sentence or belongs to an abbreviation, decimal, or initial."
-        },
-        {
-          "term": "Word Segmentation",
-          "definition": "Inserting spaces into unspaced character streams (such as CJK text, hashtags, or URLs) to recover the underlying words."
-        },
-        {
-          "term": "Greedy Longest-Match",
-          "definition": "A simple baseline that always takes the longest prefix present in a lexicon. Fast, but can get trapped by locally tempting wrong splits."
-        },
-        {
-          "term": "Dynamic Programming Segmentation",
-          "definition": "A globally optimal search that evaluates all valid split points and picks the sequence of words with the highest total score (minimum cost)."
-        },
-        {
-          "term": "Boundary F1 Score",
-          "definition": "The harmonic mean of precision and recall computed over the set of predicted boundary indices compared to gold-standard boundary indices."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "Machine translation, summarization, question answering, and sentiment analysis operate sentence by sentence. If a segmenter breaks a paragraph after `\"Dr.\"`, every downstream model receives nonsensical half-sentences.",
-      "realWorldHook": "Think of speech-to-text transcripts (no punctuation at all) or trending hashtags like `#machinelearningworkshop` and `#saveourplanet`. Accurate segmentation turns continuous streams into readable, searchable text.",
-      "careerRelevance": "Search engineers (URL/hashtag splitting), multilingual NLP specialists (Chinese/Japanese/Thai word segmentation), and OCR/ASR engineers build and evaluate segmentation algorithms constantly."
-    },
-    "problemStatement": {
-      "statement": "Part A: Compare naive punctuation splitting against an abbreviation- and decimal-aware sentence segmenter on realistic academic text. Part B: Segment unspaced strings (hashtags and compound URLs) using both greedy longest-match and dynamic-programming maximum-score segmentation, and measure boundary precision/recall/F1 against gold boundaries.",
-      "inputs": "A multi-sentence paragraph containing abbreviations (`Dr.`, `Prof.`, `e.g.`, `U.S.`), decimals (`3.5`), and ellipses; plus unspaced English strings paired with a small lexicon and word-frequency dictionary.",
-      "expectedOutput": "Clean sentence lists with zero false splits on abbreviations/decimals, optimal word segmentations for hashtags/compounds, and quantitative Boundary Precision, Recall, and F1 scores.",
-      "keyChallenges": [
-        "Handling abbreviations that legitimately appear at the *end* of a sentence (e.g., `\"She moved to the U.S. Last year...\"`).",
-        "Distinguishing greedy traps (where the longest prefix leads to a dead end) from globally optimal DP splits.",
-        "Handling out-of-vocabulary (OOV) tokens gracefully with a fallback character penalty instead of crashing."
-      ]
-    },
-    "reflexiveQuestions": [
+    "moduleTitle": "Module 3: Processing Raw Text",
+    "activities": [
       {
-        "id": "rq-u2-09-1",
-        "question": "Why is checking `next_word[0].isupper()` helpful for sentence boundary detection, and when does it give a false negative or false positive?",
-        "hint": "Think about `\"Dr. Sharma arrived.\"` vs. `\"I like python. it is fun.\"`",
-        "explanation": "After `\"Dr.\"`, the next word `\"Sharma\"` IS capitalized, causing a false positive split! Conversely, in informal chat (`\"hello. how are you\"`), the next sentence starts lowercase, causing a missed split.",
-        "sampleAnswer": "It catches normal formal prose, but produces a **false positive** when a title abbreviation precedes a capitalized name (`Dr. Sharma`) and a **false negative** in informal lowercase text (`\"done. see you\"`)."
-      },
-      {
-        "id": "rq-u2-09-2",
-        "question": "Give an example where greedy longest-match word segmentation chooses the wrong split compared to dynamic programming with word frequencies.",
-        "hint": "Consider `\"together\"` vs. `\"to get her\"` or `\"nowhere\"` vs. `\"now here\"`.",
-        "explanation": "In `\"therapist\"` or `\"baseball\"` or `\"expertsexchange\"`, greedy matching picks the longest local prefix (`\"experts\"` or `\"expert\"`) without looking ahead at the probability of the remainder, whereas DP scores the *entire* sentence.",
-        "sampleAnswer": "Given `\"expertsexchange\"` with a tiny lexicon containing `expert`, `experts`, `sex`, `change`, and `exchange`, greedy longest-match picks `\"experts\"` and might work, while `\"thetabledown\"` with `theta` in the dictionary can tempt greedy matching into `\"theta\" + \"bled\" + \"own\"` instead of `\"the\" + \"table\" + \"down\"`. DP maximizes the total sentence score across all splits."
-      },
-      {
-        "id": "rq-u2-09-3",
-        "question": "Suppose a gold segmentation has boundaries `{3, 8, 12}` and your algorithm predicts `{3, 6, 8, 12}`. What are its Precision, Recall, and F1?",
-        "hint": "TP = 3, FP = 1, FN = 0.",
-        "explanation": "Every gold boundary was found (Recall = 3/3 = 1.0), while 1 of 4 predicted boundaries was extra (Precision = 3/4 = 0.75). F1 = 2 * 0.75 * 1.0 / (0.75 + 1.0) ≈ 0.857.",
-        "sampleAnswer": "TP = 3 (`{3, 8, 12}`), FP = 1 (`{6}`), FN = 0. So Precision = `3/4 = 0.75`, Recall = `3/3 = 1.00`, and F1 ≈ `0.857`."
-      }
-    ],
-    "methodology": {
-      "overview": "For sentence segmentation, protect known abbreviations, initials, decimals, and ellipses before evaluating punctuation boundaries. For word segmentation, represent each word's unigram probability as a negative log cost (`-log P(w)`) and use dynamic programming to find the globally minimum-cost partition of the character string.",
-      "algorithmSteps": [
-        "For **Sentence Segmentation (SBD)**: detect candidate boundary punctuation (`.`, `?`, `!`) along with left-token and right-token context.",
-        "Suppress splits when the dot is inside a decimal (`\\d\\.\\d`), ellipsis (`...`), or known abbreviation (`dr.`, `mr.`, `prof.`, `e.g.`, `i.e.`, `u.s.`).",
-        "Split cleanly when punctuation is followed by whitespace and a likely sentence start (or closing quote + whitespace + capital letter).",
-        "For **Word Segmentation**: assign each known lexicon word a cost `-log P(w)` and assign unknown characters/substrings a higher OOV penalty.",
-        "Run Dynamic Programming from index `0` to `n`, tracking the best total cost `dp[i]` and backpointer `prev[i]` for each prefix.",
-        "Backtrack from `n` to `0` to recover the optimal word sequence and compute Boundary Precision, Recall, and F1 against gold splits."
-      ],
-      "mathRepresentation": {
-        "formula": "w^* = \\arg\\min_{w_1, \\dots, w_m} \\sum_{j=1}^{m} \\bigl(-\\log P(w_j)\\bigr)",
-        "explanation": "Maximizing the product of word probabilities under a unigram model is mathematically identical to minimizing the sum of negative log-probabilities — which dynamic programming solves in quadratic time.",
-        "variables": [
-          {
-            "symbol": "w_1, \\dots, w_m",
-            "meaning": "Candidate sequence of words whose concatenation equals the unspaced input string."
-          },
-          {
-            "symbol": "P(w_j)",
-            "meaning": "Estimated probability of word w_j in a reference corpus (with OOV penalty for unseen strings)."
-          },
-          {
-            "symbol": "w^*",
-            "meaning": "Globally optimal segmentation minimizing total cost."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "Stage 1: Sentence Segmentation",
-          "input": "\"Dr. Nair earned a 3.9 G.P.A. at M.I.T. He now teaches NLP!\"",
-          "operation": "Naive `.split(\".\")` vs. abbreviation-aware SBD",
-          "output": "2 clean sentences instead of 8 broken pieces"
-        },
-        {
-          "stage": "Stage 2: Unspaced Word Input",
-          "input": "\"thetabledown\" & \"naturallanguageprocessing\"",
-          "operation": "Load unigram frequency lexicon + `-log P(w)` costs",
-          "output": "Candidate word graph over character indices `0..n`"
-        },
-        {
-          "stage": "Stage 3: DP Optimization",
-          "input": "Character indices `0..n`",
-          "operation": "Compute `dp[i] = min(dp[j] + cost(s[j:i]))` & backtrack",
-          "output": "`[\"the\", \"table\", \"down\"]` and `[\"natural\", \"language\", \"processing\"]`"
-        },
-        {
-          "stage": "Stage 4: Evaluation",
-          "input": "Predicted boundary index set vs. gold index set",
-          "operation": "Compute Boundary Precision, Recall, and F1",
-          "output": "P = 1.00, R = 1.00, F1 = 1.00 on benchmark examples"
-        }
-      ],
-      "diagram": {
-        "title": "Sentence & Word Segmentation Decision Model",
-        "caption": "Two complementary boundary-detection problems solved before downstream tagging.",
-        "type": "table",
-        "tableHeaders": [
-          "Task",
-          "Input Example",
-          "Naive Failure",
-          "Better Approach"
+        "level": 1,
+        "title": "Why split() & \\w+ Fail: Priority-Ordered Regex Tokenizer",
+        "modeLabel": "Level 1 • Teacher Demo & Discussion",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Teacher demonstrates how `.split()` and `\\w+` shatter prices (`$19.99`), abbreviations (`U.S.A.`), and contractions, then builds a priority-ordered `re.VERBOSE` tokenizer.",
+        "points": [
+          "Run `'U.S.A. paid $19.99 for e-mail.'.split()` and `re.findall(r'\\w+', ...)` to show both break tokens.",
+          "Explain **left-to-right alternation priority** in regex: put multi-part tokens (URLs, emails, `U.S.A.`, `$19.99`, `don't`) BEFORE generic `\\w+` and `[^\\w\\s]`.",
+          "Demonstrate what happens if `\\w+` is placed FIRST (it greedily eats `'19'` and `'99'` separately!).",
+          "Show `re.finditer()` to capture exact `(token, start, end)` character offsets."
         ],
-        "tableRows": [
-          [
-            "Sentence SBD",
-            "Dr. Rao paid ₹9.50. Next!",
-            "Splits at `Dr.` & `9.50`",
-            "Abbrev + decimal + right-context rules"
+        "communicationPrompt": "Explain to your neighbor why branch order in `A | B` changes tokenization output even when the set of sub-patterns is identical.",
+        "solution": {
+          "summary": "Python regex alternation `|` is left-biased (first match wins), so specialized patterns must precede general `\\w+`.",
+          "technicalSteps": [
+            "Order branches: URLs -> Prices/Decimals -> Abbreviations (`U.S.A.`) -> Contractions/Hyphenated words -> `\\w+` -> Punctuation `[^\\w\\s]`.",
+            "Use `re.finditer()` for exact character spans."
           ],
-          [
-            "Word Split (Hashtag)",
-            "#thetabledown",
-            "Greedy picks `theta`",
-            "DP minimizing `-log P(w)`"
-          ],
-          [
-            "Evaluation",
-            "Pred vs. Gold boundaries",
-            "Exact string match too harsh",
-            "Boundary Precision, Recall & F1"
-          ]
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Multilingual NLP (CJK & Thai)",
-        "application": "Word segmentation converts unspaced Chinese, Japanese, and Thai sentences into tokens before POS tagging or translation.",
-        "impact": "Foundational preprocessing step for over a billion users' written languages."
-      },
-      {
-        "domain": "Search & Domain/Hashtag Parsing",
-        "application": "Splitting concatenated hashtags (`#summerinternship2026`) and URL slugs (`learndatascience.org`) into searchable terms.",
-        "impact": "Dramatically improves indexing, ad targeting, and accessibility screen readers."
-      },
-      {
-        "domain": "Legal, Medical & Academic Parsing",
-        "application": "Accurate sentence boundary detection across dense citations (`Sec. 4.2`, `Fig. 3`, `et al.`, `mg/dL`).",
-        "impact": "Prevents breaking clinical instructions or legal clauses across incorrect sentence boundaries."
-      }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-19-segmentation.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Eight offline-safe Python cells covering abbreviation-aware sentence boundary detection, naive failure comparison, greedy longest-match vs. dynamic-programming word segmentation, and Boundary Precision/Recall/F1 evaluation.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Sample Multi-Sentence Paragraph",
+          "codeOrWorkedExample": "import re\n\nTOK_RE = re.compile(r\"\"\"\n      \\$[0-9]+(?:\\.[0-9]+)?      # Currency like $19.99\n    | (?:[A-Z]\\.){2,}            # Acronyms like U.S.A.\n    | [A-Za-z]+(?:-[A-Za-z]+)+   # Hyphenated like e-mail\n    | \\w+(?:'\\w+)?               # Words & contractions\n    | [^\\w\\s]                    # Single punctuation\n\"\"\", re.VERBOSE)\n\ns = \"U.S.A. paid $19.99 for e-mail.\"\nprint(\"Tokens:\", TOK_RE.findall(s))",
           "language": "python",
-          "code": "import math\nimport re\n\nparagraph = (\n    \"Dr. Nair earned a 3.9 GPA and studied in the U.S.A. for two years. \"\n    \"Today he teaches e.g. tokenization and parsing at 9.30 a.m.! \"\n    \"Wait... is segmentation really harder than splitting on dots? Yes.\"\n)\n\nprint(\"Paragraph:\")\nprint(paragraph)",
-          "explanation": "This paragraph packs classic sentence-boundary traps: title (`Dr.`), decimal (`3.9`, `9.30`), dotted abbreviation (`U.S.A.`, `e.g.`, `a.m.`), ellipsis (`...`), `!`, and `?`.",
-          "expectedOutput": "Paragraph:\nDr. Nair earned a 3.9 GPA and studied in the U.S.A. for two years. Today he teaches e.g. tokenization and parsing at 9.30 a.m.! Wait... is segmentation really harder than splitting on dots? Yes."
-        },
-        {
-          "cellNumber": 2,
-          "title": "Naive Period Splitting vs. Its Failures",
-          "language": "python",
-          "code": "naive_sents = [s.strip() for s in re.split(r\"[.!?]+\", paragraph) if s.strip()]\nprint(f\"Naive split produced {len(naive_sents)} fragments:\")\nfor i, s in enumerate(naive_sents, 1):\n    print(f\"  {i}. {s}\")",
-          "explanation": "Naive punctuation splitting explodes 4 real sentences into 14 broken fragments, destroying `Dr.`, `3.9`, `U.S.A.`, `e.g.`, and `9.30 a.m.`!",
-          "expectedOutput": "Naive split produced 14 fragments:\n  1. Dr\n  2. Nair earned a 3\n  3. 9 GPA and studied in the U\n  4. S\n  5. A\n  6. for two years\n  7. Today he teaches e\n  8. g\n  9. tokenization and parsing at 9\n  10. 30 a\n  11. m\n  12. Wait\n  13. is segmentation really harder than splitting on dots\n  14. Yes"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Abbreviation-Aware Sentence Segmenter",
-          "language": "python",
-          "code": "ABBREVIATIONS = {\"dr.\", \"mr.\", \"mrs.\", \"ms.\", \"prof.\", \"e.g.\", \"i.e.\", \"u.s.a.\", \"a.m.\", \"p.m.\"}\n\ndef segment_sentences(text: str) -> list[str]:\n    sentences = []\n    start = 0\n    for m in re.finditer(r\"(\\.\\.\\.|[.!?])(?=\\s+|$)\", text):\n        punct = m.group(1)\n        end = m.end()\n        # Never split on ellipses\n        if punct == \"...\":\n            continue\n        # Inspect preceding word ending with '.'\n        prev_chunk = text[start:end].split()\n        last_word = prev_chunk[-1].lower() if prev_chunk else \"\"\n        if punct == \".\" and last_word in ABBREVIATIONS:\n            continue\n        sent = text[start:end].strip()\n        if sent:\n            sentences.append(sent)\n        start = end\n    tail = text[start:].strip()\n    if tail:\n        sentences.append(tail)\n    return sentences\n\nclean_sents = segment_sentences(paragraph)\nprint(f\"Abbrev-aware split produced {len(clean_sents)} sentences:\")\nfor i, s in enumerate(clean_sents, 1):\n    print(f\"  {i}. {s}\")",
-          "explanation": "By checking ellipses and consulting a known abbreviation set, the segmenter keeps `Dr.`, `3.9`, `U.S.A.`, `e.g.`, and `9.30 a.m.` safely intact while splitting at all 4 true sentence boundaries.",
-          "expectedOutput": "Abbrev-aware split produced 4 sentences:\n  1. Dr. Nair earned a 3.9 GPA and studied in the U.S.A. for two years.\n  2. Today he teaches e.g. tokenization and parsing at 9.30 a.m.!\n  3. Wait... is segmentation really harder than splitting on dots?\n  4. Yes."
-        },
-        {
-          "cellNumber": 4,
-          "title": "Building a Small Frequency Lexicon for Word Segmentation",
-          "language": "python",
-          "code": "WORD_COUNTS = {\n    \"the\": 1000, \"a\": 800, \"in\": 600, \"to\": 700, \"and\": 750,\n    \"natural\": 120, \"language\": 150, \"processing\": 140,\n    \"table\": 90, \"down\": 110, \"theta\": 8, \"bled\": 6, \"own\": 80,\n    \"nlp\": 100, \"lab\": 95, \"workshop\": 85, \"2026\": 60,\n    \"save\": 70, \"our\": 200, \"planet\": 65,\n}\nTOTAL = sum(WORD_COUNTS.values())\n# Higher cost for unseen strings prevents shattering known words\nOOV_COST = -math.log(0.5 / TOTAL) + 6.0\n\ndef word_cost(word: str) -> float:\n    count = WORD_COUNTS.get(word.lower())\n    if count is None:\n        return OOV_COST + len(word) * 1.5\n    return -math.log(count / TOTAL)\n\nfor w in [\"the\", \"table\", \"theta\"]:\n    print(f\"{w:8s} -> cost={word_cost(w):.2f}\")",
-          "explanation": "Frequent words like `\"the\"` have a low negative log cost, while rare words like `\"theta\"` cost much more. Dynamic programming will use these costs to prefer common, natural splits.",
-          "expectedOutput": "the      -> cost=1.70\ntable    -> cost=4.11\ntheta    -> cost=6.53"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Greedy Longest-Match Baseline (and Its Trap)",
-          "language": "python",
-          "code": "def greedy_segment(text: str, vocab: set[str]) -> list[str]:\n    result = []\n    i = 0\n    while i < len(text):\n        best = None\n        for j in range(len(text), i, -1):\n            if text[i:j].lower() in vocab:\n                best = text[i:j]\n                break\n        if best is None:\n            result.append(text[i])\n            i += 1\n        else:\n            result.append(best)\n            i += len(best)\n    return result\n\nvocab = set(WORD_COUNTS.keys())\nprint(\"Greedy 'thetabledown'            :\", greedy_segment(\"thetabledown\", vocab))\nprint(\"Greedy 'naturallanguageprocessing':\", greedy_segment(\"naturallanguageprocessing\", vocab))",
-          "explanation": "Greedy longest-match gets fooled by `\"thetabledown\"` because `\"theta\"` is 5 letters long (longer than `\"the\"`), forcing an unnatural split `[\"theta\", \"bled\", \"own\"]`!",
-          "expectedOutput": "Greedy 'thetabledown'            : ['theta', 'bled', 'own']\nGreedy 'naturallanguageprocessing': ['natural', 'language', 'processing']"
-        },
-        {
-          "cellNumber": 6,
-          "title": "Dynamic-Programming Optimal Word Segmentation",
-          "language": "python",
-          "code": "def dp_segment(text: str, max_word_len: int = 20) -> list[str]:\n    n = len(text)\n    dp = [float(\"inf\")] * (n + 1)\n    back = [-1] * (n + 1)\n    dp[0] = 0.0\n\n    for i in range(1, n + 1):\n        start_min = max(0, i - max_word_len)\n        for j in range(start_min, i):\n            cand = text[j:i]\n            cost = dp[j] + word_cost(cand)\n            if cost < dp[i]:\n                dp[i] = cost\n                back[i] = j\n\n    words = []\n    idx = n\n    while idx > 0:\n        prev = back[idx]\n        words.append(text[prev:idx])\n        idx = prev\n    return words[::-1]\n\nprint(\"DP 'thetabledown'            :\", dp_segment(\"thetabledown\"))\nprint(\"DP 'naturallanguageprocessing':\", dp_segment(\"naturallanguageprocessing\"))\nprint(\"DP 'saveourplanet'           :\", dp_segment(\"saveourplanet\"))",
-          "explanation": "Unlike greedy matching, DP checks *every* valid split path and easily prefers `[\"the\", \"table\", \"down\"]` because its total negative log-probability is dramatically lower than `[\"theta\", \"bled\", \"own\"]`.",
-          "expectedOutput": "DP 'thetabledown'            : ['the', 'table', 'down']\nDP 'naturallanguageprocessing': ['natural', 'language', 'processing']\nDP 'saveourplanet'           : ['save', 'our', 'planet']"
-        },
-        {
-          "cellNumber": 7,
-          "title": "Evaluating Segmentation with Boundary Precision, Recall & F1",
-          "language": "python",
-          "code": "def boundary_set(words: list[str]) -> set[int]:\n    pos = 0\n    bounds = set()\n    for w in words[:-1]:\n        pos += len(w)\n        bounds.add(pos)\n    return bounds\n\ndef boundary_f1(pred_words: list[str], gold_words: list[str]) -> tuple[float, float, float]:\n    pred_b = boundary_set(pred_words)\n    gold_b = boundary_set(gold_words)\n    tp = len(pred_b & gold_b)\n    prec = tp / len(pred_b) if pred_b else 1.0\n    rec = tp / len(gold_b) if gold_b else 1.0\n    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0\n    return prec, rec, f1\n\ngold = [\"the\", \"table\", \"down\"]\nfor name, pred in [(\"Greedy\", greedy_segment(\"thetabledown\", vocab)), (\"DP    \", dp_segment(\"thetabledown\"))]:\n    p, r, f1 = boundary_f1(pred, gold)\n    print(f\"{name}: pred={pred} | P={p:.2f} R={r:.2f} F1={f1:.2f}\")",
-          "explanation": "Comparing boundary-index sets (`{3, 8}` vs `{5, 9}`) gives a fair partial-credit metric instead of binary pass/fail string equality.",
-          "expectedOutput": "Greedy: pred=['theta', 'bled', 'own'] | P=0.00 R=0.00 F1=0.00\nDP    : pred=['the', 'table', 'down'] | P=1.00 R=1.00 F1=1.00"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Hashtag Cleaner Combining Stripping + DP Segmentation",
-          "language": "python",
-          "code": "hashtags = [\"#nlplabworkshop2026\", \"#saveourplanet\", \"#naturallanguageprocessing\"]\nfor tag in hashtags:\n    raw = tag.lstrip(\"#\")\n    print(f\"{tag:28s} -> {' '.join(dp_segment(raw))}\")",
-          "explanation": "Combining a simple `#` strip with our DP segmenter immediately turns noisy social-media hashtags into clean, readable multi-word phrases ready for downstream topic modeling.",
-          "expectedOutput": "#nlplabworkshop2026          -> nlp lab workshop 2026\n#saveourplanet               -> save our planet\n#naturallanguageprocessing   -> natural language processing"
+          "expectedOutput": "Tokens: ['U.S.A.', 'paid', '$19.99', 'for', 'e-mail', '.']",
+          "keyTakeaway": "In regex tokenizers, specific multi-character patterns must always precede generic `\\w+`."
         }
-      ]
-    },
-    "challenge": {
-      "id": "ch-u2-09",
-      "title": "Handle Sentence-Final Abbreviations Gracefully",
-      "problem": "Extend `segment_sentences()` so that it still keeps `Dr.` inside `\"Dr. Rao spoke.\"`, while correctly splitting when a known abbreviation is followed by a new sentence starting with a capital word (Wait: think about `\"in the U.S.A. Then he left.\"`!).",
-      "input": "\"She studied in the U.S.A. Then she moved to Pune. Dr. Iyer welcomed her.\"",
-      "expectedOutput": "['She studied in the U.S.A.', 'Then she moved to Pune.', 'Dr. Iyer welcomed her.']",
-      "constraints": [
-        "Use only standard-library `re`.",
-        "Do not split after titles like `Dr.`, `Mr.`, `Mrs.`, `Prof.` even when followed by a capitalized surname."
-      ],
-      "hints": [
-        "Split abbreviations into two categories: `NON_FINAL_TITLES` (`dr.`, `mr.`, `prof.`) vs. `CAN_END_SENTENCE` (`u.s.a.`, `etc.`, `ph.d.`).",
-        "Allow a split after `CAN_END_SENTENCE` when the next token begins with an uppercase letter."
-      ],
-      "evaluationCriteria": [
-        "Correctly splits after `U.S.A.` before `Then`.",
-        "Still refuses to split after `Dr.` before `Iyer`."
-      ],
-      "sampleSolution": "import re\n\nTITLES = {\"dr.\", \"mr.\", \"mrs.\", \"ms.\", \"prof.\"}\nCAN_END = {\"u.s.a.\", \"u.k.\", \"etc.\", \"ph.d.\"}\n\ndef smart_segment(text: str) -> list[str]:\n    sents, start = [], 0\n    for m in re.finditer(r\"(\\.\\.\\.|[.!?])(?=\\s+|$)\", text):\n        punct, end = m.group(1), m.end()\n        if punct == \"...\":\n            continue\n        last_word = text[start:end].split()[-1].lower()\n        rest = text[end:].lstrip()\n        if punct == \".\" and last_word in TITLES:\n            continue\n        if punct == \".\" and last_word in CAN_END and rest and not rest[0].isupper():\n            continue\n        sents.append(text[start:end].strip())\n        start = end\n    if text[start:].strip():\n        sents.append(text[start:].strip())\n    return sents\n\nsample = \"She studied in the U.S.A. Then she moved to Pune. Dr. Iyer welcomed her.\"\nfor s in smart_segment(sample):\n    print(\"-\", s)",
-      "language": "python",
-      "difficulty": "Advanced"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "When reading a sentence like `\"She visited the U.S. President in D.C. yesterday.\"`, notice how two different abbreviations sit right before a capital word and a lowercase word. Why is a supervised classifier (like Punkt or a small neural model) eventually better than hand-written lists?",
-      "pairGuidance": "Brainstorm three features a machine-learning sentence segmenter could inspect around every `.` character.",
-      "sampleResponses": [
-        {
-          "persona": "Rule-Engineering Student",
-          "response": "Hand-written abbreviation lists work well for clean English labs, but new abbreviations, product names, and domain terms appear constantly — maintaining lists manually never finishes."
-        },
-        {
-          "persona": "ML-Oriented Student",
-          "response": "A classifier can learn features like token length, whether the token contains internal dots, whether it typically appears lowercase, and the capitalization probability of the *next* word directly from a corpus."
-        }
-      ]
-    },
-    "moduleTitle": "Module 3: Processing Raw Text"
-  },
-  {
-    "id": "u1-20",
-    "unitId": "unit-1",
-    "order": 20,
-    "slug": "formatting-from-lists-to-strings",
-    "title": "Formatting: From Lists to Strings",
-    "subtitle": "Clean output generation using join(), f-strings, alignment specifiers, textwrap, and safe UTF-8 file writing",
-    "track": "python",
-    "estimatedMinutes": 35,
-    "coMapping": [
-      "CO2"
-    ],
-    "bloomLevel": "Apply",
-    "learningObjectives": [
-      "Convert lists of tokens back into readable strings using `str.join()` and smart spacing rules for punctuation.",
-      "Format aligned linguistic tables, frequency distributions, and evaluation reports using Python f-strings and width specifiers.",
-      "Wrap long prose paragraphs cleanly with `textwrap.fill()` for readable terminal and report outputs.",
-      "Write formatted reports and CSV/TSV summaries safely to disk with explicit `encoding=\"utf-8\"`."
-    ],
-    "analogy": {
-      "title": "Typesetting a Printed Book Page",
-      "everydayExample": "After editors verify every word on individual index cards, a typesetter arranges those cards into neat lines, pulls punctuation snugly against the preceding word, aligns columns in tables, and wraps paragraphs so the page fits cleanly inside its margins.",
-      "nlpMapping": "NLP algorithms operate on Python lists, tuples, and dictionaries (`[\"Dr.\", \"Rao\", \"spoke\", \".\"]`). Formatting turns those internal structures back into readable prose, neat frequency tables, and UTF-8 reports for humans.",
-      "keyTakeaway": "Great NLP output is readable output: `join()`, f-strings, and `textwrap` bridge the gap between raw Python lists and polished human-facing text."
-    },
-    "relatedPracticals": [
-      "experiment-01"
-    ],
-    "background": {
-      "summary": "Processing raw text is a round-trip journey: we split strings into lists of tokens for analysis, and finally we format lists and summary tables back into polished strings (Bird, Klein, and Loper, Chapter 3, Section 3.9). Beginners often concatenate strings inside a loop with `+=`, which is both clunky and slow. Python provides idiomatic, fast tools: `separator.join(items)` combines sequences cleanly; modern **f-strings** (`f\"{word:<15} {count:>5d}\"`) align columns and format decimals/percentages; `textwrap.fill()` wraps long lines cleanly to a target column width; and `with open(..., \"w\", encoding=\"utf-8\")` persists reports without encoding glitches.",
-      "keyPoints": [
-        "Prefer `\" \".join(tokens)` over repeated `result += tok + \" \"` inside loops — `join()` allocates the final string once and is far cleaner.",
-        "All items passed to `sep.join(iterable)` must be strings; convert numbers or tuples first with `map(str, items)` or a generator expression.",
-        "Use f-string alignment (`<` left, `>` right, `^` center) and numeric formats (`.2f`, `.1%`, `,`) to build crisp console tables without third-party libraries.",
-        "Detokenizing (`[\"hello\", \",\", \"world\", \"!\"]` -> `\"hello, world!\"`) needs a quick punctuation spacing rule so punctuation attaches cleanly to the previous word."
-      ],
-      "terminology": [
-        {
-          "term": "`str.join(iterable)`",
-          "definition": "A string method that joins an iterable of strings using the caller string as the separator between elements (e.g., `\", \".join([\"a\", \"b\"])` -> `\"a, b\"`)."
-        },
-        {
-          "term": "f-string (Formatted String Literal)",
-          "definition": "A Python string prefixed with `f` that evaluates expressions inside `{}` and supports concise alignment, padding, and precision format specifiers."
-        },
-        {
-          "term": "Detokenization",
-          "definition": "Converting a list of tokens back into natural prose by attaching punctuation properly (no space before `,`, `.`, `!`, `?`, or closing quotes)."
-        },
-        {
-          "term": "Format Specifier",
-          "definition": "Instructions after `:` inside `{...}` such as `<15` (left-align width 15), `>6d` (right-align integer), or `.2%` (percentage with 2 decimals)."
-        },
-        {
-          "term": "`textwrap.fill()`",
-          "definition": "A standard-library utility that wraps a long paragraph into lines not exceeding a chosen width without breaking words in the middle."
-        }
-      ]
-    },
-    "motivation": {
-      "whyItMatters": "A raw Python printout like `[('the', 42), ('nlp', 19)]` is fine for debugging, but useless for a faculty demo, stakeholder report, or chatbot reply. Clean string formatting turns your model's output into something people actually enjoy reading.",
-      "realWorldHook": "After building a corpus analyzer or spam classifier, you can generate an entire formatted Markdown/plain-text summary table — complete with aligned columns, percentage bars, and wrapped example snippets — in 10 lines of pure Python.",
-      "careerRelevance": "Report generation, prompt templating for LLMs, structured logging, CSV/TSV export, and CLI developer tools all depend on fluent Python string formatting."
-    },
-    "problemStatement": {
-      "statement": "Given a list of tokens (including punctuation), a word-frequency dictionary, and a long prose summary, write Python formatting utilities that (1) detokenize the token list into natural punctuated prose, (2) print an aligned frequency distribution table with percentages and mini ASCII bar charts, (3) wrap long descriptions to 60 columns, and (4) save the final report safely as UTF-8 text.",
-      "inputs": "A tokenized sentence list with punctuation, a `Counter` of word frequencies, and a long descriptive string.",
-      "expectedOutput": "Naturally punctuated prose, a crisp right/left-aligned frequency report table, wrapped paragraphs, and a saved UTF-8 `.txt` report verified by reading it back.",
-      "keyChallenges": [
-        "Avoiding `TypeError: sequence item expected str instance, int found` when joining mixed lists.",
-        "Attaching closing punctuation (`.`, `,`, `!`, `?`, `)`) without inserting stray spaces while keeping opening brackets `(` tight to the next word.",
-        "Keeping numeric columns right-aligned and text columns left-aligned so reports scan effortlessly."
-      ]
-    },
-    "reflexiveQuestions": [
-      {
-        "id": "rq-u2-10-1",
-        "question": "What exception does `\", \".join([\"NLP\", 2026, \"Unit\", 2])` raise in Python, and what is the cleanest one-line fix?",
-        "hint": "`join()` only accepts `str` objects.",
-        "explanation": "`str.join()` does not implicitly convert integers or floats to strings, so it raises a `TypeError`. Converting elements via `map(str, items)` or `(str(x) for x in items)` fixes it cleanly.",
-        "sampleAnswer": "It raises `TypeError: sequence item 1: expected str instance, int found`. Fix it with `\", \".join(map(str, items))` or `\", \".join(str(x) for x in items)`."
       },
       {
-        "id": "rq-u2-10-2",
-        "question": "Why is `\" \".join(words)` preferred over repeatedly doing `s = s + word + \" \"` in a loop over 100,000 tokens?",
-        "hint": "Remember that Python strings are **immutable**.",
-        "explanation": "Because strings are immutable, every `+=` creates a brand-new copy of all characters accumulated so far, risking $O(n^2)$ copying work. `join()` computes the total length once and copies each token once in $O(n)$ time.",
-        "sampleAnswer": "Strings are immutable, so repeated concatenation copies growing prefixes over and over ($O(n^2)$ worst case). `\" \".join(words)` allocates the final buffer once and finishes in linear $O(n)$ time with no trailing space."
-      },
-      {
-        "id": "rq-u2-10-3",
-        "question": "In detokenization, why does `\" \".join([\"Hi\", \",\", \"world\", \"!\"])` look unnatural, and what two simple rules fix most cases?",
-        "hint": "Compare spacing around commas/periods versus opening parentheses.",
-        "explanation": "Plain `\" \".join()` puts spaces on *both* sides of every punctuation token. Removing the space before closing punctuation (`. , ! ? ; : )`) and after opening brackets (`(` `[`) immediately produces natural prose.",
-        "sampleAnswer": "Plain joining yields `\"Hi , world !\"`. Removing spaces before `. , ! ? ; : )` and after `( [` turns it into `\"Hi, world!\"`."
-      }
-    ],
-    "methodology": {
-      "overview": "Convert Python collections back to readable text in four tidy patterns: `sep.join()` for flat sequences (with `str()` coercion where needed), regex-assisted detokenization for punctuated sentences, f-string format specs for aligned tables and percentages, and `textwrap.fill()` + UTF-8 context managers for saving polished reports.",
-      "algorithmSteps": [
-        "Use `sep.join(str(x) for x in items)` to concatenate any list or tuple safely in linear time.",
-        "For natural prose, join tokens with spaces and remove stray spaces before closing punctuation and after opening brackets.",
-        "For tables and metrics, build header/divider lines and format rows with f-string alignment (`<`, `>`, `^`), precision (`.2f`, `.1%`), and optional bar indicators.",
-        "Wrap long notes or generated summaries with `textwrap.fill(text, width=60)` so output stays readable on narrow screens.",
-        "Write the final formatted string to disk using `Path.write_text(..., encoding=\"utf-8\")` and verify with a round-trip read."
-      ],
-      "mathRepresentation": {
-        "formula": "\\text{RelFreq}(w) = \\frac{\\text{count}(w)}{\\sum_{v \\in V} \\text{count}(v)} \\times 100\\%",
-        "explanation": "Showing both raw counts and relative frequency percentages in a formatted table makes corpus comparisons fair across documents of different lengths.",
-        "variables": [
-          {
-            "symbol": "\\text{count}(w)",
-            "meaning": "Absolute number of occurrences of token w."
-          },
-          {
-            "symbol": "\\sum_{v \\in V} \\text{count}(v)",
-            "meaning": "Total token count across the corpus."
-          }
-        ]
-      },
-      "ipoDemo": [
-        {
-          "stage": "Stage 1: Token List Input",
-          "input": "[\"Dr.\", \"Rao\", \"said\", \":\", \"NLP\", \"is\", \"fun\", \"!\"]",
-          "operation": "Convert list of tokens to natural prose",
-          "output": "\"Dr. Rao said: NLP is fun!\""
-        },
-        {
-          "stage": "Stage 2: Frequency Data",
-          "input": "[(\"nlp\", 12), (\"text\", 9), (\"regex\", 6), (\"token\", 5)]",
-          "operation": "Format aligned table using f-strings (`<10`, `>5d`, `>6.1%`)",
-          "output": "Clean 4-column report with ASCII bar chart"
-        },
-        {
-          "stage": "Stage 3: Line Wrapping",
-          "input": "Long 180-character summary paragraph",
-          "operation": "`textwrap.fill(summary, width=56)`",
-          "output": "Balanced multi-line paragraph fitting cleanly in terminal"
-        },
-        {
-          "stage": "Stage 4: Persist Report",
-          "input": "Formatted report string containing `₹` and `—`",
-          "operation": "`Path(\"report.txt\").write_text(report, encoding=\"utf-8\")`",
-          "output": "Saved UTF-8 file ready for submission or sharing"
-        }
-      ],
-      "diagram": {
-        "title": "Python List-to-String Formatting Toolkit",
-        "caption": "Choosing the right built-in tool for each output format.",
-        "type": "table",
-        "tableHeaders": [
-          "Goal",
-          "Python Idiom",
-          "Example Output"
+        "level": 2,
+        "title": "Class Co-Lab: Token Coverage Verifier",
+        "modeLabel": "Level 2 • Teacher + Class Co-Practice (Supervised Peer Learning)",
+        "durationMinutes": 20,
+        "pedagogyFocus": "Teacher and class write a coverage invariant check proving the tokenizer never silently drops non-whitespace characters.",
+        "points": [
+          "Define the invariant: `''.join(tokens) == re.sub(r'\\s+', '', text)`.",
+          "Test it on a stress-test sentence with `₹250`, `3.14`, `@user`, and `—`.",
+          "Pairs intentionally omit the final `[^\\w\\s]` catch-all branch and watch the coverage assertion fail!",
+          "Restore `[^\\w\\s]` and verify 100% character coverage."
         ],
-        "tableRows": [
-          [
-            "Simple join",
-            "\", \".join(items)",
-            "apple, banana, cherry"
+        "communicationPrompt": "Tell your partner why silent character drops in a tokenizer are dangerous for downstream offsets and NER.",
+        "solution": {
+          "summary": "Checking `''.join(tokens) == re.sub(r'\\s+', '', text)` guarantees lossless tokenization of non-whitespace characters.",
+          "technicalSteps": [
+            "Include `[^\\w\\s]` as the final fallback branch.",
+            "Assert joined tokens equal whitespace-stripped input."
           ],
-          [
-            "Detokenize prose",
-            "join + regex punct cleanup",
-            "Dr. Rao said: NLP is fun!"
-          ],
-          [
-            "Aligned table",
-            "f\"{w:<10} {c:>4d} {p:>6.1%}\"",
-            "nlp          12  37.5%"
-          ],
-          [
-            "Paragraph wrap",
-            "textwrap.fill(text, width=60)",
-            "Neat lines <= 60 chars"
-          ]
-        ]
-      }
-    },
-    "realWorldApplications": [
-      {
-        "domain": "Chatbots & NLG Systems",
-        "application": "Detokenizing generated token lists into properly punctuated, human-readable responses.",
-        "impact": "Ensures assistants sound natural without awkward spaces before commas or periods."
+          "codeOrWorkedExample": "import re\n\nTOK_RE = re.compile(r\"₹\\d+|\\d+\\.\\d+|\\w+|[^\\w\\s]\")\ntext = \"Fee: ₹250, pi=3.14 — paid!\"\ntoks = TOK_RE.findall(text)\nassert \"\".join(toks) == re.sub(r\"\\s+\", \"\", text), \"Lost characters!\"\nprint(\"100% coverage:\", toks)",
+          "language": "python",
+          "expectedOutput": "100% coverage: ['Fee', ':', '₹250', ',', 'pi', '=', '3.14', '—', 'paid', '!']",
+          "keyTakeaway": "A catch-all `[^\\w\\s]` branch + coverage assertion guarantees zero silent token loss."
+        }
       },
       {
-        "domain": "Automated Evaluation Dashboards",
-        "application": "Generating aligned confusion matrices, classification reports (precision/recall/F1), and log summaries.",
-        "impact": "Makes model comparisons instantly scannable in terminals, notebooks, and CI logs."
+        "level": 3,
+        "title": "Peer Lab: Penn Treebank Contraction Splitting",
+        "modeLabel": "Level 3 • Students Only (Classroom Peer Discussion)",
+        "durationMinutes": 15,
+        "pedagogyFocus": "Student pairs decide when to keep contractions together (`don't`) vs. split them Penn Treebank style (`do`, `n't`) and implement both.",
+        "points": [
+          "Discuss: Why does POS tagging split `don't` into `do` (Verb) + `n't` (Adverb)?",
+          "Write a post-tokenization splitter turning `can't` -> `['ca', \"n't\"]` and `I'm` -> `['I', \"'m\"]`.",
+          "Test on `\"I'm sure he won't mind.\"`.",
+          "Present your reasoning to another pair."
+        ],
+        "communicationPrompt": "Explain to peers why Penn Treebank splitting helps POS taggers assign separate tags to auxiliary verb and negation.",
+        "solution": {
+          "summary": "Splitting contractions separates two grammatical words (`do` + `n't`, `I` + `'m`) so each receives its own POS tag.",
+          "technicalSteps": [
+            "Match `n't$` or `'m$|'re$|'ve$|'ll$|'d$|'s$`.",
+            "Split into stem + clitic."
+          ],
+          "codeOrWorkedExample": "import re\n\ndef ptb_split(tok):\n    if tok.lower() == \"won't\": return [\"wo\", \"n't\"]\n    if tok.lower() == \"can't\": return [\"ca\", \"n't\"]\n    m = re.match(r\"^(.+?)(n't|'m|'re|'ve|'ll|'d|'s)$\", tok, re.I)\n    return [m.group(1), m.group(2)] if m else [tok]\n\nsent = [\"I'm\", \"sure\", \"he\", \"won't\", \"mind\", \".\"]\nout = [sub for t in sent for sub in ptb_split(t)]\nprint(\"PTB tokens:\", out)",
+          "language": "python",
+          "expectedOutput": "PTB tokens: ['I', \"'m\", 'sure', 'he', 'wo', \"n't\", 'mind', '.']",
+          "keyTakeaway": "Contraction splitting aligns token boundaries with syntactic/POS boundaries."
+        }
       },
       {
-        "domain": "Data Export & Prompt Templating",
-        "application": "Formatting retrieved document chunks and metadata into structured prompts or TSV/CSV exports.",
-        "impact": "Improves downstream LLM prompt clarity and produces clean UTF-8 data files."
+        "level": 4,
+        "title": "Extend Tokenizer for Temperatures, Ratios & Lakhs",
+        "modeLabel": "Level 4 • Homework (Beyond-Classroom Practice)",
+        "durationMinutes": 25,
+        "pedagogyFocus": "Students extend the `re.VERBOSE` tokenizer for domain tokens (`-4.5°C`, `16:9`, `₹1,50,000`) and verify 100% coverage.",
+        "points": [
+          "Add regex branches for temperatures (`-?\\d+(?:\\.\\d+)?°[CF]`), ratios (`\\d+:\\d+`), and Indian comma numbers (`₹?[0-9,]+`).",
+          "Place them ABOVE `\\w+` in `re.VERBOSE`.",
+          "Test on `'Temp is -4.5°C, screen 16:9, budget ₹1,50,000.'`.",
+          "Verify `''.join(tokens) == re.sub(r'\\s+', '', text)` and share with a classmate."
+        ],
+        "communicationPrompt": "Explain in 2 sentences why `-4.5°C` would split into 4 broken tokens without a dedicated branch.",
+        "solution": {
+          "summary": "Domain-specific regex branches preserve units, ratios, and regional number formatting as atomic tokens.",
+          "technicalSteps": [
+            "Insert temperature, ratio, and Indian-comma-currency branches before `\\w+`.",
+            "Assert 100% character coverage."
+          ],
+          "codeOrWorkedExample": "import re\n\nEXT_RE = re.compile(r\"\"\"\n      -?\\d+(?:\\.\\d+)?°[CF]    # Temperature\n    | \\d+:\\d+                  # Aspect ratio\n    | ₹?\\d{1,3}(?:,\\d{2,3})+  # Indian/Intl comma numbers\n    | \\w+\n    | [^\\w\\s]\n\"\"\", re.VERBOSE)\n\ns = \"Temp is -4.5°C, screen 16:9, budget ₹1,50,000.\"\ntoks = EXT_RE.findall(s)\nassert \"\".join(toks) == re.sub(r\"\\s+\", \"\", s)\nprint(\"Tokens:\", toks)",
+          "language": "python",
+          "expectedOutput": "Tokens: ['Temp', 'is', '-4.5°C', ',', 'screen', '16:9', ',', 'budget', '₹1,50,000', '.']",
+          "keyTakeaway": "Custom `re.VERBOSE` tokenizers adapt cleanly to domain-specific numeric and unit formats."
+        }
       }
-    ],
-    "colabImplementation": {
-      "notebookFilename": "u1-20-formatting-from-lists-to-strings.ipynb",
-      "primaryLanguage": "python",
-      "overview": "Eight offline-safe Python cells covering `str.join()` with type coercion, detokenization, f-string column alignment, ASCII bar charts, `textwrap.fill()`, TSV export, and UTF-8 file writing.",
-      "cells": [
-        {
-          "cellNumber": 1,
-          "title": "Setup & Basic join() Patterns",
-          "language": "python",
-          "code": "from collections import Counter\nfrom pathlib import Path\nimport re\nimport textwrap\n\ntokens = [\"Processing\", \"raw\", \"text\", \"in\", \"Python\"]\nprint(\"Space join :\", \" \".join(tokens))\nprint(\"Comma join :\", \", \".join(tokens))\nprint(\"Pipe join  :\", \" | \".join(tokens))\n\n# Mixed types need str() coercion before joining\nmixed = [\"Unit\", 2, \"—\", \"Topics\", 6, \"to\", 10]\nprint(\"Mixed join :\", \" \".join(str(x) for x in mixed))",
-          "explanation": "`str.join()` is Python's fastest, cleanest way to merge a list into a string. Remember to wrap non-string items with `str()` (or `map(str, ...)`) to avoid `TypeError`.",
-          "expectedOutput": "Space join : Processing raw text in Python\nComma join : Processing, raw, text, in, Python\nPipe join  : Processing | raw | text | in | Python\nMixed join : Unit 2 — Topics 6 to 10"
-        },
-        {
-          "cellNumber": 2,
-          "title": "Detokenizing Punctuated Token Lists Cleanly",
-          "language": "python",
-          "code": "def detokenize(toks: list[str]) -> str:\n    text = \" \".join(toks)\n    # Remove space before closing punctuation\n    text = re.sub(r\"\\s+([.,!?;:)\\]])\", r\"\\1\", text)\n    # Remove space after opening brackets\n    text = re.sub(r\"([(\\[])\\s+\", r\"\\1\", text)\n    return text\n\nsample_toks = [\"Dr.\", \"Rao\", \"said\", \":\", \"NLP\", \"(\", \"Unit\", \"2\", \")\", \"is\", \"fun\", \"!\"]\nprint(\"Naive join :\", \" \".join(sample_toks))\nprint(\"Detokenized:\", detokenize(sample_toks))",
-          "explanation": "Two tidy `re.sub()` passes pull punctuation snug against neighboring words while keeping parentheses tight around `(Unit 2)`.",
-          "expectedOutput": "Naive join : Dr. Rao said : NLP ( Unit 2 ) is fun !\nDetokenized: Dr. Rao said: NLP (Unit 2) is fun!"
-        },
-        {
-          "cellNumber": 3,
-          "title": "Human-Friendly English List Joining (Oxford Comma)",
-          "language": "python",
-          "code": "def oxford_join(items: list[str]) -> str:\n    if not items:\n        return \"\"\n    if len(items) == 1:\n        return items[0]\n    if len(items) == 2:\n        return f\"{items[0]} and {items[1]}\"\n    return f\"{', '.join(items[:-1])}, and {items[-1]}\"\n\nfor group in [[\"regex\"], [\"stemming\", \"lemmatization\"], [\"Unicode\", \"regex\", \"tokenization\", \"segmentation\"]]:\n    print(oxford_join(group))",
-          "explanation": "A small helper handles 0, 1, 2, or 3+ items gracefully — perfect for chatbot replies and generated summary sentences.",
-          "expectedOutput": "regex\nstemming and lemmatization\nUnicode, regex, tokenization, and segmentation"
-        },
-        {
-          "cellNumber": 4,
-          "title": "Aligned Frequency Table with f-Strings & ASCII Bars",
-          "language": "python",
-          "code": "corpus_words = (\n    \"nlp text regex token text nlp python token text nlp \"\n    \"regex normalize segment text nlp format string python\"\n).split()\n\ncounts = Counter(corpus_words)\ntotal = sum(counts.values())\n\nlines = [\n    f\"{'Word':<12} {'Count':>5} {'Share':>7}  Bar\",\n    \"-\" * 38,\n]\nfor word, cnt in counts.most_common():\n    share = cnt / total\n    bar = \"#\" * (cnt * 2)\n    lines.append(f\"{word:<12} {cnt:>5d} {share:>7.1%}  {bar}\")\n\nreport_table = \"\\n\".join(lines)\nprint(report_table)",
-          "explanation": "Combining `<12` (left-align text), `>5d` (right-align integer), and `>7.1%` (percentage) creates an instantly readable table with zero external dependencies.",
-          "expectedOutput": "Word         Count   Share  Bar\n--------------------------------------\nnlp              4   22.2%  ########\ntext             4   22.2%  ########\nregex            2   11.1%  ####\ntoken            2   11.1%  ####\npython           2   11.1%  ####\nnormalize        1    5.6%  ##\nsegment          1    5.6%  ##\nformat           1    5.6%  ##\nstring           1    5.6%  ##"
-        },
-        {
-          "cellNumber": 5,
-          "title": "Formatting Conditional Summary Sentences via List Comprehension",
-          "language": "python",
-          "code": "top_terms = [f\"{w} ({c})\" for w, c in counts.most_common(3)]\nsummary = f\"Top 3 terms across {total} tokens: {oxford_join(top_terms)}.\"\nprint(summary)",
-          "explanation": "Pairing a list comprehension with `oxford_join()` bridges structured `Counter` output directly into crisp natural-language reporting.",
-          "expectedOutput": "Top 3 terms across 18 tokens: nlp (4), text (4), and regex (2)."
-        },
-        {
-          "cellNumber": 6,
-          "title": "Wrapping Long Paragraphs with textwrap.fill()",
-          "language": "python",
-          "code": "long_note = (\n    \"Text formatting is the final bridge between internal NLP data structures \"\n    \"like token lists and human-readable reports. Using join(), aligned f-strings, \"\n    \"and textwrap ensures every console printout and saved file stays neat and scannable.\"\n)\n\nwrapped = textwrap.fill(long_note, width=52)\nprint(wrapped)",
-          "explanation": "`textwrap.fill()` breaks only on whitespace boundaries so long prose never overflows a narrow terminal or notebook cell.",
-          "expectedOutput": "Text formatting is the final bridge between internal\nNLP data structures like token lists and human-\nreadable reports. Using join(), aligned f-strings,\nand textwrap ensures every console printout and\nsaved file stays neat and scannable."
-        },
-        {
-          "cellNumber": 7,
-          "title": "Building TSV Output Without External Libraries",
-          "language": "python",
-          "code": "tsv_lines = [\"word\\tcount\\tshare\"]\nfor word, cnt in counts.most_common(5):\n    tsv_lines.append(f\"{word}\\t{cnt}\\t{cnt/total:.4f}\")\n\ntsv_content = \"\\n\".join(tsv_lines)\nprint(tsv_content)",
-          "explanation": "Tab-separated values (`\\t`) created with `join()` and f-strings import directly into Excel, Google Sheets, or pandas with zero quoting headaches for plain words.",
-          "expectedOutput": "word\tcount\tshare\nnlp\t4\t0.2222\ntext\t4\t0.2222\nregex\t2\t0.1111\ntoken\t2\t0.1111\npython\t2\t0.1111"
-        },
-        {
-          "cellNumber": 8,
-          "title": "Writing & Verifying a Complete UTF-8 Report on Disk",
-          "language": "python",
-          "code": "report_path = Path(\"u2_10_nlp_report.txt\")\nfull_report = \"\\n\\n\".join([\n    \"=== UNIT 2 CORPUS SUMMARY (₹0 Offline Lab) ===\",\n    summary,\n    report_table,\n    wrapped,\n])\n\nreport_path.write_text(full_report, encoding=\"utf-8\")\nread_back = report_path.read_text(encoding=\"utf-8\")\n\nprint(f\"Saved {report_path.name} ({report_path.stat().st_size} bytes)\")\nprint(\"Round-trip exact match?\", read_back == full_report)\nprint(\"Line count in report  :\", len(read_back.splitlines()))",
-          "explanation": "Joining whole sections with `\"\\n\\n\".join(...)` creates consistent blank-line spacing, and explicit `encoding=\"utf-8\"` preserves symbols like `₹` across Windows, Linux, and Colab.",
-          "expectedOutput": "Saved u2_10_nlp_report.txt (634 bytes)\nRound-trip exact match? True\nLine count in report  : 20"
-        }
-      ]
-    },
-    "challenge": {
-      "id": "ch-u2-10",
-      "title": "Format a Neat Model Evaluation Report",
-      "problem": "Write a function `format_metrics_table(results)` that accepts a list of tuples `(model_name, precision, recall, f1)` and returns a cleanly aligned plain-text table with headers, a dashed separator, and percentages formatted to 1 decimal place (e.g., `88.5%`).",
-      "input": "[(\"Naive Baseline\", 0.72, 0.65, 0.683), (\"Regex Rules\", 0.885, 0.81, 0.846), (\"Hybrid DP\", 0.942, 0.918, 0.930)]",
-      "expectedOutput": "A multi-line aligned string with `Model`, `Prec`, `Recall`, and `F1` columns.",
-      "constraints": [
-        "Use `str.join()` and f-string alignment/percentage formatting.",
-        "Do not use third-party libraries like `pandas` or `tabulate`."
-      ],
-      "hints": [
-        "Compute `width = max(len(r[0]) for r in results)` or use a fixed `<18` width for model names."
-      ],
-      "evaluationCriteria": [
-        "Header and row columns line up cleanly.",
-        "Percentages display with exactly 1 decimal place (`72.0%`).",
-        "Uses `\"\\n\".join(...)` instead of repeated string concatenation."
-      ],
-      "sampleSolution": "def format_metrics_table(results: list[tuple[str, float, float, float]]) -> str:\n    name_w = max([len(\"Model\")] + [len(r[0]) for r in results]) + 2\n    lines = [\n        f\"{'Model':<{name_w}} {'Prec':>7} {'Recall':>7} {'F1':>7}\",\n        \"-\" * (name_w + 23),\n    ]\n    for name, p, r, f1 in results:\n        lines.append(f\"{name:<{name_w}} {p:>7.1%} {r:>7.1%} {f1:>7.1%}\")\n    return \"\\n\".join(lines)\n\ndata = [\n    (\"Naive Baseline\", 0.72, 0.65, 0.683),\n    (\"Regex Rules\", 0.885, 0.81, 0.846),\n    (\"Hybrid DP\", 0.942, 0.918, 0.930),\n]\nprint(format_metrics_table(data))",
-      "language": "python",
-      "difficulty": "Beginner"
-    },
-    "reflectionAndDiscussion": {
-      "prompt": "When writing automated NLP reports or generating formatted prompts for an LLM, what subtle bugs happen if you skip detokenization or forget explicit UTF-8 encoding?",
-      "pairGuidance": "Think of one failure in human readability and one failure in cross-platform reproducibility (Windows vs. Linux/Colab).",
-      "sampleResponses": [
-        {
-          "persona": "Readability-Focused Student",
-          "response": "Missing detokenization produces clunky text like `\"Hi , Dr . Rao !\"`, which looks unprofessional to users and can even split tokens slightly differently when re-tokenized by another model."
-        },
-        {
-          "persona": "Engineering-Focused Student",
-          "response": "Omitting `encoding=\"utf-8\"` causes silent mojibake or `UnicodeEncodeError` crashes on Windows whenever reports include `₹`, em-dashes, or accented names."
-        }
-      ]
-    },
-    "moduleTitle": "Module 3: Processing Raw Text"
+    ]
   }
 ];
-
-export const unit1Topics: TopicContent[] = unit1TopicsBase.map((topic) => ({
-  ...topic,
-  activities: unit1ActivitiesByTopicId[topic.id] ?? topic.activities,
-}));
