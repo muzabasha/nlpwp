@@ -1,8 +1,260 @@
 import Link from "next/link";
 import { ArrowRight, Compass, Lightbulb } from "lucide-react";
-import { analogiesData, courseInfo, unitsMeta } from "@/lib/content";
+import { allExperiments, allTopics, analogiesData, courseInfo, unitsMeta } from "@/lib/content";
+import { RoadmapMindMap, type MindMapNode } from "@/components/learning/RoadmapMindMap";
+
+const UNIT_ACCENTS: Record<string, MindMapNode["accent"]> = {
+  "unit-1": "navy",
+  "unit-2": "teal",
+  "unit-3": "indigo",
+  "unit-4": "emerald",
+};
+
+function buildMindMapNodes(): MindMapNode[] {
+  const theoryUnitNodes: MindMapNode[] = unitsMeta.map((unit) => {
+    const unitTopics = allTopics.filter((t) => t.unitId === unit.id);
+    const accent = UNIT_ACCENTS[unit.id] ?? "teal";
+
+    return {
+      id: `mm-${unit.id}`,
+      label: `Unit ${unit.number}: ${unit.title}`,
+      meta: `${unitTopics.length} Topics • ${unit.hours} Hours • ${unit.subtitle}`,
+      href: `/course/${unit.id}/`,
+      track: "theory",
+      level: "unit",
+      accent,
+      children: unitTopics.map((topic, idx) => {
+        const topicHref = `/course/${unit.id}/${topic.slug}/`;
+
+        const keyTermChildren: MindMapNode[] = (topic.background?.terminology || [])
+          .slice(0, 6)
+          .map((kt, ki) => ({
+            id: `mm-${topic.id}-kt-${ki}`,
+            label: kt.term,
+            meta: kt.definition,
+            href: `${topicHref}#background`,
+            track: "theory",
+            level: "subsubtopic",
+            accent,
+          }));
+
+        const algoChildren: MindMapNode[] = (topic.methodology?.algorithmSteps || [])
+          .slice(0, 6)
+          .map((step, si) => ({
+            id: `mm-${topic.id}-algo-${si}`,
+            label: `Step ${si + 1}: ${step}`,
+            href: `${topicHref}#methodology`,
+            track: "theory",
+            level: "subsubtopic",
+            accent,
+          }));
+
+        const mathChildren: MindMapNode[] = topic.methodology?.mathRepresentation
+          ? [
+              ...(topic.methodology.mathRepresentation.variables || []).map((v, vi) => ({
+                id: `mm-${topic.id}-var-${vi}`,
+                label: `${v.symbol.replace(/\\/g, "")} = ${v.meaning}`,
+                href: `${topicHref}#methodology`,
+                track: "theory" as const,
+                level: "subsubtopic" as const,
+                accent,
+              })),
+              ...(topic.methodology.mathRepresentation.example
+                ? [
+                    {
+                      id: `mm-${topic.id}-ex`,
+                      label: `Worked Example`,
+                      meta: topic.methodology.mathRepresentation.example,
+                      href: `${topicHref}#methodology`,
+                      track: "theory" as const,
+                      level: "subsubtopic" as const,
+                      accent,
+                    },
+                  ]
+                : []),
+            ]
+          : [];
+
+        const colabChildren: MindMapNode[] = (topic.colabImplementation?.cells || [])
+          .slice(0, 8)
+          .map((cell) => ({
+            id: `mm-${topic.id}-cell-${cell.cellNumber}`,
+            label: `Cell ${cell.cellNumber}: ${cell.title}`,
+            meta: cell.explanation,
+            href: `${topicHref}#colab`,
+            track: "theory",
+            level: "subsubtopic",
+            accent,
+          }));
+
+        const subtopics: MindMapNode[] = [
+          ...(keyTermChildren.length > 0
+            ? [
+                {
+                  id: `mm-${topic.id}-sub-concepts`,
+                  label: "Core Concepts & Key Terms",
+                  meta: `${keyTermChildren.length} foundational terms`,
+                  href: `${topicHref}#background`,
+                  track: "theory" as const,
+                  level: "subtopic" as const,
+                  accent,
+                  children: keyTermChildren,
+                },
+              ]
+            : []),
+          ...(algoChildren.length > 0
+            ? [
+                {
+                  id: `mm-${topic.id}-sub-algo`,
+                  label: "Algorithmic Pipeline & Steps",
+                  meta: `${algoChildren.length} sequential steps`,
+                  href: `${topicHref}#methodology`,
+                  track: "theory" as const,
+                  level: "subtopic" as const,
+                  accent,
+                  children: algoChildren,
+                },
+              ]
+            : []),
+          ...(mathChildren.length > 0
+            ? [
+                {
+                  id: `mm-${topic.id}-sub-math`,
+                  label: "Mathematical Equation, Terms & Worked Example",
+                  meta: topic.methodology?.mathRepresentation?.explanation,
+                  href: `${topicHref}#methodology`,
+                  track: "theory" as const,
+                  level: "subtopic" as const,
+                  accent,
+                  children: mathChildren,
+                },
+              ]
+            : []),
+          ...(colabChildren.length > 0
+            ? [
+                {
+                  id: `mm-${topic.id}-sub-colab`,
+                  label: "Colab Notebook & Dual Approach (With API / Pure Python)",
+                  meta: topic.colabImplementation?.notebookFilename,
+                  href: `${topicHref}#colab`,
+                  track: "theory" as const,
+                  level: "subtopic" as const,
+                  accent,
+                  children: colabChildren,
+                },
+              ]
+            : []),
+        ];
+
+        return {
+          id: `mm-${topic.id}`,
+          label: `${unit.number}.${idx + 1} ${topic.title}`,
+          meta: `${topic.coMapping.join(", ")} • ${topic.bloomLevel} • ${topic.subtitle}`,
+          href: topicHref,
+          track: "theory",
+          level: "topic",
+          accent,
+          children: subtopics,
+        };
+      }),
+    };
+  });
+
+  const labUnitNode: MindMapNode = {
+    id: "mm-laboratory",
+    label: "Practical Laboratory (B24EA0604)",
+    meta: `${allExperiments.length} Prescribed Experiments • 2 Credits • 28 Contact Hours`,
+    href: "/laboratory/",
+    track: "lab",
+    level: "unit",
+    accent: "violet",
+    children: allExperiments.map((exp) => {
+      const expHref = `/laboratory/${exp.slug}/`;
+      const algoChildren: MindMapNode[] = (exp.algorithm || []).map((step, si) => ({
+        id: `mm-${exp.id}-algo-${si}`,
+        label: `Step ${si + 1}: ${step}`,
+        href: expHref,
+        track: "lab",
+        level: "subsubtopic",
+        accent: "violet",
+      }));
+
+      const cellChildren: MindMapNode[] = (exp.cells || []).map((cell) => ({
+        id: `mm-${exp.id}-cell-${cell.cellNumber}`,
+        label: `Cell ${cell.cellNumber}: ${cell.title}`,
+        meta: cell.explanation,
+        href: expHref,
+        track: "lab",
+        level: "subsubtopic",
+        accent: "violet",
+      }));
+
+      const rubricChildren: MindMapNode[] = (exp.rubric || []).map((r, ri) => ({
+        id: `mm-${exp.id}-rubric-${ri}`,
+        label: `${r.criterion} (${r.marks} marks)`,
+        meta: r.excellent,
+        href: expHref,
+        track: "lab",
+        level: "subsubtopic",
+        accent: "violet",
+      }));
+
+      const subtopics: MindMapNode[] = [
+        {
+          id: `mm-${exp.id}-sub-aim`,
+          label: "Aim & Algorithm Steps",
+          meta: exp.aim,
+          href: expHref,
+          track: "lab",
+          level: "subtopic",
+          accent: "violet",
+          children: algoChildren,
+        },
+        {
+          id: `mm-${exp.id}-sub-colab`,
+          label: "Colab 8-Cell Lab & Dual Approach (With API / Pure Python)",
+          meta: exp.notebookFilename,
+          href: expHref,
+          track: "lab",
+          level: "subtopic",
+          accent: "violet",
+          children: cellChildren,
+        },
+        ...(rubricChildren.length > 0
+          ? [
+              {
+                id: `mm-${exp.id}-sub-rubric`,
+                label: "Assessment Rubric & Viva Preparation",
+                meta: `${exp.vivaQuestions?.length || 0} viva questions`,
+                href: expHref,
+                track: "lab" as const,
+                level: "subtopic" as const,
+                accent: "violet" as const,
+                children: rubricChildren,
+              },
+            ]
+          : []),
+      ];
+
+      return {
+        id: `mm-${exp.id}`,
+        label: `Exp ${String(exp.number).padStart(2, "0")}: ${exp.title}`,
+        meta: `${exp.coMapping.join(", ")} • ${exp.bloomLevel} • ${exp.notebookFilename}`,
+        href: expHref,
+        track: "lab",
+        level: "topic",
+        accent: "violet",
+        children: subtopics,
+      };
+    }),
+  };
+
+  return [...theoryUnitNodes, labUnitNode];
+}
 
 export default function RoadmapPage() {
+  const mindMapNodes = buildMindMapNodes();
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 text-white p-6 sm:p-8 space-y-2">
@@ -17,6 +269,13 @@ export default function RoadmapPage() {
           Follow the 5-stage progression from raw words to statistical classifiers, guided by analogy-based intuition and hands-on Colab labs.
         </p>
       </header>
+
+      {/* Interactive Curriculum Mind Map */}
+      <RoadmapMindMap
+        nodes={mindMapNodes}
+        totalTheoryTopics={allTopics.length}
+        totalLabExperiments={allExperiments.length}
+      />
 
       {/* 5 Stages */}
       <section className="space-y-4">
