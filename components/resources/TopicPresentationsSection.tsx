@@ -14,24 +14,40 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
-import type { TopicContent } from "@/types/nlp";
+import type { TopicContent, UnitId } from "@/types/nlp";
 import { ProjectorModal, type ProjectorSlide } from "@/components/learning/ProjectorModal";
 import { MathFormula } from "@/components/learning/MathFormula";
 import { DiagramRenderer } from "@/components/learning/DiagramRenderer";
 import { BloomBadge, COBadge } from "@/components/learning/Badges";
 
-interface Unit1PresentationsSectionProps {
+interface TopicPresentationsSectionProps {
   topics: TopicContent[];
 }
 
+const UNIT_TABS: { id: "all" | UnitId; label: string }[] = [
+  { id: "all", label: "All Units" },
+  { id: "unit-1", label: "Unit 1" },
+  { id: "unit-2", label: "Unit 2" },
+  { id: "unit-3", label: "Unit 3" },
+  { id: "unit-4", label: "Unit 4" },
+];
+
+const UNIT_LABELS: Record<UnitId, string> = {
+  "unit-1": "Unit 1",
+  "unit-2": "Unit 2",
+  "unit-3": "Unit 3",
+  "unit-4": "Unit 4",
+};
+
 function buildTopicSlides(topic: TopicContent): ProjectorSlide[] {
+  const unitLabel = UNIT_LABELS[topic.unitId];
   const math = topic.methodology.mathRepresentation;
   const primaryCell = topic.colabImplementation.cells[0];
 
-  const slides: ProjectorSlide[] = [
+  return [
     {
       id: `${topic.id}-slide-1`,
-      sectionLabel: `Unit 1 • Topic ${String(topic.order).padStart(2, "0")} • Overview`,
+      sectionLabel: `${unitLabel} • Topic ${String(topic.order).padStart(2, "0")} • Overview`,
       title: topic.title,
       content: (
         <div className="space-y-5">
@@ -273,24 +289,39 @@ function buildTopicSlides(topic: TopicContent): ProjectorSlide[] {
       ),
     },
   ];
-
-  return slides;
 }
 
-export function Unit1PresentationsSection({ topics }: Unit1PresentationsSectionProps) {
+export function TopicPresentationsSection({ topics }: TopicPresentationsSectionProps) {
+  const [selectedUnit, setSelectedUnit] = useState<"all" | UnitId>("unit-1");
   const [query, setQuery] = useState("");
   const [activeTopic, setActiveTopic] = useState<TopicContent | null>(null);
 
+  const unitCounts = useMemo(() => {
+    const counts: Record<"all" | UnitId, number> = {
+      all: topics.length,
+      "unit-1": 0,
+      "unit-2": 0,
+      "unit-3": 0,
+      "unit-4": 0,
+    };
+    for (const t of topics) {
+      counts[t.unitId] += 1;
+    }
+    return counts;
+  }, [topics]);
+
   const filteredTopics = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return topics;
-    return topics.filter(
-      (t) =>
+    return topics.filter((t) => {
+      if (selectedUnit !== "all" && t.unitId !== selectedUnit) return false;
+      if (!q) return true;
+      return (
         t.title.toLowerCase().includes(q) ||
         t.subtitle.toLowerCase().includes(q) ||
         String(t.order).includes(q)
-    );
-  }, [topics, query]);
+      );
+    });
+  }, [topics, selectedUnit, query]);
 
   const activeSlides = useMemo(
     () => (activeTopic ? buildTopicSlides(activeTopic) : []),
@@ -303,13 +334,13 @@ export function Unit1PresentationsSection({ topics }: Unit1PresentationsSectionP
         <div className="space-y-1">
           <div className="text-xs font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1.5">
             <Presentation className="w-4 h-4" />
-            Unit 1 Topic-Wise Interactive Presentations ({topics.length} Decks)
+            Topic-Wise Interactive Presentations (Units 1–4 • {topics.length} Decks)
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-navy-950">
             Stage-by-Stage Data Flow, Math Equations &amp; Illustrations
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
-            Each Unit 1 topic includes a 6-slide classroom presentation focused on{" "}
+            Every topic across Units 1–4 includes a 6-slide classroom presentation focused on{" "}
             <strong>stage-by-stage data flow</strong>,{" "}
             <strong>mathematical equations with symbol interpretations</strong>,{" "}
             <strong>visual diagrams</strong>, and{" "}
@@ -323,11 +354,39 @@ export function Unit1PresentationsSection({ topics }: Unit1PresentationsSectionP
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter Unit 1 topics..."
-            aria-label="Filter Unit 1 topic presentations"
+            placeholder="Filter topics..."
+            aria-label="Filter topic presentations"
             className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-navy-950 focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </div>
+      </div>
+
+      {/* Unit Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        {UNIT_TABS.map((tab) => {
+          const active = selectedUnit === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedUnit(tab.id)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                active
+                  ? "bg-navy-900 text-white"
+                  : "bg-slate-100 hover:bg-slate-200 text-navy-900"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`font-mono text-[11px] px-1.5 py-0.2 rounded ${
+                  active ? "bg-teal-500/25 text-teal-200" : "bg-white text-slate-600"
+                }`}
+              >
+                {unitCounts[tab.id]}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -339,7 +398,7 @@ export function Unit1PresentationsSection({ topics }: Unit1PresentationsSectionP
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-navy-900 text-teal-300">
-                  Topic {String(topic.order).padStart(2, "0")} • 6 Slides
+                  {UNIT_LABELS[topic.unitId]} • Topic {String(topic.order).padStart(2, "0")} • 6 Slides
                 </span>
                 <div className="flex flex-wrap items-center gap-1">
                   {topic.coMapping.map((co) => (
@@ -400,7 +459,7 @@ export function Unit1PresentationsSection({ topics }: Unit1PresentationsSectionP
 
       {filteredTopics.length === 0 && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-          No Unit 1 topics matched &ldquo;{query}&rdquo;.
+          No topics matched &ldquo;{query}&rdquo;.
         </div>
       )}
 
@@ -409,7 +468,7 @@ export function Unit1PresentationsSection({ topics }: Unit1PresentationsSectionP
         onClose={() => setActiveTopic(null)}
         deckTitle={
           activeTopic
-            ? `Unit 1 • Topic ${String(activeTopic.order).padStart(2, "0")}: ${activeTopic.title}`
+            ? `${UNIT_LABELS[activeTopic.unitId]} • Topic ${String(activeTopic.order).padStart(2, "0")}: ${activeTopic.title}`
             : ""
         }
         deckSubtitle="Data Interpretation • Stage-by-Stage Flow • Math Equations & Illustrations"

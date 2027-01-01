@@ -8,8 +8,8 @@ import {
   FolderGit2,
   Terminal,
 } from "lucide-react";
-import { allExperiments, allTopics, courseInfo, getTopicsByUnit } from "@/lib/content";
-import { Unit1PresentationsSection } from "@/components/resources/Unit1PresentationsSection";
+import { allExperiments, allTopics, courseInfo } from "@/lib/content";
+import { TopicPresentationsSection } from "@/components/resources/TopicPresentationsSection";
 import {
   GITHUB_REPO_URL,
   getColabUrl,
@@ -18,7 +18,6 @@ import {
 } from "@/lib/constants";
 
 export default function ResourcesPage() {
-  const unit1Topics = getTopicsByUnit("unit-1");
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <header className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-8 space-y-2">
@@ -204,8 +203,8 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      {/* Unit 1 Topic-Wise Interactive Presentations */}
-      <Unit1PresentationsSection topics={unit1Topics} />
+      {/* Topic-Wise Interactive Presentations (Units 1–4) */}
+      <TopicPresentationsSection topics={allTopics} />
 
       {/* 10 Practical Experiment Notebooks */}
       <section className="subtle-card p-6 space-y-4">
