@@ -131,19 +131,20 @@ export default function HomePage() {
         <PdfOverviewViewer
           src="/docs/NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
           filename="NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
-          eyebrow="Connected Story Slide Deck (62-Page PDF • 1.0 MB)"
+          eyebrow="Connected Story Slide Deck (35-Page PDF • 0.5 MB)"
           title="One Connected Story: The Intelligent Campus Library (Units 1–4)"
-          description="All topics across Units 1–4 unified into one continuous story — every topic includes Input → Illustration → Output traces, Story Relay hand-offs, and mathematical models."
-          totalPages={62}
+          description="All topics across Units 1–4 unified into one continuous story — every topic includes Input → Process → Output traces, Story Relay hand-offs, and the 10 practical lab experiments."
+          totalPages={35}
           initialPage={1}
           quickJumps={[
             { label: "Intro (p.1)", page: 1 },
-            { label: "Story Map (p.4)", page: 4 },
+            { label: "Journey (p.4)", page: 4 },
             { label: "Unit 1 (p.5)", page: 5 },
-            { label: "Unit 2 (p.25)", page: 25 },
-            { label: "Unit 3 (p.39)", page: 39 },
-            { label: "Unit 4 (p.53)", page: 53 },
-            { label: "Summary (p.60)", page: 60 },
+            { label: "Unit 2 (p.11)", page: 11 },
+            { label: "Unit 3 (p.16)", page: 16 },
+            { label: "Unit 4 (p.24)", page: 24 },
+            { label: "Labs (p.30)", page: 30 },
+            { label: "Summary (p.35)", page: 35 },
           ]}
         />
 

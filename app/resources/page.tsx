@@ -132,7 +132,7 @@ export default function ResourcesPage() {
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
               <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700">
-                62-Page Slide Deck • 1.0 MB • Units 1–4
+                35-Page Slide Deck • 0.5 MB • Units 1–4
               </div>
               <h3 className="text-sm sm:text-base font-bold text-navy-950">
                 One Connected Story: The Intelligent Campus Library
