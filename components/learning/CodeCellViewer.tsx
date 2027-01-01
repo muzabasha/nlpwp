@@ -14,7 +14,9 @@ import {
 import type { CodeCell } from "@/types/nlp";
 import { getColabUrl, getNotebookDownloadPath } from "@/lib/constants";
 import { detectApisInCode } from "@/lib/pythonApiIllustrations";
+import { getDualApproach } from "@/content/dual-approach";
 import { ApiIllustrationPanel } from "./ApiIllustrationPanel";
+import { DualApproachPanel } from "./DualApproachPanel";
 
 export function CodeCellViewer({
   cells,
@@ -66,6 +68,7 @@ export function CodeCellViewer({
 
   const colabUrl = getColabUrl(notebookFilename);
   const downloadPath = getNotebookDownloadPath(notebookFilename);
+  const dualApproach = getDualApproach(notebookFilename);
 
   return (
     <div className="space-y-4 min-w-0 w-full">
@@ -251,6 +254,9 @@ export function CodeCellViewer({
           );
         })}
       </div>
+
+      {/* Dual-Approach Comparison: With API vs. Without API */}
+      {dualApproach && <DualApproachPanel guide={dualApproach} />}
     </div>
   );
 }

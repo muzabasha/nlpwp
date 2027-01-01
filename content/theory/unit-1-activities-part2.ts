@@ -500,7 +500,7 @@ i  U+0069  cat=Ll  LATIN SMALL LETTER I
             continue
     return "replace", raw.decode("utf-8", errors="replace")
 
-for b in [b"Caf\xc3\xa9", b"Caf\xe9 \x96 NLP", b"\x80\x81"]:
+for b in [b"Caf\\xc3\\xa9", b"Caf\\xe9 \\x96 NLP", b"\\x80\\x81"]:
     print(b, "->", safe_decode(b))`,
         language: "python",
         expectedOutput: `b'Caf\\xc3\\xa9' -> ('utf-8', 'Café')

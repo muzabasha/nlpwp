@@ -165,3 +165,35 @@ test("60 unique open-ended projects exist with objective, outcomes, guidelines, 
     assert.ok(p.deliverables?.length >= 2, `${p.id} needs >=2 deliverables`);
   }
 });
+
+test("All 64 notebooks (52 topics + 12 labs) have complete dual-approach guides", () => {
+  const dual = loadTsModule("content/dual-approach/index.ts").allDualApproaches;
+  assert.equal(dual.length, 64);
+
+  const byFile = new Map(dual.map((d) => [d.notebookFilename, d]));
+  assert.equal(byFile.size, 64, "Dual-approach notebookFilenames must be unique");
+
+  const u1 = loadTsModule("content/theory/unit-1.ts").unit1Topics;
+  const u2 = loadTsModule("content/theory/unit-2.ts").unit2Topics;
+  const u3 = loadTsModule("content/theory/unit-3.ts").unit3Topics;
+  const u4 = loadTsModule("content/theory/unit-4.ts").unit4Topics;
+  const p1 = loadTsModule("content/laboratory/experiments-1-6.ts").experimentsPart1;
+  const p2 = loadTsModule("content/laboratory/experiments-7-12.ts").experimentsPart2;
+
+  const expected = [
+    ...u1.map((t) => t.colabImplementation.notebookFilename),
+    ...u2.map((t) => t.colabImplementation.notebookFilename),
+    ...u3.map((t) => t.colabImplementation.notebookFilename),
+    ...u4.map((t) => t.colabImplementation.notebookFilename),
+    ...p1.map((e) => e.notebookFilename),
+    ...p2.map((e) => e.notebookFilename),
+  ];
+
+  for (const fn of expected) {
+    const g = byFile.get(fn);
+    assert.ok(g, `Missing dual-approach guide for ${fn}`);
+    assert.ok(g.withApi?.code && g.withApi?.expectedOutput && g.withApi?.interpretation, `${fn} incomplete withApi`);
+    assert.ok(g.withoutApi?.code && g.withoutApi?.expectedOutput && g.withoutApi?.interpretation, `${fn} incomplete withoutApi`);
+    assert.ok(g.inputs && g.outputs && g.edgeCases?.length >= 1, `${fn} incomplete documentation`);
+  }
+});

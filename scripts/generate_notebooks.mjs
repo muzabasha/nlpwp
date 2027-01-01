@@ -26,7 +26,9 @@ function loadTsExport(relPath, exportName) {
     `(function(exports, module, require) { ${transpiled} })`,
     { filename: relPath }
   );
-  fn.runInThisContext()(moduleObj.exports, moduleObj, () => ({}));
+  const safeRequire = () =>
+    new Proxy({}, { get: () => ({}) });
+  fn.runInThisContext()(moduleObj.exports, moduleObj, safeRequire);
   return moduleObj.exports[exportName];
 }
 
@@ -93,7 +95,72 @@ function formatCodeCellForColab(cell, primaryLanguage) {
   ];
 }
 
-function buildNotebook({ title, subtitle, metaLine, cells, primaryLanguage }) {
+function buildDualApproachCells(guide) {
+  if (!guide) return [];
+  const cells = [
+    {
+      cell_type: "markdown",
+      metadata: {},
+      source: toNotebookLines(
+        [
+          `---`,
+          `## Dual-Approach Implementation: With API vs. Without API (Pure Python)`,
+          ``,
+          `**Inputs:** ${guide.inputs}`,
+          `**Outputs:** ${guide.outputs}`,
+          `**Edge Cases:** ${guide.edgeCases.join(" | ")}`,
+        ].join("\n")
+      ),
+    },
+  ];
+
+  for (const variant of [guide.withApi, guide.withoutApi]) {
+    cells.push({
+      cell_type: "markdown",
+      metadata: {},
+      source: toNotebookLines(
+        [
+          `### ${variant.label} — \`${variant.apiUsed}\``,
+          ``,
+          variant.description,
+          ``,
+          `- **Time / Space Complexity:** ${variant.complexity.time} • ${variant.complexity.space}`,
+          `- **When to Use:** ${variant.whenToUse}`,
+        ].join("\n")
+      ),
+    });
+    cells.push({
+      cell_type: "code",
+      execution_count: null,
+      metadata: {},
+      outputs: [],
+      source: toNotebookLines(variant.code),
+    });
+    cells.push({
+      cell_type: "markdown",
+      metadata: {},
+      source: toNotebookLines(
+        [
+          `**Expected Verified Output:**`,
+          "```text",
+          variant.expectedOutput,
+          "```",
+          ``,
+          `**Interpretation:** ${variant.interpretation}`,
+        ].join("\n")
+      ),
+    });
+  }
+
+  cells.push({
+    cell_type: "markdown",
+    metadata: {},
+    source: toNotebookLines(`> **Key Comparison Takeaway:** ${guide.comparisonSummary}`),
+  });
+  return cells;
+}
+
+function buildNotebook({ title, subtitle, metaLine, cells, primaryLanguage, dualApproach }) {
   const nbCells = [
     {
       cell_type: "markdown",
@@ -123,6 +190,10 @@ function buildNotebook({ title, subtitle, metaLine, cells, primaryLanguage }) {
         ),
       });
     }
+  }
+
+  if (dualApproach) {
+    nbCells.push(...buildDualApproachCells(dualApproach));
   }
 
   return {
@@ -160,6 +231,21 @@ for (const dir of [OUT_GITHUB_NOTEBOOKS, OUT_PUBLIC_NOTEBOOKS]) {
   }
 }
 
+const dualSources = [
+  ["content/dual-approach/unit-1.ts", "dualApproachUnit1"],
+  ["content/dual-approach/unit-2.ts", "dualApproachUnit2"],
+  ["content/dual-approach/unit-3.ts", "dualApproachUnit3"],
+  ["content/dual-approach/unit-4.ts", "dualApproachUnit4"],
+  ["content/dual-approach/labs.ts", "dualApproachLabs"],
+];
+const dualByFilename = new Map();
+for (const [rel, expName] of dualSources) {
+  const list = loadTsExport(rel, expName);
+  for (const item of list) {
+    dualByFilename.set(item.notebookFilename, item);
+  }
+}
+
 const topicSources = [
   ["content/theory/unit-1.ts", "unit1Topics"],
   ["content/theory/unit-2.ts", "unit2Topics"],
@@ -178,6 +264,7 @@ for (const [rel, expName] of topicSources) {
       metaLine: `**CO Mapping:** ${t.coMapping.join(", ")} | **Bloom's Level:** ${t.bloomLevel}`,
       cells: t.colabImplementation.cells,
       primaryLanguage: t.colabImplementation.primaryLanguage,
+      dualApproach: dualByFilename.get(t.colabImplementation.notebookFilename),
     });
     writeNotebook(t.colabImplementation.notebookFilename, nb);
     topicCount++;
@@ -199,6 +286,7 @@ for (const [rel, expName] of expSources) {
       metaLine: `**CO Mapping:** ${e.coMapping.join(", ")} | **Bloom's Level:** ${e.bloomLevel}\n\n**Offline Note:** ${e.offlineNote}`,
       cells: e.cells,
       primaryLanguage: "python",
+      dualApproach: dualByFilename.get(e.notebookFilename),
     });
     writeNotebook(e.notebookFilename, nb);
     expCount++;

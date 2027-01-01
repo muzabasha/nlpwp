@@ -105,7 +105,7 @@ for s in sentences:
     "Stolen Painting Found by Tree": "Semantic/PP-attachment ('by' as agent vs. location)."
 }
 for h, analysis in headlines.items():
-    print(f"- {h}\n  -> {analysis}")`,
+    print(f"- {h}\\n  -> {analysis}")`,
         language: "python",
         expectedOutput: `- Kids Make Nutritious Snacks
   -> Lexical/Semantic ambiguity on 'Make' (prepare vs. serve as).

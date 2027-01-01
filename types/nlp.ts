@@ -12,6 +12,28 @@ export type BloomLevel =
 
 export type CodeLanguage = 'python' | 'java';
 
+export interface DualApproachVariant {
+  label: string;
+  apiUsed: string;
+  description: string;
+  code: string;
+  expectedOutput: string;
+  interpretation: string;
+  complexity: { time: string; space: string };
+  whenToUse: string;
+}
+
+export interface DualApproachGuide {
+  notebookFilename: string;
+  title: string;
+  inputs: string;
+  outputs: string;
+  edgeCases: string[];
+  withApi: DualApproachVariant;
+  withoutApi: DualApproachVariant;
+  comparisonSummary: string;
+}
+
 export interface CodeCell {
   cellNumber: number;
   title: string;
