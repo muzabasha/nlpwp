@@ -171,7 +171,7 @@ export default function ResourcesPage() {
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
               <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700">
-                12-Page Visual Study Guide • 60.8 MB
+                12-Page Visual Study Guide • 9.1 MB
               </div>
               <h3 className="text-sm sm:text-base font-bold text-navy-950">
                 How Computers Read Movie Reviews

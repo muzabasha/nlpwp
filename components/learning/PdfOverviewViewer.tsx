@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
   ChevronLeft,
@@ -19,6 +19,10 @@ import {
 const DEFAULT_PDF_SRC = "/docs/How_Computers_Read_Movie_Reviews.pdf";
 const DEFAULT_PDF_FILENAME = "How_Computers_Read_Movie_Reviews.pdf";
 const DEFAULT_TOTAL_PAGES = 12;
+const DEFAULT_SLIDE_IMAGES = Array.from(
+  { length: DEFAULT_TOTAL_PAGES },
+  (_, idx) => `/docs/slides/how-computers-read-movie-reviews/page-${String(idx + 1).padStart(2, "0")}.webp`
+);
 
 const NUMERIC_ZOOM_LEVELS = [50, 75, 90, 100, 125, 150, 175, 200] as const;
 
@@ -42,23 +46,42 @@ export interface PdfOverviewViewerProps {
   totalPages?: number;
   initialPage?: number;
   quickJumps?: PdfQuickJump[];
+  slideImages?: string[];
 }
 
 export function PdfOverviewViewer({
   src = DEFAULT_PDF_SRC,
   filename = DEFAULT_PDF_FILENAME,
-  eyebrow = "Visual Study Guide (12-Page PDF • 60.8 MB)",
+  eyebrow = "Visual Study Guide (12-Page PDF • 9.1 MB)",
   title = "How Computers Read Movie Reviews",
   description,
   totalPages = DEFAULT_TOTAL_PAGES,
   initialPage = 1,
   quickJumps,
+  slideImages,
 }: PdfOverviewViewerProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [page, setPage] = useState(() => Math.max(1, Math.min(totalPages, initialPage)));
   const [zoomMode, setZoomMode] = useState<string>("page-width");
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const activeSlides =
+    slideImages ?? (src === DEFAULT_PDF_SRC ? DEFAULT_SLIDE_IMAGES : undefined);
+  const isSlideMode = Boolean(activeSlides && activeSlides.length > 0);
+  const currentSlideSrc = isSlideMode
+    ? activeSlides![Math.min(page - 1, activeSlides!.length - 1)]
+    : undefined;
+
+  useEffect(() => {
+    if (!isSlideMode || !activeSlides) return;
+    [page - 1, page + 1].forEach((p) => {
+      if (p >= 1 && p <= activeSlides.length) {
+        const img = new window.Image();
+        img.src = activeSlides[p - 1];
+      }
+    });
+  }, [isSlideMode, activeSlides, page]);
 
   const viewerUrl = `${src}#page=${page}&zoom=${zoomMode}`;
 
@@ -282,24 +305,47 @@ export function PdfOverviewViewer({
   const jumpButtons =
     quickJumps && quickJumps.length > 0
       ? quickJumps
-      : totalPages <= 10
+      : totalPages <= 12
         ? Array.from({ length: totalPages }, (_, idx) => ({
             label: String(idx + 1),
             page: idx + 1,
           }))
         : [];
 
+  const slideZoomStyle: React.CSSProperties =
+    zoomMode === "page-width"
+      ? { width: "100%", height: "auto" }
+      : zoomMode === "page-fit"
+        ? { maxHeight: "100%", maxWidth: "100%", width: "auto", height: "auto" }
+        : { width: `${zoomMode}%`, height: "auto", maxWidth: "none" };
+
   const pdfFrame = (isModal: boolean) => (
-    <div className={`bg-slate-100 ${isModal ? "flex-1 flex flex-col" : ""}`}>
-      <iframe
-        ref={iframeRef}
-        key={viewerUrl}
-        src={viewerUrl}
-        title={`${title} PDF`}
-        className={`w-full border-0 block bg-white ${
-          isModal ? "flex-1 min-h-[75vh]" : "h-[680px]"
-        }`}
-      />
+    <div className={`bg-slate-100 ${isModal ? "flex-1 flex flex-col min-h-0" : ""}`}>
+      {isSlideMode && currentSlideSrc ? (
+        <div
+          className={`w-full bg-slate-900/95 overflow-auto clean-scroll flex items-center justify-center p-2 sm:p-4 ${
+            isModal ? "flex-1 min-h-0" : "h-[540px] sm:h-[640px]"
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={currentSlideSrc}
+            alt={`${title} — Page ${page} of ${totalPages}`}
+            style={slideZoomStyle}
+            className="rounded-lg shadow-lg bg-white select-none"
+          />
+        </div>
+      ) : (
+        <iframe
+          ref={iframeRef}
+          key={viewerUrl}
+          src={viewerUrl}
+          title={`${title} PDF`}
+          className={`w-full border-0 block bg-white ${
+            isModal ? "flex-1 min-h-[75vh]" : "h-[680px]"
+          }`}
+        />
+      )}
       <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {jumpButtons.length > 0 && (
