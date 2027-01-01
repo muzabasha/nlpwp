@@ -171,26 +171,26 @@ export default function ResourcesPage() {
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
               <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700">
-                5-Page Visual Study Guide • 24.8 MB
+                12-Page Visual Study Guide • 60.8 MB
               </div>
               <h3 className="text-sm sm:text-base font-bold text-navy-950">
-                How Python Learns Human Language
+                How Computers Read Movie Reviews
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                High-resolution visual overview of how Python and NLTK transform raw text into structured linguistic features, tags, and predictions.
+                High-resolution visual study guide illustrating how NLP pipelines and sentiment models read, analyze, and classify movie reviews.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
-                href="/docs/How_Python_Learns_Human_Language.pdf"
-                download="How_Python_Learns_Human_Language.pdf"
+                href="/docs/How_Computers_Read_Movie_Reviews.pdf"
+                download="How_Computers_Read_Movie_Reviews.pdf"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors"
               >
                 <Download className="w-3.5 h-3.5 text-teal-300" />
                 Download PDF
               </a>
               <a
-                href="/docs/How_Python_Learns_Human_Language.pdf"
+                href="/docs/How_Computers_Read_Movie_Reviews.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-navy-900 text-xs font-semibold transition-colors"

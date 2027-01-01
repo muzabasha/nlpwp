@@ -10,8 +10,8 @@ import {
   VolumeX,
 } from "lucide-react";
 
-const DEFAULT_VIDEO_SRC = "/videos/NLP__Your_Course_Roadmap.mp4";
-const DEFAULT_VIDEO_FILENAME = "NLP__Your_Course_Roadmap.mp4";
+const DEFAULT_VIDEO_SRC = "/videos/NLP_Dataflow_Ladder.mp4";
+const DEFAULT_VIDEO_FILENAME = "NLP_Dataflow_Ladder.mp4";
 
 export interface VideoOverviewPlayerProps {
   src?: string;

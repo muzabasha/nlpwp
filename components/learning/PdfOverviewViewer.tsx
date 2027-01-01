@@ -16,9 +16,9 @@ import {
   ZoomOut,
 } from "lucide-react";
 
-const DEFAULT_PDF_SRC = "/docs/How_Python_Learns_Human_Language.pdf";
-const DEFAULT_PDF_FILENAME = "How_Python_Learns_Human_Language.pdf";
-const DEFAULT_TOTAL_PAGES = 5;
+const DEFAULT_PDF_SRC = "/docs/How_Computers_Read_Movie_Reviews.pdf";
+const DEFAULT_PDF_FILENAME = "How_Computers_Read_Movie_Reviews.pdf";
+const DEFAULT_TOTAL_PAGES = 12;
 
 const NUMERIC_ZOOM_LEVELS = [50, 75, 90, 100, 125, 150, 175, 200] as const;
 
@@ -47,8 +47,8 @@ export interface PdfOverviewViewerProps {
 export function PdfOverviewViewer({
   src = DEFAULT_PDF_SRC,
   filename = DEFAULT_PDF_FILENAME,
-  eyebrow = "Visual Study Guide (5-Page PDF • 24.8 MB)",
-  title = "How Python Learns Human Language",
+  eyebrow = "Visual Study Guide (12-Page PDF • 60.8 MB)",
+  title = "How Computers Read Movie Reviews",
   description,
   totalPages = DEFAULT_TOTAL_PAGES,
   initialPage = 1,
