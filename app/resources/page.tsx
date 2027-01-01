@@ -4,6 +4,7 @@ import {
   Code2,
   Download,
   ExternalLink,
+  FileText,
   FolderGit2,
   Terminal,
 } from "lucide-react";
@@ -116,6 +117,87 @@ export default function ResourcesPage() {
             >
               {GITHUB_REPO_URL} <ExternalLink className="w-3.5 h-3.5" />
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Downloadable Course PDFs & Study Guides */}
+      <section className="subtle-card p-6 space-y-4">
+        <h2 className="text-lg font-bold text-navy-950 flex items-center gap-2">
+          <FileText className="w-5 h-5 text-teal-700" />
+          Course Slide Decks &amp; Visual Study Guides (PDF)
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700">
+                62-Page Slide Deck • 1.0 MB • Units 1–4
+              </div>
+              <h3 className="text-sm sm:text-base font-bold text-navy-950">
+                One Connected Story: The Intelligent Campus Library
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                All Unit 1–4 topics connected into one continuous campus library narrative with Input → Illustration → Output traces, Story Relay hand-offs, and mathematical models.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="/docs/NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+                download="NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-teal-300" />
+                Download PDF
+              </a>
+              <a
+                href="/docs/NLP_One_Connected_Story_Intelligent_Campus_Library.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-navy-900 text-xs font-semibold transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-teal-700" />
+                Open in Tab
+              </a>
+              <Link
+                href="/course/unit-1/"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline ml-auto"
+              >
+                View in Unit 1 →
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700">
+                5-Page Visual Study Guide • 24.8 MB
+              </div>
+              <h3 className="text-sm sm:text-base font-bold text-navy-950">
+                How Python Learns Human Language
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                High-resolution visual overview of how Python and NLTK transform raw text into structured linguistic features, tags, and predictions.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="/docs/How_Python_Learns_Human_Language.pdf"
+                download="How_Python_Learns_Human_Language.pdf"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-teal-300" />
+                Download PDF
+              </a>
+              <a
+                href="/docs/How_Python_Learns_Human_Language.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-navy-900 text-xs font-semibold transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-teal-700" />
+                Open in Tab
+              </a>
+            </div>
           </div>
         </div>
       </section>
